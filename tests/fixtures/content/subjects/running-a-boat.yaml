@@ -1,4 +1,5 @@
 # Fixture subject for the tests. Not the real site's content.
+# One class version, so "See dates and sign up" goes straight to its sign-up URL.
 name: Running a boat
 summary: Fixture line about running a boat.
 photo:
@@ -6,3 +7,6 @@ photo:
   aspectRatio: "4:3"
 versions:
   - audience: adults
+    length: Fixture length of 4 hours
+    startingPrice: "$1,200"
+    signUpUrl: "https://signup.example.com/fixture-school/running-a-boat-adults"

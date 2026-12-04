@@ -3,7 +3,8 @@ import type { ClassesView } from "@/content";
 /**
  * The site's pages, in menu order. The header menu and the footer both list
  * these. When a page is built, add it here; until then it stays out, so no
- * link on the site leads to "page not found".
+ * link on the site leads to "page not found". A subject's class page is not
+ * listed: it is reached from the classes list.
  */
 export const pages: readonly { href: string; label: string }[] = [
   { href: "/", label: "Home" },

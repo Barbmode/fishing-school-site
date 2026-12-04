@@ -18,9 +18,24 @@ photo:
 
 # The ways to take this class: one for each group it is offered to.
 #   audience: who it is for: adults, families or kids.
+#   length: how long it runs, such as "3 hours" or "Two mornings".
+#   startingPrice: the lowest price, in dollars, such as 95. The page shows it
+#     as "From $95". Leave it out to show no price. Never put exact prices,
+#     dates or open spots here: those live on the sign-up platform.
+#   signUpUrl: this class's dates on the sign-up platform, starting https://.
+#     The "See dates" button goes straight there.
 # Not decided yet: which groups this class is offered to. All three are
 # listed until the school decides; remove any it won't run.
 versions:
   - audience: adults
+    length: "[LENGTH]"
+    startingPrice: "[PRICE]"
+    signUpUrl: "[SIGN-UP URL]"
   - audience: families
+    length: "[LENGTH]"
+    startingPrice: "[PRICE]"
+    signUpUrl: "[SIGN-UP URL]"
   - audience: kids
+    length: "[LENGTH]"
+    startingPrice: "[PRICE]"
+    signUpUrl: "[SIGN-UP URL]"
