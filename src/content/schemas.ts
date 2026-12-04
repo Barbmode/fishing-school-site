@@ -308,6 +308,9 @@ export const noticeSchema = z
           "is missing. A notice needs the last day it shows, written like 2026-06-30, so it takes itself down after that day",
         abort: true,
       })
+      // A date written with no hyphens, such as 20260630, reads as a number.
+      // As text, it gets the message about how to write a date.
+      .transform((value) => (typeof value === "number" ? String(value) : value))
       .pipe(calendarDate),
   })
   .nullable();

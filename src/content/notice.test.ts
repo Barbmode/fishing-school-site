@@ -90,6 +90,16 @@ describe("the notice", () => {
       }
     });
 
+    test("a last day written as a number, with no hyphens", () => {
+      assert.throws(
+        () => noticeAt(noticeFile(storm, "20260630"), "2026-06-01T12:00:00Z"),
+        {
+          message:
+            /notice\.yaml: "showUntil" must be a date written like 2026-06-30\./,
+        },
+      );
+    });
+
     test("a last day that is not a real date", () => {
       assert.throws(
         () => noticeAt(noticeFile(storm, "2026-02-30"), "2026-02-01T12:00:00Z"),
