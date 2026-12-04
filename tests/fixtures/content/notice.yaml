@@ -1,0 +1,6 @@
+# Fixture notice for the tests. Not the real site's content.
+# It ends far in the future, so it shows on every page. The browser tests
+# also serve the same build with the server's clock set to 1 January 3000,
+# after its last day, to check it takes itself down (see tests/e2e/servers.ts).
+text: Fixture notice that classes move to [NEW DATE].
+showUntil: 2999-12-31
