@@ -36,6 +36,46 @@ the layout. Pages never read these files themselves: they get content only
 through the content module in `src/content`, which reads each file, checks
 it and hands the page a typed object.
 
+The school's owner changes content by asking an AI assistant. What it may
+change and what it must refuse are in `docs/agents/owner-assistant.md`.
+
+### Common changes
+
+After any of these, run `npm run content:check`, then open a pull request:
+its preview shows the change before it goes live.
+
+**Post a notice.** In `content/notice.yaml`, write `text`, the notice in a
+sentence or two, and `showUntil`, the last day it shows, such as
+`2026-06-30`. It shows at the top of every page until the end of that day,
+Tampa Bay time, then takes itself down. There is one notice at a time, so a
+new one replaces the old. To take a notice down early, delete both lines.
+
+**Post a fishing report.** Put its photo in `public/photos/reports/`, named
+as under "Swap a photo". Add a file to `content/fishing-reports/` named for
+the report's web address, such as `trout-on-the-grass-flats.md`, and copy
+into it the example at the top of `content/fishing-reports.yaml`. Fill in
+the date (usually today), the headline, the photo and the report. The newest
+report shows on the home page for 45 days.
+
+**Add a question.** In `content/questions.yaml`, add a `question` and its
+`answer` under the topic it fits. Add `featured: true` to show it on the
+home page as well; at most four can be featured, so to feature a new one,
+take `featured` off another. Add `class: fishing` (or another subject's
+name) to show it on that class page as well.
+
+**Swap a photo.** Each photo slot has a `description` and an `aspectRatio`,
+in the content file for the page it is on: the home page's big photo is
+`hero` in `content/home.yaml`. Put the new photo in `public/photos/`, named
+in small letters, numbers and hyphens and ending `.jpg`, `.jpeg`, `.png`,
+`.webp` or `.avif`, such as `boat-at-dawn.jpg`. A phone's HEIC photo has to
+be saved as JPEG first. Set the slot's `src` to its address, such as
+`/photos/boat-at-dawn.jpg`, and rewrite its `description` to say what the
+new photo shows. Keep its `aspectRatio`: the page trims the photo to that
+shape, so the subject should be near the middle. Delete the old photo's
+file if no other slot uses it.
+
+### Where each kind of content lives
+
 - `content/site.yaml`: facts used across the site (school name, description,
   area, phone, email, sign-up link, merchandise line, search and email
   sign-up switches). The phone number needs its area code so the footer can
@@ -252,6 +292,12 @@ use only those tokens, so the brand can be swapped in there later.
 4. Every change goes through a pull request. Each pull request gets a preview
    link to check before it is merged.
 
+**Branch protection.** Nothing in the repo can enforce rule 4: the repo's
+owner on GitHub has to switch on branch protection for `main`. In the repo's
+Settings on GitHub, under Branches, add a rule for `main` that requires a
+pull request before merging. Until then, anyone who can write to the repo,
+an AI assistant included, can push to `main` directly.
+
 ## Environment variables
 
 Add each new one to `.env.example` and to this section.
@@ -270,6 +316,8 @@ in `netlify.toml` while the site is under construction.
 For when the business has its own accounts:
 
 - [ ] Transfer this repo to the business's GitHub organization.
+- [ ] Check that branch protection for `main` is on there (see "Branch
+      protection" above).
 - [ ] Create a new Netlify project under the business account from this repo.
 - [ ] Remove the `ignore` line from `netlify.toml` so production deploys run.
 - [ ] Add the custom domain in Netlify.

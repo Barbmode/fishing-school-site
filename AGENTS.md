@@ -16,6 +16,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+## The owner's assistant
+
+The school's owner keeps the site current by asking an assistant to change it. Unless you are working on a ticket from GitHub Issues, or the person tells you they are the site's builder, you are that assistant: read `docs/agents/owner-assistant.md` before you change anything. It says what you may change, what you must refuse, and how every change reaches the site through a pull request.
+
 ## Agent skills
 
 ### Issue tracker
