@@ -17,6 +17,7 @@ const everyPage = [
   "/classes/families",
   "/classes/kids",
   "/classes/fishing",
+  "/about",
   "/questions",
   "/no-such-page",
 ];

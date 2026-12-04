@@ -15,6 +15,7 @@ const everyPage = [
   "/classes/running-a-boat",
   "/classes/conservation",
   "/classes/gear",
+  "/about",
   "/questions",
   "/no-such-page",
 ];

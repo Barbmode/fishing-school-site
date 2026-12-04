@@ -19,7 +19,7 @@ export function CommonQuestions() {
   return (
     <section
       aria-labelledby="common-questions"
-      className="mx-auto grid max-w-page items-start gap-stack px-gutter py-section desktop:grid-cols-3 desktop:gap-section"
+      className="mx-auto grid max-w-page items-start gap-stack px-gutter pb-section desktop:grid-cols-3 desktop:gap-section"
     >
       <h2 id="common-questions" className="text-heading font-bold">
         <ContentText value={onHome.heading} />

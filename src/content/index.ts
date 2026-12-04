@@ -12,25 +12,30 @@ import {
   type ContentProblem,
 } from "./errors.ts";
 import { readMarkdown, readYaml } from "./files.ts";
+import { findInstructors } from "./people.ts";
 import {
   placeholderList,
   placeholdersIn,
   type FoundPlaceholder,
 } from "./placeholders.ts";
 import {
+  aboutPageSchema,
   classPageSchema,
   classesPageSchema,
   homePageSchema,
+  instructorsSchema,
   notFoundPageSchema,
   noticeSchema,
   questionsSchema,
   siteSettingsSchema,
   subjectListSchema,
   subjectSchema,
+  type AboutPage,
   type ClassPage,
   type ClassesPage,
   type ClassesView,
   type HomePage,
+  type Instructor,
   type NotFoundPage,
   type Notice,
   type Question,
@@ -42,6 +47,7 @@ import {
 
 export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
+export { forHowMany } from "./people.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
   isPlaceholder,
@@ -53,6 +59,7 @@ export {
 export {
   audiences,
   classesViews,
+  type AboutPage,
   featuredQuestionLimit,
   type Audience,
   type ClassPage,
@@ -60,7 +67,9 @@ export {
   type ClassesView,
   type ClassVersion,
   type HomePage,
+  type Instructor,
   type NotFoundPage,
+  type OneOrSeveral,
   type Notice,
   type Photo,
   type Question,
@@ -133,9 +142,15 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     return result.data;
   }
 
+  /** Everyone who teaches at the school, in content order. */
+  function loadInstructors(): Instructor[] {
+    return load("instructors.yaml", instructorsSchema(context)).instructors;
+  }
+
   /**
    * Every subject, in the order the classes list gives them. The list and the
-   * files in the subjects folder must match, so no subject is lost.
+   * files in the subjects folder must match, so no subject is lost. Each
+   * subject comes with the instructors its file names.
    */
   function loadSubjects(): Subject[] {
     const { subjects: slugs } = load("classes.yaml", subjectListSchema);
@@ -173,8 +188,30 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       }
     }
 
+    // Only once the instructors themselves load can a subject's be found.
+    let instructors: Instructor[] | null = null;
+    try {
+      instructors = loadInstructors();
+    } catch (error) {
+      if (!(error instanceof ContentError)) throw error;
+      problems.push(...error.problems);
+    }
+    const instructorsFile = displayPath(path.join(dir, "instructors.yaml"));
+    const withInstructors = subjects.map((subject) => {
+      const { found, problems: unknown } = findInstructors(
+        subject.instructors,
+        instructors ?? [],
+        {
+          classFile: displayPath(path.join(folder, `${subject.slug}.yaml`)),
+          instructorsFile,
+        },
+      );
+      if (instructors) problems.push(...unknown);
+      return { ...subject, instructors: found };
+    });
+
     if (problems.length > 0) throw new ContentError(problems);
-    return subjects;
+    return withInstructors;
   }
 
   /**
@@ -200,6 +237,8 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     classesPage: (): ClassesPage => load("classes.yaml", classesPageSchema),
     /** The words every class page shares. */
     classPage: (): ClassPage => load("class-page.yaml", classPageSchema),
+    aboutPage: (): AboutPage => load("about.yaml", aboutPageSchema),
+    instructors: loadInstructors,
     /**
      * The subjects in one view of the classes list: every subject, or only
      * those with a class version for one audience.

@@ -19,3 +19,10 @@ whosLearning:
       ageRange: 7 to 12
 whatWeTeach:
   heading: Fixture what we teach
+whosTeaching:
+  heading: Fixture who's teaching
+  text: Fixture first sentence about who runs the school. Fixture second sentence.
+  photo:
+    description: Fixture photo of the instructors
+    aspectRatio: "4:3"
+  aboutLink: Fixture more about us

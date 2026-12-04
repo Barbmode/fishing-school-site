@@ -58,6 +58,15 @@ describe("content module", () => {
         description: "Students casting from a dock at sunrise",
         aspectRatio: { width: 4, height: 3 },
       },
+      whosTeaching: {
+        heading: "Who's teaching",
+        text: "We are licensed captains who grew up fishing Tampa Bay.",
+        photo: {
+          description: "An instructor showing a student a knot",
+          aspectRatio: { width: 3, height: 2 },
+        },
+        aboutLink: "More about us",
+      },
     });
   });
 

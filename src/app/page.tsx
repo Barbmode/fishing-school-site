@@ -5,6 +5,7 @@ import { DoorList } from "@/components/door-list";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
 import { SubjectTiles } from "@/components/subject-tiles";
+import { WhosTeaching } from "@/components/whos-teaching";
 import { content } from "@/content";
 
 export default function Home() {
@@ -61,6 +62,8 @@ export default function Home() {
           <SubjectTiles subjects={content.subjects()} headingLevel={3} />
         </div>
       </section>
+
+      <WhosTeaching />
 
       <CommonQuestions />
     </>
