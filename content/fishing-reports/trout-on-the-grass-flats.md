@@ -4,7 +4,7 @@ headline: Trout on the grass flats
 photo:
   description: A trout over the sea grass
   aspectRatio: "4:3"
-  src: /photos/reports/trout-on-the-grass-flats.jpg
+  src: /photos/reports/trout-on-the-flats.jpg
 ---
 The water was about 68 degrees and clear this morning. We found trout on the grass flats on the outgoing tide, and the kids caught a bunch of them on shrimp under a popping cork.
 
