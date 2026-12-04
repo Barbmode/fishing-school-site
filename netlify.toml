@@ -1,0 +1,14 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Build settings live here so a new Netlify project can be created from this
+# repo without re-entering them. See "Handover checklist" in README.md.
+[build]
+  command = "npm run build"
+  publish = ".next"
+  # While the site is under construction, only pull request previews deploy.
+  # Production builds are skipped: exit 0 means "skip", exit 1 means "build".
+  # Remove this line when the site moves to the business's own Netlify project.
+  ignore = "if [ \"$CONTEXT\" = \"production\" ]; then exit 0; else exit 1; fi"
+
+[build.environment]
+  NODE_VERSION = "22"
