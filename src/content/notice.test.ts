@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { schoolDate, startOfNextSchoolDay } from "./index.ts";
+import { noticeShowing, schoolDate, startOfNextSchoolDay } from "./index.ts";
 import {
   contentWith,
   noNotice,
@@ -13,7 +13,8 @@ const storm = "Saturday's classes move to Sunday because of the storm.";
 
 /** The notice showing at a moment, from a notice file. */
 function noticeAt(file: string, moment: string) {
-  return contentWith({ "content/notice.yaml": file }).notice(new Date(moment));
+  const posted = contentWith({ "content/notice.yaml": file }).postedNotice();
+  return noticeShowing(posted, new Date(moment));
 }
 
 describe("the notice", () => {

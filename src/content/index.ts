@@ -2,7 +2,6 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
 
-import { schoolDate } from "./dates.ts";
 import {
   ContentError,
   describe,
@@ -39,6 +38,7 @@ import {
 
 export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
+export { noticeShowing } from "./notice.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
   isPlaceholder,
@@ -202,15 +202,16 @@ export function createContent({ dir, publicDir }: ContentOptions) {
           view === "everyone" ||
           versions.some(({ audience }) => audience === view),
       ),
+    /**
+     * The notice as posted in its file, whatever its date, or null when the
+     * file has none. `noticeShowing` says whether it shows at a moment.
+     */
+    postedNotice: (): Notice | null => load("notice.yaml", noticeSchema),
   };
-
-  /** The notice in its file, whatever its date. */
-  const noticeFile = () => load("notice.yaml", noticeSchema);
 
   /** Loads every content file and throws one ContentError listing every problem found. */
   function validate(): void {
-    const checks = [...Object.values(loaders), noticeFile];
-    const problems = checks.flatMap((loadOne) => {
+    const problems = Object.values(loaders).flatMap((loadOne) => {
       try {
         loadOne();
         return [];
@@ -263,15 +264,6 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     /** The subject with this slug, for its page, or undefined if there is none. */
     subject(slug: string): Subject | undefined {
       return loadSubjects().find((subject) => subject.slug === slug);
-    },
-
-    /**
-     * The notice, if one is showing at a moment: from when it is posted to
-     * the end of its "showUntil" day on Tampa Bay. Otherwise null.
-     */
-    notice(moment: Date): Notice | null {
-      const notice = noticeFile();
-      return notice && schoolDate(moment) <= notice.showUntil ? notice : null;
     },
 
     validate,
