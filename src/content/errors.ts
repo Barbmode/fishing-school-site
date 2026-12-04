@@ -59,6 +59,10 @@ export function problemsFromIssues(file: string, issues: z.core.$ZodIssue[]) {
     if (issue.code === "invalid_type") {
       return [{ file, field, message: wrongKind(issue.expected, issue.input) }];
     }
+    // A field that must be one of a few words, such as an audience, and isn't there at all.
+    if (issue.code === "invalid_value" && issue.input === undefined) {
+      return [{ file, field, message: "is missing" }];
+    }
     return [{ file, field, message: issue.message }];
   });
 }

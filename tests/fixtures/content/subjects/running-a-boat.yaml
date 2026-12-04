@@ -1,0 +1,9 @@
+# Fixture subject for the tests. Not the real site's content.
+name: Running a boat
+summary: Fixture line about running a boat.
+photo:
+  description: Fixture photo for running a boat
+  aspectRatio: "4:3"
+versions:
+  - audience: adults
+  - audience: families

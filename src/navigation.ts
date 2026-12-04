@@ -1,3 +1,5 @@
+import type { ClassesView } from "@/content";
+
 /**
  * The site's pages, in menu order. The header menu and the footer both list
  * these. When a page is built, add it here; until then it stays out, so no
@@ -5,4 +7,15 @@
  */
 export const pages: readonly { href: string; label: string }[] = [
   { href: "/", label: "Home" },
+  { href: "/classes", label: "Classes" },
 ];
+
+/** Where one view of the classes list lives: `/classes` for everyone, `/classes/kids` for kids. */
+export function classesViewHref(view: ClassesView) {
+  return view === "everyone" ? "/classes" : `/classes/${view}`;
+}
+
+/** Where a subject's page lives, from its slug: `/classes/fishing`. */
+export function subjectHref(slug: string) {
+  return `/classes/${slug}`;
+}

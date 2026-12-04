@@ -4,3 +4,18 @@ supportingLine: Fixture supporting line for classes taught by [SCHOOL NAME].
 hero:
   description: Fixture photo of a fishing class at [LOCATION 1]
   aspectRatio: "3:2"
+whosLearning:
+  heading: Fixture who's learning?
+  doors:
+    adults:
+      title: Just me
+      description: Fixture line for the adults' door.
+    families:
+      title: My family
+      description: Fixture line for the families' door.
+    kids:
+      title: My kid
+      description: Fixture line for the kids' door.
+      ageRange: 7 to 12
+whatWeTeach:
+  heading: Fixture what we teach

@@ -5,7 +5,14 @@ import { expect, test, type Page } from "@playwright/test";
 const signUpUrl = "https://signup.example.com/fixture-school";
 
 /** Every page the site has so far, plus an unknown URL that shows the not-found page. */
-const everyPage = ["/", "/no-such-page"];
+const everyPage = [
+  "/",
+  "/classes",
+  "/classes/adults",
+  "/classes/families",
+  "/classes/kids",
+  "/no-such-page",
+];
 
 const onPhone = (projectName: string) => projectName === "phone";
 

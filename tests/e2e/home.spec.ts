@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // These tests run against the fixture content in tests/fixtures/content.
 const heroPhoto = /Fixture photo of a fishing class/;
@@ -98,6 +98,148 @@ test("puts the headline below the photo on a phone, with no sideways scrolling",
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test.describe("who's learning", () => {
+  const doors = [
+    {
+      title: "Just me",
+      description: "Fixture line for the adults' door.",
+      path: "/classes/adults",
+      view: "Fixture classes for adults",
+      subjects: ["Fishing", "Running a boat", "Gear"],
+    },
+    {
+      title: "My family",
+      description: "Fixture line for the families' door.",
+      path: "/classes/families",
+      view: "Fixture classes for families",
+      subjects: ["Fishing", "Running a boat", "Conservation"],
+    },
+    {
+      title: "My kid",
+      description: "Fixture line for the kids' door.",
+      path: "/classes/kids",
+      view: "Fixture classes for kids",
+      subjects: ["Fishing", "Conservation"],
+    },
+  ];
+
+  function section(page: Page) {
+    return page.getByRole("region", { name: "Fixture who's learning?" });
+  }
+
+  function door(page: Page, title: string) {
+    return section(page).getByRole("link", { name: new RegExp(`^${title}`) });
+  }
+
+  test("shows the three doors with their titles and one-line descriptions", async ({
+    page,
+  }) => {
+    for (const { title, description } of doors) {
+      await expect(door(page, title)).toContainText(title);
+      await expect(door(page, title)).toContainText(description);
+    }
+  });
+
+  test('the "My kid" door gives the age range from content', async ({ page }) => {
+    await expect(door(page, "My kid")).toContainText("Ages 7 to 12");
+  });
+
+  for (const { title, path, view, subjects } of doors) {
+    test(`"${title}" opens the classes list for that group`, async ({ page }) => {
+      await door(page, title).click();
+
+      await expect(page).toHaveURL(path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(view);
+      await expect(
+        page.getByRole("main").getByRole("heading", { level: 2 }),
+      ).toHaveText(subjects);
+    });
+  }
+
+  test('"See all dates" under the doors goes to the sign-up platform', async ({
+    page,
+  }) => {
+    await expect(
+      section(page).getByRole("link", { name: "See all dates" }),
+    ).toHaveAttribute("href", "https://signup.example.com/fixture-school");
+  });
+
+  test("puts the doors in a row on desktop and one under another on a phone", async ({
+    page,
+  }, testInfo) => {
+    const tops = await Promise.all(
+      doors.map(async ({ title }) => (await box(door(page, title))).y),
+    );
+    if (testInfo.project.name === "desktop") {
+      expect(new Set(tops).size).toBe(1);
+    } else {
+      expect(tops).toEqual([...tops].sort((a, b) => a - b));
+      expect(new Set(tops).size).toBe(tops.length);
+    }
+  });
+});
+
+test.describe("what we teach", () => {
+  const subjects = [
+    { name: "Fishing", path: "/classes/fishing" },
+    { name: "Running a boat", path: "/classes/running-a-boat" },
+    { name: "Conservation", path: "/classes/conservation" },
+    { name: "Gear", path: "/classes/gear" },
+  ];
+
+  function section(page: Page) {
+    return page.getByRole("region", { name: "Fixture what we teach" });
+  }
+
+  test("shows every subject in content order with its photo slot, name and one line, linking to its page", async ({
+    page,
+  }) => {
+    await expect(section(page).getByRole("heading", { level: 3 })).toHaveText(
+      subjects.map(({ name }) => name),
+    );
+
+    for (const { name, path } of subjects) {
+      const lower = name.toLowerCase();
+      await expect(section(page).getByRole("link", { name })).toHaveAttribute(
+        "href",
+        path,
+      );
+      await expect(
+        section(page).getByText(`Fixture line about ${lower}.`),
+      ).toBeVisible();
+      await expect(
+        section(page).getByRole("img", {
+          name: `Photo to come: Fixture photo for ${lower}`,
+        }),
+      ).toBeVisible();
+    }
+  });
+
+  test("comes after the doors", async ({ page }) => {
+    const doors = await box(
+      page.getByRole("region", { name: "Fixture who's learning?" }),
+    );
+    const teach = await box(section(page));
+    expect(teach.y).toBeGreaterThanOrEqual(doors.y + doors.height);
+  });
+
+  test("puts the subjects four across on desktop and one under another on a phone", async ({
+    page,
+  }, testInfo) => {
+    const tops = await Promise.all(
+      subjects.map(
+        async ({ name }) => (await box(section(page).getByRole("link", { name }))).y,
+      ),
+    );
+    if (testInfo.project.name === "desktop") {
+      expect(new Set(tops).size).toBe(1);
+    } else {
+      expect(tops).toEqual([...tops].sort((a, b) => a - b));
+      expect(new Set(tops).size).toBe(tops.length);
+    }
+  });
 });
 
 test("passes the automated accessibility scan", async ({ page }) => {

@@ -1,0 +1,24 @@
+# A subject the school teaches. Its page is /classes/running-a-boat.
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+
+# The subject's name.
+name: Running a boat
+
+# One line about the subject, shown under its name.
+summary: Handle a boat with confidence, from leaving the dock to coming back in.
+
+# The subject's photo.
+#   description: what the photo shows, read aloud to people who can't see it.
+#   aspectRatio: the photo's shape, width:height, in quotes.
+#   src: the photo file in the public/photos folder, e.g. /photos/running-a-boat.jpg.
+#        Leave it out until there is a photo; a labelled panel shows instead.
+photo:
+  description: A student at the wheel of a boat
+  aspectRatio: "4:3"
+
+# The ways to take this class: one for each group it is offered to.
+#   audience: who it is for: adults, families or kids.
+versions:
+  - audience: adults
+  - audience: families
+  - audience: kids

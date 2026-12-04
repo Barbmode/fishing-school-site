@@ -1,0 +1,116 @@
+// Content for the content module's tests: a folder of valid files that each
+// test can change one thing in. Not the real site's content.
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { createContent } from "./index.ts";
+
+export const validSettings = `
+schoolName: "[SCHOOL NAME]"
+description: Fishing and boating classes on Tampa Bay.
+area: Tampa Bay, Florida
+phone: "(813) 555-0100"
+email: "[EMAIL]"
+signUpUrl: "https://signup.example.com/school"
+merchandiseLine: Add a school cap when you sign up.
+hideFromSearch: true
+emailCapture: false
+`;
+
+export const validNotFound = `
+title: Page not found
+heading: We can't find that page
+message: The link may be out of date.
+`;
+
+// The hero photo comes last, so a test can add a field to it by appending a line.
+export const validHome = `
+headline: Learn to fish and run a boat on Tampa Bay
+supportingLine: Classes for adults, families and kids, taught by [SCHOOL NAME].
+whosLearning:
+  heading: Who's learning?
+  doors:
+    adults:
+      title: Just me
+      description: Classes for grown-ups learning on their own.
+    families:
+      title: My family
+      description: Classes you take together.
+    kids:
+      title: My kid
+      description: Camps where kids learn with other kids.
+      ageRange: "[AGES]"
+whatWeTeach:
+  heading: What we teach
+hero:
+  description: Students casting from a dock at sunrise
+  aspectRatio: "4:3"
+`;
+
+export const validClasses = `
+subjects:
+  - fishing
+  - running-a-boat
+  - gear
+views:
+  everyone:
+    label: Everyone
+    title: All our classes
+  adults:
+    label: Adults
+    title: Classes for adults
+  families:
+    label: Families
+    title: Classes for families
+  kids:
+    label: Kids
+    title: Classes for kids
+noClasses: There are no classes for this group yet.
+`;
+
+/** A subject file with one class version for each audience given. */
+export function subjectFile(name: string, audiences: string[]) {
+  return `
+name: ${name}
+summary: One line about ${name}.
+photo:
+  description: A photo of ${name}
+  aspectRatio: "4:3"
+versions:
+${audiences.map((audience) => `  - audience: ${audience}`).join("\n")}
+`;
+}
+
+/** A complete, valid content folder. */
+export const validFiles: Readonly<Record<string, string>> = {
+  "content/site.yaml": validSettings,
+  "content/home.yaml": validHome,
+  "content/not-found.yaml": validNotFound,
+  "content/classes.yaml": validClasses,
+  "content/subjects/fishing.yaml": subjectFile("Fishing", [
+    "adults",
+    "families",
+    "kids",
+  ]),
+  "content/subjects/running-a-boat.yaml": subjectFile("Running a boat", [
+    "adults",
+    "families",
+  ]),
+  "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]),
+};
+
+/** Makes a content folder (and an empty public folder) holding the given files. */
+export function contentWith(files: Readonly<Record<string, string>>) {
+  const root = mkdtempSync(path.join(tmpdir(), "content-test-"));
+  const dir = path.join(root, "content");
+  const publicDir = path.join(root, "public");
+  mkdirSync(dir);
+  mkdirSync(publicDir);
+  for (const [name, text] of Object.entries(files)) {
+    const file = path.join(root, name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  }
+  return createContent({ dir, publicDir });
+}

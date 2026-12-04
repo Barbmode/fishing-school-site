@@ -1,0 +1,24 @@
+# A subject the school teaches. Its page is /classes/conservation.
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+
+# The subject's name.
+name: Conservation
+
+# One line about the subject, shown under its name.
+summary: How to look after the fish and wildlife of Tampa Bay, and fish by the rules.
+
+# The subject's photo.
+#   description: what the photo shows, read aloud to people who can't see it.
+#   aspectRatio: the photo's shape, width:height, in quotes.
+#   src: the photo file in the public/photos folder, e.g. /photos/conservation.jpg.
+#        Leave it out until there is a photo; a labelled panel shows instead.
+photo:
+  description: A student releasing a fish back into the water
+  aspectRatio: "4:3"
+
+# The ways to take this class: one for each group it is offered to.
+#   audience: who it is for: adults, families or kids.
+versions:
+  - audience: adults
+  - audience: families
+  - audience: kids

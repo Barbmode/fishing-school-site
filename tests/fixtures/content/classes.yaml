@@ -1,0 +1,21 @@
+# Fixture classes list for the tests. Not the real site's content.
+# The order is deliberately not alphabetical, so tests can tell content order apart.
+subjects:
+  - fishing
+  - running-a-boat
+  - conservation
+  - gear
+views:
+  everyone:
+    label: Everyone
+    title: Fixture all classes
+  adults:
+    label: Adults
+    title: Fixture classes for adults
+  families:
+    label: Families
+    title: Fixture classes for families
+  kids:
+    label: Kids
+    title: Fixture classes for kids
+noClasses: Fixture line for a group with no classes.
