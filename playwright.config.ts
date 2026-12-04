@@ -13,12 +13,18 @@ import {
 const fixtureContent = "tests/fixtures/content";
 
 /**
+ * Netlify's build variables for the live site (see src/deploy.ts), so the
+ * builds name their pages by siteAddress and follow the search switch.
+ * A deploy preview's are tested in src/deploy.test.ts.
+ */
+const asTheLiveSite = { CONTEXT: "production", URL: siteAddress };
+
+/**
  * Browser tests run against the built site, built from the fixture content in
  * tests/fixtures/content, at a phone size and a desktop size. A second server
  * serves the same build as it will be on a later day, and a third a build
  * with the site's two switches flipped: email capture off, and shown to
- * search engines (see tests/e2e/servers.ts). Netlify gives its builds the
- * site's own address in URL; these builds are given siteAddress.
+ * search engines (see tests/e2e/servers.ts).
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -55,7 +61,7 @@ export default defineConfig({
       env: {
         CONTENT_DIR: fixtureContent,
         EMAIL_SIGNUP_URL: signupDestination,
-        URL: siteAddress,
+        ...asTheLiveSite,
       },
       // Waits for the port, not a page, so no page is built before a test asks.
       port: switchesFlippedPort,
@@ -71,7 +77,7 @@ export default defineConfig({
       env: {
         CONTENT_DIR: fixtureContent,
         EMAIL_SIGNUP_URL: signupDestination,
-        URL: siteAddress,
+        ...asTheLiveSite,
       },
       url: `http://localhost:${port}`,
       reuseExistingServer: false,

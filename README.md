@@ -325,10 +325,12 @@ in search results and link previews, is the line the page already has:
 
 The home page's title is its headline. A link preview also names the
 school, and each page names its own address in full, as the one address
-search engines should list it under. That address starts with the site's
-own, which Netlify gives each build (see `URL` under **Environment
-variables**), so it follows the domain once one is added. The site also
-has a sitemap, `/sitemap.xml`, that lists every page by that address: the
+search engines should list it under. On the live site, that address starts
+with the site's main address, which Netlify gives each build (see `URL`
+under **Environment variables**), so it follows the domain once one is
+added. On a deploy preview, it starts with the preview's own address, so a
+link to a preview shows that preview. The site also has a sitemap,
+`/sitemap.xml`, that lists every page by that address: the
 pages in `src/navigation.ts`, each view of the classes list, each class page
 and each fishing report. A new page that is none of those is added to
 `src/app/sitemap.ts`.
@@ -338,6 +340,8 @@ search engines not to list it, and the robots file, `/robots.txt`, asks them
 not to look at any page. Once it is `false`, pages may be listed, and the
 robots file lets search engines look at every page and points them to the
 sitemap. Switching it is the last launch step (see **Handover checklist**).
+A deploy preview is hidden from search either way, so it is never listed
+in place of the live site.
 
 **Design tokens.** Colours, type sizes, spacing, widths and corner radii are
 defined once, named by role, at the top of `src/app/globals.css`. Components
@@ -346,7 +350,8 @@ use only those tokens, so the brand can be swapped in there later.
 ## Tests
 
 - `src/content/*.test.ts` test the content module directly with Node's
-  built-in test runner.
+  built-in test runner. So does `src/deploy.test.ts`, for which deploy a
+  build is for and the address its pages name.
 - `tests/e2e` holds browser tests. They build the site from the fixture
   content in `tests/fixtures/content` and load it at a phone and a desktop
   size, including an automated accessibility scan. They build into `.next`,
@@ -394,15 +399,20 @@ Add each new one to `.env.example` and to this section.
 - `CONTENT_DIR` (optional): the content folder to build the site from,
   relative to the project folder. Defaults to `content`. The browser tests
   set it to `tests/fixtures/content`. Leave it unset on Netlify.
-- `URL` (set by Netlify): the site's own address, such as
-  `https://example.com`, which each page's full address starts with (see
-  **Titles and link previews**). Netlify sets it in every build, deploy
-  previews included, to the site's main address: its own domain once one is
-  added, its netlify.app address until then. Don't set it on Netlify. Where
-  it isn't set, such as on your own computer, it is `http://localhost:3000`.
-  The build writes it into the site, as `SITE_ADDRESS` (see
-  `next.config.ts`), so it changes with the next deploy; never set
-  `SITE_ADDRESS` yourself. The browser tests set `URL` to
+- `CONTEXT`, `URL` and `DEPLOY_PRIME_URL` (set by Netlify): which deploy a
+  build is for, and its address, which each page's full address starts with
+  (see **Titles and link previews** and `src/deploy.ts`). Netlify sets them
+  in every build: `CONTEXT` is `production` for the live site and
+  `deploy-preview` for a pull request's preview; `URL` is the site's main
+  address, its own domain once one is added and its netlify.app address
+  until then; `DEPLOY_PRIME_URL` is the preview's own address. The live site
+  is named by `URL`, and anything else Netlify builds by `DEPLOY_PRIME_URL`,
+  and is hidden from search. Don't set them on Netlify. Where `CONTEXT`
+  isn't set, such as on your own computer, the build follows
+  `hideFromSearch` like the live site, at `URL` or else
+  `http://localhost:3000`. The build writes all three into the site (see
+  `next.config.ts`), so a change shows from the next deploy. The browser
+  tests build as the live site, with `URL` set to
   `https://fixture-school.example.com`.
 - `EMAIL_SIGNUP_URL` (optional): where email sign-ups go, a web address
   starting with `https://` that takes a POST with the JSON body

@@ -41,8 +41,9 @@ export const shownToSearchSite = switchesFlippedSite;
 
 /**
  * The site's own address, which every build of the fixture site is given in
- * URL, as Netlify gives its builds. Pages name themselves by it in their
- * canonical links and link previews, and the sitemap lists them by it.
+ * URL, as Netlify gives the live site's build (see playwright.config.ts).
+ * Pages name themselves by it in their canonical links and link previews,
+ * and the sitemap lists them by it.
  */
 export const siteAddress = "https://fixture-school.example.com";
 

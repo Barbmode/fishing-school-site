@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteNotice } from "@/components/site-notice";
 import { content } from "@/content";
-import { fullAddress } from "@/page-metadata";
+import { fullAddress, hiddenFromSearch } from "@/page-metadata";
 import "./globals.css";
 
 // Every page is built ahead of time. The build fails if one would need a server.
@@ -23,14 +23,14 @@ const standIn = Inter({
  * title, description and link preview (see src/page-metadata.ts).
  */
 export function generateMetadata(): Metadata {
-  const { schoolName, description, hideFromSearch } = content.siteSettings();
+  const { schoolName, description } = content.siteSettings();
   return {
     metadataBase: fullAddress("/"),
     title: schoolName,
     description,
-    // Until launch, every page asks search engines not to list it. So does
-    // the robots file (src/app/robots.ts).
-    robots: hideFromSearch ? { index: false, follow: false } : undefined,
+    // Until launch, and on every deploy preview, every page asks search
+    // engines not to list it. So does the robots file (src/app/robots.ts).
+    robots: hiddenFromSearch() ? { index: false, follow: false } : undefined,
   };
 }
 
