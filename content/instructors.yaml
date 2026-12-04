@@ -1,0 +1,28 @@
+# Who teaches at the school. About us shows every instructor, in this order,
+# and each class page shows the ones its class file names.
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+#
+# Each instructor has:
+#   id: a short name the class files use to say who teaches each class, in
+#     small letters, numbers and hyphens, such as "pat" or "second-captain".
+#     It never shows on the site. Keep it the same when the name changes,
+#     or every class file that uses it has to change too.
+#   name: their name, as it shows on the site.
+#   about: one line about them, shown under their name.
+#   photo: their photo.
+#     description: what the photo shows, read aloud to people who can't see it.
+#     aspectRatio: the photo's shape, width:height, in quotes.
+#     src: the photo file in the public/photos folder, e.g. /photos/pat.jpg.
+#          Leave it out until there is a photo; a labelled panel shows instead.
+#
+# To add an instructor, copy the lines from "- id:" to the end of "photo",
+# fill them in, then add their id to the "instructors" list of each class
+# they teach, in the content/subjects folder. The site's words read
+# correctly with one instructor or several, so nothing else needs changing.
+instructors:
+  - id: lead-instructor
+    name: "[INSTRUCTOR NAME]"
+    about: "[ONE LINE ABOUT THE INSTRUCTOR]"
+    photo:
+      description: "[INSTRUCTOR NAME] on the water"
+      aspectRatio: "1:1"

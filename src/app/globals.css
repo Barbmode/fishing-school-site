@@ -66,6 +66,8 @@
   --container-page: 72rem;
   /* The box beside a page's main column on desktop, such as the sign-up box */
   --container-aside: 20rem;
+  /* A person's photo beside their name, such as an instructor on a class page */
+  --container-portrait: 10rem;
 
   /* Page layouts: a main column with a box beside it on desktop */
   --grid-template-columns-main-and-aside: minmax(0, 1fr) var(--container-aside);

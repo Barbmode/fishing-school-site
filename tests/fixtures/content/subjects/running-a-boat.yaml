@@ -5,6 +5,8 @@ summary: Fixture line about running a boat.
 photo:
   description: Fixture photo for running a boat
   aspectRatio: "4:3"
+instructors:
+  - ana
 versions:
   - audience: adults
     length: Fixture length of 4 hours

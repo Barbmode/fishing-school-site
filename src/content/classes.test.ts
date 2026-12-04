@@ -43,6 +43,17 @@ describe("subjects and class versions", () => {
           signUpUrl: "https://signup.example.com/running-a-boat/families",
         },
       ],
+      instructors: [
+        {
+          id: "sam",
+          name: "Sam Rivera",
+          about: "Licensed captain who has fished Tampa Bay for twenty years.",
+          photo: {
+            description: "Sam at the helm",
+            aspectRatio: { width: 1, height: 1 },
+          },
+        },
+      ],
     });
   });
 
@@ -489,6 +500,13 @@ describe("the words every class page shares", () => {
             name: "Kids' camp",
             whoFor: "For kids learning with other kids.",
           },
+        },
+      },
+      whoTeaches: {
+        heading: "Who teaches this class",
+        aboutLink: {
+          one: "More about your instructor",
+          several: "More about your instructors",
         },
       },
     });

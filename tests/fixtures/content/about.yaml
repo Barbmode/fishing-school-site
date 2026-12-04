@@ -1,0 +1,14 @@
+# Fixture About us page for the tests. Not the real site's content.
+title: Fixture about us
+story:
+  - Fixture first paragraph of the school's story.
+  - Fixture second paragraph of the school's story.
+instructors:
+  heading:
+    one: Fixture your instructor
+    several: Fixture your instructors
+safety:
+  heading: Fixture safety
+  points:
+    - Fixture first safety point.
+    - Fixture second safety point.
