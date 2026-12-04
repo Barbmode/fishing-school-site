@@ -21,9 +21,6 @@ export const contactHref = "/contact";
 /** The policies page: the waiver, privacy and photo consent. */
 export const policiesHref = "/policies";
 
-/** Where the "Email me new dates" form sends an email address. */
-export const emailSignupHref = "/api/email-signup";
-
 /**
  * The site's pages, in menu order. The header menu and the footer both list
  * these. When a page is built, add it here; until then it stays out, so no

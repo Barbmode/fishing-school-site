@@ -251,8 +251,13 @@ outside this repo. The visitor sees the confirmation once the address is
 sent on, and the failure message if it can't be: if `EMAIL_SIGNUP_URL` isn't
 set, if it doesn't answer within ten seconds, or if it answers with an
 error. Each failure is written to the site's function log on Netlify. To
-switch it on: set `EMAIL_SIGNUP_URL` on Netlify, check a sign-up on a deploy
-preview reaches it, then set `emailCapture: true`.
+switch it on:
+
+1. Set `EMAIL_SIGNUP_URL` on Netlify, for deploy previews as well as
+   production.
+2. In a pull request, set `emailCapture: true`.
+3. On that pull request's deploy preview, sign up with a test address and
+   check it reached the destination. Merge once it has.
 
 **Pages in the menu.** The header menu and the footer list the pages in
 `src/navigation.ts`. A page is added there when it is built, so the menu and
@@ -308,8 +313,10 @@ Add each new one to `.env.example` and to this section.
   starting with `https://` that takes a POST with the JSON body
   `{"email": "..."}` (see **Email sign-ups**). Set it on Netlify, in the
   project's environment variables, never in this repo: such an address
-  often has a secret in it. While it is unset, every sign-up fails with the
-  form's failure message. The browser tests set it to their stub.
+  often has a secret in it. While it is unset, or doesn't start with
+  `https://`, every sign-up fails with the form's failure message. The
+  browser tests set it to their stand-in destination, which is the one
+  exception: `http://` to the same computer.
 
 ## Deploys
 

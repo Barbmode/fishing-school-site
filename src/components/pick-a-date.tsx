@@ -19,7 +19,9 @@ export function PickADate() {
   const { signUpUrl, emailCapture } = content.siteSettings();
 
   return (
-    <div className="mx-auto grid max-w-page items-start gap-section px-gutter pb-section desktop:grid-cols-2">
+    <div
+      className={`mx-auto grid max-w-page items-start gap-section px-gutter pb-section ${emailCapture ? "desktop:grid-cols-2" : ""}`}
+    >
       <section
         aria-labelledby="pick-a-date"
         className="flex flex-col items-start gap-stack"
@@ -34,13 +36,13 @@ export function PickADate() {
           See all dates
         </ContentLink>
       </section>
-      {emailCapture && <EmailCapture />}
+      {emailCapture && <EmailCaptureSection />}
     </div>
   );
 }
 
 /** The "Email me new dates" form, with the words around it from content. */
-function EmailCapture() {
+function EmailCaptureSection() {
   const words = content.emailCapture();
   const privacyLineId = "email-capture-privacy";
 

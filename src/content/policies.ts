@@ -1,14 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-import {
-  ContentError,
-  displayPath,
-  problemsFromIssues,
-  type ContentProblem,
-} from "./errors.ts";
-import { readMarkdown } from "./files.ts";
-import { isEmpty, readMarkdownText, type MarkdownText } from "./markdown.ts";
+import { ContentError, displayPath, type ContentProblem } from "./errors.ts";
+import { readMarkdownFile, type MarkdownText } from "./markdown.ts";
 import { policySchema } from "./schemas.ts";
 
 /**
@@ -67,46 +61,14 @@ function readPolicy(
   shown: string,
   wordsFile: string,
 ): { found: Policy | null; problems: ContentProblem[] } {
-  let read;
-  try {
-    read = readMarkdown(file, shown);
-  } catch (error) {
-    if (!(error instanceof ContentError)) throw error;
-    return { found: null, problems: error.problems };
-  }
-  const { frontMatter, body, bodyLine } = read;
-
-  if (frontMatter === undefined) {
-    return {
-      found: null,
-      problems: [
-        {
-          file: shown,
-          message: `must start with its title between two "---" lines, like the example in ${wordsFile}`,
-        },
-      ],
-    };
-  }
-
-  const problems: ContentProblem[] = [];
-  const result = policySchema.safeParse(frontMatter, { reportInput: true });
-  if (!result.success) {
-    problems.push(...problemsFromIssues(shown, result.error.issues));
-  }
-  const text = readMarkdownText(body, {
-    file: shown,
-    field: "body",
-    firstLine: bodyLine,
+  const { found, problems } = readMarkdownFile(file, shown, {
+    schema: policySchema,
+    noFrontMatter: `must start with its title between two "---" lines, like the example in ${wordsFile}`,
+    noText: `is empty. Write the policy below the second "---" line, or a placeholder such as [${id.replaceAll("-", " ").toUpperCase()} WORDING] until it is ready`,
   });
-  problems.push(...text.problems);
-  if (isEmpty(text.tree)) {
-    problems.push({
-      file: shown,
-      field: "body",
-      message: `is empty. Write the policy below the second "---" line, or a placeholder such as [${id.replaceAll("-", " ").toUpperCase()} WORDING] until it is ready`,
-    });
-  }
-
-  if (!result.success || problems.length > 0) return { found: null, problems };
-  return { found: { id, ...result.data, body: text.tree }, problems: [] };
+  if (!found) return { found: null, problems };
+  return {
+    found: { id, ...found.frontMatter, body: found.text },
+    problems: [],
+  };
 }

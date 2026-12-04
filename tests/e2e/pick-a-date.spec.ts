@@ -109,6 +109,15 @@ test.describe("email capture, switched off", () => {
       page.getByText("Fixture line about leaving an email when no date works."),
     ).toHaveCount(0);
   });
+
+  test('on desktop, "Pick a date" takes the width, rather than half of it beside an empty space', async ({
+    page,
+  }, testInfo) => {
+    test.skip(onPhone(testInfo.project.name), "desktop layout");
+
+    const { width } = page.viewportSize()!;
+    expect((await box(pickADate(page))).width).toBeGreaterThan(width / 2);
+  });
 });
 
 test.describe("email capture, switched on", () => {
@@ -228,6 +237,10 @@ test.describe("email capture, switched on", () => {
 
     await sendButton(page).click();
     await emailField(page).fill("not an email address");
+    await sendButton(page).click();
+    // Browsers take this as an email address; the handler doesn't, as there
+    // is no dot in its domain, so the form mustn't send it either.
+    await emailField(page).fill("someone@localhost");
     await sendButton(page).click();
 
     await expect(emailField(page)).toBeFocused();

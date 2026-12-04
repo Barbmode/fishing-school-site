@@ -64,6 +64,7 @@ test.describe("the email sign-up handler", () => {
 
   for (const [what, data] of [
     ["something that isn't an email address", { email: "not an email" }],
+    ["an address with no dot in its domain", { email: "someone@localhost" }],
     ["no email address", {}],
     ["an address too long to be real", { email: `${"a".repeat(250)}@example.com` }],
     ["more than an email address", { email: "x@example.com", phone: "8135550100" }],

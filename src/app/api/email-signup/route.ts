@@ -1,4 +1,5 @@
 import { content } from "@/content";
+import { isEmailAddress } from "@/email-signup";
 
 /**
  * The email sign-up handler, where the "Email me new dates" form sends an
@@ -68,8 +69,7 @@ async function bodyOf(request: Request): Promise<unknown> {
 
 /**
  * The email address in a body that holds one and nothing else, without
- * spaces around it, or null. The longest address email allows is 254
- * characters.
+ * spaces around it, or null.
  */
 function emailFrom(body: unknown): string | null {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -80,16 +80,23 @@ function emailFrom(body: unknown): string | null {
   const { email } = body as { email: unknown };
   if (typeof email !== "string") return null;
   const trimmed = email.trim();
-  return trimmed.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
-    ? trimmed
-    : null;
+  return isEmailAddress(trimmed) ? trimmed : null;
 }
 
-/** Whether a destination is a web address to send to. */
+/**
+ * Whether a destination is a web address to send to: one starting with
+ * https://, so addresses are never sent unencrypted. The one exception is
+ * http:// to this same computer, which is where the browser tests run their
+ * stand-in destination.
+ */
 function isWebAddress(value: string) {
   try {
-    const { protocol } = new URL(value);
-    return protocol === "https:" || protocol === "http:";
+    const { protocol, hostname } = new URL(value);
+    return (
+      protocol === "https:" ||
+      (protocol === "http:" &&
+        (hostname === "localhost" || hostname === "127.0.0.1"))
+    );
   } catch {
     return false;
   }
