@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { splitPlaceholders } from "@/content";
 
 /**
@@ -7,14 +9,18 @@ import { splitPlaceholders } from "@/content";
 export function ContentText({ value }: { value: string }) {
   return splitPlaceholders(value).map((part, index) =>
     part.placeholder ? (
-      <mark
-        key={index}
-        className="rounded-mark bg-placeholder px-tight text-ink"
-      >
-        {part.text}
-      </mark>
+      <PlaceholderMark key={index}>{part.text}</PlaceholderMark>
     ) : (
       part.text
     ),
+  );
+}
+
+/** The highlight on anything that is not a real fact yet, such as a placeholder. */
+export function PlaceholderMark({ children }: { children: ReactNode }) {
+  return (
+    <mark className="rounded-mark bg-placeholder px-tight text-ink">
+      {children}
+    </mark>
   );
 }
