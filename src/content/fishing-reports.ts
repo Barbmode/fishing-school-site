@@ -2,19 +2,8 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { daysOld } from "./dates.ts";
-import {
-  ContentError,
-  displayPath,
-  problemsFromIssues,
-  type ContentProblem,
-} from "./errors.ts";
-import { readMarkdown } from "./files.ts";
-import {
-  firstLines,
-  isEmpty,
-  readMarkdownText,
-  type MarkdownText,
-} from "./markdown.ts";
+import { ContentError, displayPath, type ContentProblem } from "./errors.ts";
+import { firstLines, readMarkdownFile, type MarkdownText } from "./markdown.ts";
 import {
   fishingReportSchema,
   fishingReportSlugPattern,
@@ -110,56 +99,15 @@ function readReport(
   context: SchemaContext,
   wordsFile: string,
 ): { found: FishingReport | null; problems: ContentProblem[] } {
-  let read;
-  try {
-    read = readMarkdown(file, shown);
-  } catch (error) {
-    if (!(error instanceof ContentError)) throw error;
-    return { found: null, problems: error.problems };
-  }
-  const { frontMatter, body, bodyLine } = read;
-
-  if (frontMatter === undefined) {
-    return {
-      found: null,
-      problems: [
-        {
-          file: shown,
-          message: `must start with its date, headline and photo between two "---" lines, like the example in ${wordsFile}`,
-        },
-      ],
-    };
-  }
-
-  const problems: ContentProblem[] = [];
-  const result = fishingReportSchema(context).safeParse(frontMatter, {
-    reportInput: true,
+  const { found, problems } = readMarkdownFile(file, shown, {
+    schema: fishingReportSchema(context),
+    noFrontMatter: `must start with its date, headline and photo between two "---" lines, like the example in ${wordsFile}`,
+    noText: 'is empty. Write the report below the second "---" line',
   });
-  if (!result.success) {
-    problems.push(...problemsFromIssues(shown, result.error.issues));
-  }
-  const text = readMarkdownText(body, {
-    file: shown,
-    field: "body",
-    firstLine: bodyLine,
-  });
-  problems.push(...text.problems);
-  if (isEmpty(text.tree)) {
-    problems.push({
-      file: shown,
-      field: "body",
-      message: 'is empty. Write the report below the second "---" line',
-    });
-  }
-
-  if (!result.success || problems.length > 0) return { found: null, problems };
+  if (!found) return { found: null, problems };
+  const { frontMatter, text } = found;
   return {
-    found: {
-      slug,
-      ...result.data,
-      body: text.tree,
-      firstLines: firstLines(text.tree),
-    },
+    found: { slug, ...frontMatter, body: text, firstLines: firstLines(text) },
     problems: [],
   };
 }

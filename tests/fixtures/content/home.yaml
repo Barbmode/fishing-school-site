@@ -26,3 +26,6 @@ whosTeaching:
     description: Fixture photo of the instructors
     aspectRatio: "4:3"
   aboutLink: Fixture more about us
+pickADate:
+  heading: Fixture pick a date
+  text: Fixture line about picking a date.
