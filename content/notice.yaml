@@ -1,0 +1,12 @@
+# The notice: one line shown at the top of every page, for a time-sensitive
+# change of plan, such as "Saturday's classes move to Sunday because of the storm."
+#
+# To post a notice, remove the # from the start of both lines below and fill them in.
+#   text: the notice, in one or two sentences.
+#   showUntil: the last day it shows, written like 2026-06-30. It takes itself
+#     down at midnight at the end of that day, Tampa Bay time, with no change
+#     needed. A notice without this date fails its preview.
+# To take a notice down early, delete both lines or put the # back.
+
+# text: Saturday's classes move to Sunday because of the storm.
+# showUntil: 2026-06-30

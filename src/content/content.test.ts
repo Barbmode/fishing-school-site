@@ -249,6 +249,41 @@ describe("content module", () => {
     });
   });
 
+  describe("checking photo files", () => {
+    test("happens when the site is built, checked or developed", () => {
+      for (const env of [
+        {},
+        { NODE_ENV: "development" },
+        { NODE_ENV: "production", NEXT_PHASE: "phase-production-build" },
+      ]) {
+        assert.equal(
+          contentOptionsFrom(env).publicDir,
+          path.resolve("public"),
+          JSON.stringify(env),
+        );
+      }
+    });
+
+    test("is skipped on the live server, which can't see the photos", () => {
+      assert.equal(contentOptionsFrom({ NODE_ENV: "production" }).publicDir, null);
+    });
+
+    test("lets the live server use a photo it can't see", () => {
+      const files = {
+        "content/site.yaml": validSettings,
+        "content/home.yaml": `${validHome}  src: /photos/hero.jpg\n`,
+      };
+
+      assert.equal(
+        contentWith(files, { checkPhotos: false }).homePage().hero.src,
+        "/photos/hero.jpg",
+      );
+      assert.throws(() => contentWith(files).homePage(), {
+        message: /no such file/,
+      });
+    });
+  });
+
   test("the site's own content and the test fixture content are both valid", () => {
     for (const CONTENT_DIR of ["content", "tests/fixtures/content"]) {
       const content = createContent(contentOptionsFrom({ CONTENT_DIR }));
