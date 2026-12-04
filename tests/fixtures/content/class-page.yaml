@@ -1,0 +1,13 @@
+# Fixture words for every class page, for the tests. Not the real site's content.
+pickYourClass:
+  heading: Fixture pick your class
+  versions:
+    adults:
+      name: Fixture adult class
+      whoFor: Fixture line for who the adult class is for.
+    families:
+      name: Fixture family day
+      whoFor: Fixture line for who the family day is for.
+    kids:
+      name: Fixture kids' camp
+      whoFor: Fixture line for who the kids' camp is for.

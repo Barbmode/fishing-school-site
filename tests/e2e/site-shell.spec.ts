@@ -11,6 +11,10 @@ const everyPage = [
   "/classes/adults",
   "/classes/families",
   "/classes/kids",
+  "/classes/fishing",
+  "/classes/running-a-boat",
+  "/classes/conservation",
+  "/classes/gear",
   "/no-such-page",
 ];
 

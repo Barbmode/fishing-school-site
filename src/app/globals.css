@@ -58,10 +58,17 @@
   --spacing-section: 3rem;
   /* The smallest height or width of anything tapped, such as links and buttons */
   --spacing-touch: 2.75rem;
+  /* Room kept clear above a bar pinned to the bottom of the screen; at least its height */
+  --spacing-pinned-bar: 5rem;
 
   /* Widths */
   --container-measure: 70ch;
   --container-page: 72rem;
+  /* The box beside a page's main column on desktop, such as the sign-up box */
+  --container-aside: 20rem;
+
+  /* Page layouts: a main column with a box beside it on desktop */
+  --grid-template-columns-main-and-aside: minmax(0, 1fr) var(--container-aside);
 
   /* Corner radius */
   --radius-mark: 0.2rem;
@@ -90,5 +97,19 @@
   :focus-visible {
     outline: var(--focus-ring-width) solid var(--color-ink);
     outline-offset: var(--focus-ring-offset);
+  }
+
+  /*
+   * A bar pinned to the bottom of the screen, such as a class page's sign-up
+   * bar on a phone, would cover whatever the browser scrolls in under it.
+   * Keep what is scrolled into view, such as the link with keyboard focus,
+   * above it. On desktop the sign-up bar is a box beside the page instead.
+   */
+  html:has([data-pinned-bar]) {
+    scroll-padding-bottom: var(--spacing-pinned-bar);
+
+    @variant desktop {
+      scroll-padding-bottom: 0;
+    }
   }
 }
