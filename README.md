@@ -55,7 +55,8 @@ as under "Swap a photo". Add a file to `content/fishing-reports/` named for
 the report's web address, such as `trout-on-the-grass-flats.md`, and copy
 into it the example at the top of `content/fishing-reports.yaml`. Fill in
 the date (usually today), the headline, the photo and the report. The newest
-report shows on the home page for 45 days.
+report shows on the home page for the days set by `home.showForDays` in
+that file (45).
 
 **Add a question.** In `content/questions.yaml`, add a `question` and its
 `answer` under the topic it fits. Add `featured: true` to show it on the
