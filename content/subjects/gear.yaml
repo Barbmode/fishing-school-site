@@ -16,6 +16,12 @@ photo:
   description: Rods, reels and tackle laid out on a dock
   aspectRatio: "4:3"
 
+# Who teaches this class: one or more instructors, each on a line starting
+# with "- ", by their id in content/instructors.yaml. The class page shows
+# them in this order.
+instructors:
+  - lead-instructor
+
 # The ways to take this class: one for each group it is offered to.
 #   audience: who it is for: adults, families or kids.
 #   length: how long it runs, such as "3 hours" or "Two mornings".

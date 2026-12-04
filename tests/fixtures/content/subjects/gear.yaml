@@ -6,6 +6,8 @@ summary: Fixture line about gear.
 photo:
   description: Fixture photo for gear
   aspectRatio: "4:3"
+instructors:
+  - ana
 versions:
   - audience: adults
     length: "[LENGTH]"

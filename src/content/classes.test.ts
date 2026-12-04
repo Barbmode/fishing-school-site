@@ -47,6 +47,17 @@ describe("subjects and class versions", () => {
       whatToBring: [],
       whatWeProvide: [],
       safetyAndWeather: [],
+      instructors: [
+        {
+          id: "sam",
+          name: "Sam Rivera",
+          about: "Licensed captain who has fished Tampa Bay for twenty years.",
+          photo: {
+            description: "Sam at the helm",
+            aspectRatio: { width: 1, height: 1 },
+          },
+        },
+      ],
     });
   });
 
@@ -492,6 +503,16 @@ describe("the words every class page shares", () => {
           name: "Kids' camp",
           whoFor: "For kids learning with other kids.",
         },
+      },
+    });
+  });
+
+  test('give "Who teaches this class" its heading and the words of its link to About us', () => {
+    assert.deepEqual(contentWith(validFiles).classPage().whoTeaches, {
+      heading: "Who teaches this class",
+      aboutLink: {
+        one: "More about your instructor",
+        several: "More about your instructors",
       },
     });
   });

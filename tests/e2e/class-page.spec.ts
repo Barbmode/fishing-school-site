@@ -177,12 +177,17 @@ function pickYourClass(page: Page) {
   return main(page).getByRole("region", { name: "Fixture pick your class" });
 }
 
-/** The sections below "Pick your class", with their fixture headings. */
+/**
+ * The sections below "Pick your class", in the spec's order, with their
+ * fixture headings. Every class page has "Who teaches this class"; the
+ * others only when the subject has them.
+ */
 const sections = {
   learn: "Fixture what you'll learn",
   bring: "Fixture what to bring",
   provide: "Fixture what we provide",
   safety: "Fixture safety and weather",
+  teaches: "Fixture who teaches this class",
   next: "Fixture what to take next",
 } as const;
 
@@ -345,7 +350,9 @@ for (const { slug, name, versions, signUp: signUpBar, details } of subjects) {
     }) => {
       const tops = [(await box(pickYourClass(page))).y];
       for (const key of Object.keys(sections) as (keyof typeof sections)[]) {
-        if (details[key]) tops.push((await box(section(page, key))).y);
+        if (key === "teaches" || details[key]) {
+          tops.push((await box(section(page, key))).y);
+        }
       }
       expect(tops).toEqual([...tops].sort((a, b) => a - b));
     });

@@ -72,7 +72,7 @@ safetyAndWeather:
   test("a list written on one line says to put each item on its own line", () => {
     assert.throws(() => gear("whatToBring: Sunscreen and a hat\n"), {
       message:
-        /subjects\/gear\.yaml: "whatToBring" must be a list, with each item on its own line starting "- "\./,
+        /subjects\/gear\.yaml: "whatToBring" must be a list, each item on a line starting with "- "\./,
     });
   });
 

@@ -9,6 +9,7 @@ import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
 import { SignUpBox } from "@/components/sign-up-box";
 import { TakeNext } from "@/components/take-next";
+import { WhoTeaches } from "@/components/who-teaches";
 import { content } from "@/content";
 import { classesViewHref } from "@/navigation";
 
@@ -43,6 +44,7 @@ export default async function ClassPage(props: ClassPageProps) {
     whatToBring,
     whatWeProvide,
     safetyAndWeather,
+    instructors,
     takeNext,
   } = await subjectFor(props);
   const words = content.classPage();
@@ -119,6 +121,7 @@ export default async function ClassPage(props: ClassPageProps) {
           items={safetyAndWeather}
           className="mt-section"
         />
+        <WhoTeaches instructors={instructors} />
         {takeNext && (
           <TakeNext
             id="what-to-take-next"

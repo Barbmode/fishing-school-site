@@ -42,7 +42,9 @@ it and hands the page a typed object.
   offer "Call" and "Text" links.
 - `content/home.yaml`: the home page headline, supporting line and hero
   photo; the "Who's learning?" doors (Just me, My family, My kid, with the
-  kids' age range); and the "What we teach" heading.
+  kids' age range); the "What we teach" heading; and the "Who's teaching"
+  block (its heading, two or three sentences, photo and the words of its
+  link to About us).
 - `content/classes.yaml`: the classes list's words for each of its four
   views (everyone, adults, families, kids), and the `subjects` list, which
   sets the order subjects appear in across the site.
@@ -59,18 +61,31 @@ it and hands the page a typed object.
   - `signUpUrl`: that version's dates on the sign-up platform. The site uses
     it as written and never builds a sign-up address itself.
 
+  Each subject file also lists who teaches its class, under `instructors`,
+  by their ids in `content/instructors.yaml`. An id that isn't there fails
+  the build, and the message lists the ids there are.
+
   Below "Pick your class", the page shows the subject's lists, each under
   its own heading: `whatYoullLearn`, `whatToBring` and `whatWeProvide`
-  (side by side on a computer screen) and `safetyAndWeather`. Then
-  `takeNext` names one other subject to suggest next, by its name in the
-  `subjects` list, such as `running-a-boat`; the build fails if no subject
-  has that name. A list or suggestion that is left out, or left empty,
-  leaves its section off the page.
+  (side by side on a computer screen) and `safetyAndWeather`. Then come
+  the instructors, and last `takeNext`, which names one other subject to
+  suggest next, by its name in the `subjects` list, such as
+  `running-a-boat`; the build fails if no subject has that name. A list or
+  suggestion that is left out, or left empty, leaves its section off the
+  page.
 - `content/class-page.yaml`: the words every class page shares: the "Pick
   your class" heading, and what each group's version is called ("Adult
   class", "Family day", "Kids' camp") with one line on who it is for. The
   kids' camp also shows the age range from the "My kid" door in
-  `content/home.yaml`. Then the heading of each section below it.
+  `content/home.yaml`. Then the heading of each section below it, and the
+  words of the "Who teaches this class" link to About us.
+- `content/instructors.yaml`: everyone who teaches, in the order About us
+  shows them. Each has an `id` (how the subject files name them; it never
+  shows on the site), a `name`, an `about` line and a photo. There can be one
+  instructor or several.
+- `content/about.yaml`: the About us page (`/about`): its title, the
+  school's story (one or more paragraphs) and the safety summary (a heading
+  and a list). Its instructors come from the file above.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last
@@ -102,6 +117,13 @@ Both search every YAML and Markdown file in the content folder (a Markdown
 file's front matter and its text), and only the values in them. The
 bracketed examples in the files' comments are never listed. Both read
 `CONTENT_DIR` like the build does.
+
+**One instructor or several.** No page or component has anyone's name in it:
+names come only from `content/instructors.yaml`. Words that change with how
+many instructors there are come in two forms in content, `one` and `several`,
+and the site picks the one that fits: About us's heading over the
+instructors, and the link to About us on each class page (counting that
+class's instructors). Adding an instructor needs no other change.
 
 **Photos.** A photo slot has a `description` (what the photo shows, read
 aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`.
