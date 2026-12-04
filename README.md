@@ -44,32 +44,31 @@ change and what it must refuse are in `docs/agents/owner-assistant.md`.
 After any of these, run `npm run content:check`, then open a pull request:
 its preview shows the change before it goes live.
 
-**Post a notice.** In `content/notice.yaml`, write `text`, the notice in a
-sentence or two, and `showUntil`, the last day it shows, such as
-`2026-06-30`. It shows at the top of every page until the end of that day,
-Tampa Bay time, then takes itself down. There is one notice at a time, so a
-new one replaces the old. To take a notice down early, delete both lines.
+**Post a notice.** In `content/notice.yaml`, write `text` and `showUntil`,
+the last day it shows, as the comments there say. It shows at the top of
+every page until the end of that day, Tampa Bay time, then takes itself
+down. There is one notice at a time, so a new one replaces the old.
 
 **Post a fishing report.** Put its photo in `public/photos/reports/`, named
 as under "Swap a photo". Add a file to `content/fishing-reports/` named for
-the report's web address, such as `trout-on-the-grass-flats.md`, and copy
-into it the example at the top of `content/fishing-reports.yaml`. Fill in
-the date (usually today), the headline, the photo and the report. The newest
-report shows on the home page for the days set by `home.showForDays` in
-that file (45).
+the report's web address, such as `trout-on-the-grass-flats.md`. Copy into it
+the example in the comments at the top of `content/fishing-reports.yaml`,
+without the `#` that starts each line, and fill in the date (usually today),
+the headline, the photo and the report.
 
 **Add a question.** In `content/questions.yaml`, add a `question` and its
-`answer` under the topic it fits. Add `featured: true` to show it on the
-home page as well; at most four can be featured, so to feature a new one,
-take `featured` off another. Add `class: fishing` (or another subject's
-name) to show it on that class page as well.
+`answer` under the topic it fits, as the comments there say. The home page
+shows at most four questions marked `featured: true`, so to feature a new
+one while four are, take `featured` off another.
 
-**Swap a photo.** Each photo slot has a `description` and an `aspectRatio`,
-in the content file for the page it is on: the home page's big photo is
-`hero` in `content/home.yaml`. Put the new photo in `public/photos/`, named
-in small letters, numbers and hyphens and ending `.jpg`, `.jpeg`, `.png`,
-`.webp` or `.avif`, such as `boat-at-dawn.jpg`. A phone's HEIC photo has to
-be saved as JPEG first. Set the slot's `src` to its address, such as
+**Swap a photo.** Photo slots are spread across the content files: each has
+a `description` and an `aspectRatio`, so searching `content/` for
+`aspectRatio` finds them all. The home page's big photo is `hero` in
+`content/home.yaml`; a subject's photo, in `content/subjects/`, shows on its
+class page and the home page's tiles. Put the new photo in `public/photos/`,
+named in small letters, numbers and hyphens and ending `.jpg`, `.jpeg`,
+`.png`, `.webp` or `.avif`, such as `boat-at-dawn.jpg`. A phone's HEIC photo
+has to be saved as JPEG first. Set the slot's `src` to its address, such as
 `/photos/boat-at-dawn.jpg`, and rewrite its `description` to say what the
 new photo shows. Keep its `aspectRatio`: the page trims the photo to that
 shape, so the subject should be near the middle. Delete the old photo's
@@ -196,6 +195,8 @@ file if no other slot uses it.
 
 Each file explains its own fields in comments at the top.
 
+### Across all content
+
 **Placeholders.** A fact that is not decided yet is written in square
 brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. It needs at
 least one capital letter: a number in brackets, such as `[8]`, is no
@@ -285,8 +286,9 @@ use only those tokens, so the brand can be swapped in there later.
 1. No keys or tokens in the repo. Every environment variable the site reads is
    listed in `.env.example`, with no real values.
 2. Dates, exact prices and open spots never go in this repo. They live on the
-   sign-up platform, and the site links to it. The one exception is a class
-   version's starting price, shown as "From $95".
+   sign-up platform, and the site links to it. The exceptions are a class
+   version's starting price, shown as "From $95", and the dates the site
+   needs to work: a notice's `showUntil` and a fishing report's `date`.
 3. Site content (text, photos, posts, questions and answers) lives in plain,
    easy-to-find files, separate from layout, so words can change without
    touching the design.
@@ -294,10 +296,11 @@ use only those tokens, so the brand can be swapped in there later.
    link to check before it is merged.
 
 **Branch protection.** Nothing in the repo can enforce rule 4: the repo's
-owner on GitHub has to switch on branch protection for `main`. In the repo's
-Settings on GitHub, under Branches, add a rule for `main` that requires a
-pull request before merging. Until then, anyone who can write to the repo,
-an AI assistant included, can push to `main` directly.
+owner, someone with admin rights to it on GitHub, has to switch on branch
+protection for `main`. In the repo's Settings on GitHub, under Branches, add
+a rule for `main` that requires a pull request before merging. Until then,
+anyone who can write to the repo, an AI assistant included, can push to
+`main` directly.
 
 ## Environment variables
 
