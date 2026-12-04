@@ -5,10 +5,20 @@ import { ContentText } from "@/components/content-text";
 import { SubjectTiles } from "@/components/subject-tiles";
 import { classesViews, content, type ClassesView } from "@/content";
 import { classesViewHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
-/** The browser tab's title for one view of the classes list. */
+/**
+ * The title and description of one view of the classes list. A group's view
+ * is described by the line on its door on the home page, which leads to it;
+ * the view of every class by the school's description.
+ */
 export function classesListMetadata(view: ClassesView): Metadata {
-  return { title: content.classesPage().views[view].title };
+  const { doors } = content.homePage().whosLearning;
+  return pageMetadata({
+    title: content.classesPage().views[view].title,
+    description: view === "everyone" ? undefined : doors[view].description,
+    href: classesViewHref(view),
+  });
 }
 
 /**

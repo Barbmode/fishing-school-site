@@ -3,9 +3,12 @@ import type { Metadata } from "next";
 import { ContentText } from "@/components/content-text";
 import { LevelSteps } from "@/components/level-steps";
 import { content } from "@/content";
+import { levelsHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 export function generateMetadata(): Metadata {
-  return { title: content.levelsPage().title };
+  const { title, intro } = content.levelsPage();
+  return pageMetadata({ title, description: intro, href: levelsHref });
 }
 
 /** The levels page: each level, what a student can do after it, and the classes that count toward it. */

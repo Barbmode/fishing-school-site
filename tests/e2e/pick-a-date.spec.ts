@@ -11,7 +11,7 @@ import { emailCaptureOffSite } from "./servers";
 
 // These tests run against the fixture content in tests/fixtures/content,
 // which switches email capture on, and against a build of it with email
-// capture switched off (see tests/e2e/serve-email-capture-off.ts). The
+// capture switched off (see tests/e2e/serve-switches-flipped.ts). The
 // handler the form sends to is stubbed here; tests/e2e/email-signup.spec.ts
 // tests the handler itself.
 

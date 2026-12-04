@@ -5,7 +5,9 @@
 # The school's name, as it should appear on the site.
 schoolName: "[SCHOOL NAME]"
 
-# One line about the school, shown in search results and link previews.
+# One line about the school, shown in search results and link previews for
+# the home page, and for any page with no line of its own (see "Titles and
+# link previews" in the README).
 description: Fishing and boating classes on Tampa Bay for adults, families and kids.
 
 # Where the school teaches, shown in the footer.
@@ -21,7 +23,10 @@ signUpUrl: "[SIGN-UP URL]"
 # One line in the footer about merchandise, which is added at sign-up.
 merchandiseLine: Merchandise can be added to your order when you sign up for a class.
 
-# Keep the site out of search engines until launch (true or false).
+# Keep the site out of search engines until launch (true or false). While it
+# is true, every page asks search engines not to list it and the robots file
+# asks them not to look. Switching it to false is a launch step, the last one
+# (see "Handover checklist" in the README).
 hideFromSearch: true
 
 # Show the "Email me new dates" form beside "Pick a date" on the home page

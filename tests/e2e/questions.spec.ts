@@ -149,7 +149,9 @@ test.describe("the questions page", () => {
   });
 
   test("has its title from content", async ({ page }) => {
-    await expect(page).toHaveTitle("Fixture questions");
+    await expect(page).toHaveTitle(
+      "Fixture questions | Fixture Fishing School",
+    );
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Fixture questions",
     );

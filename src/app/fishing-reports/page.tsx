@@ -3,9 +3,12 @@ import type { Metadata } from "next";
 import { ContentText } from "@/components/content-text";
 import { ReportSummary } from "@/components/report-summary";
 import { content, fishingReportSummary } from "@/content";
+import { fishingReportsHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 export function generateMetadata(): Metadata {
-  return { title: content.fishingReportsPage().title };
+  const { title, intro } = content.fishingReportsPage();
+  return pageMetadata({ title, description: intro, href: fishingReportsHref });
 }
 
 /** The fishing reports page: every report, newest first, each linking to its own page. */

@@ -61,7 +61,7 @@ for (const view of views) {
       page,
     }) => {
       const main = page.getByRole("main");
-      await expect(page).toHaveTitle(view.title);
+      await expect(page).toHaveTitle(`${view.title} | Fixture Fishing School`);
       await expect(main.getByRole("heading", { level: 1 })).toHaveText(
         view.title,
       );

@@ -80,7 +80,9 @@ file if no other slot uses it.
   area, phone, email, sign-up link, merchandise line, search and email
   sign-up switches). The phone number needs its area code so the footer and
   the contact page can offer "Call" and "Text" links. `emailCapture` switches
-  the "Email me new dates" form on (see **Email sign-ups** below).
+  the "Email me new dates" form on (see **Email sign-ups** below), and
+  `hideFromSearch` keeps the site out of search engines until launch (see
+  **Titles and link previews** below).
 - `content/home.yaml`: the home page headline, supporting line and hero
   photo; the "Who's learning?" doors (Just me, My family, My kid, with the
   kids' age range); the "What we teach" heading; the "Who's teaching"
@@ -306,6 +308,37 @@ switch it on:
 footer never link to "page not found". Each subject's class page is reached
 from the classes list and the home page's subject tiles, not the menu.
 
+**Titles and link previews.** Each page's title, in the browser tab, search
+results and link previews, is its own title followed by the school's name,
+such as "Fishing | [SCHOOL NAME]". Its description, the line under the title
+in search results and link previews, is the line the page already has:
+
+- the home page and the questions page: the school's `description` in
+  `content/site.yaml`, which is also every other page's while it has none;
+- the classes list: the school's description, and each group's view the line
+  on its door on the home page (`content/home.yaml`);
+- a class page: its subject's one line (`summary`);
+- a fishing report: its first paragraph;
+- About us: the story's first paragraph;
+- the levels, Where we meet, fishing reports, contact and policies pages:
+  their `intro`.
+
+The home page's title is its headline. A link preview also names the
+school, and each page names its own address in full, as the one address
+search engines should list it under. That address starts with the site's
+own, which Netlify gives each build (see `URL` under **Environment
+variables**), so it follows the domain once one is added. The site also
+has a sitemap, `/sitemap.xml`, that lists every page by that address: the
+pages in `src/navigation.ts`, each view of the classes list, each class page
+and each fishing report. A new page that is none of those is added to
+`src/app/sitemap.ts`.
+
+While `hideFromSearch` is `true` in `content/site.yaml`, every page asks
+search engines not to list it, and the robots file, `/robots.txt`, asks them
+not to look at any page. Once it is `false`, pages may be listed, and the
+robots file lets search engines look at every page and points them to the
+sitemap. Switching it is the last launch step (see **Handover checklist**).
+
 **Design tokens.** Colours, type sizes, spacing, widths and corner radii are
 defined once, named by role, at the top of `src/app/globals.css`. Components
 use only those tokens, so the brand can be swapped in there later.
@@ -324,9 +357,11 @@ use only those tokens, so the brand can be swapped in there later.
 - One fixture fishing report is dated the day the browser tests run, so the
   home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
   build, and it isn't committed. The other is dated long ago.
-- The fixture content switches email sign-ups on. A third test server serves
-  a separate build of a copy of it with them switched off
-  (`tests/e2e/serve-email-capture-off.ts`), built before the main build.
+- The fixture content switches email sign-ups on and hides the site from
+  search. A third test server serves a separate build of a copy of it with
+  both switches flipped, email sign-ups off and the site shown to search
+  engines (`tests/e2e/serve-switches-flipped.ts`), built before the main
+  build.
   Sign-ups go to a stub that keeps what it is sent
   (`tests/e2e/stub-signup-destination.ts`); most of the form's tests stub
   the handler in the browser instead.
@@ -359,6 +394,14 @@ Add each new one to `.env.example` and to this section.
 - `CONTENT_DIR` (optional): the content folder to build the site from,
   relative to the project folder. Defaults to `content`. The browser tests
   set it to `tests/fixtures/content`. Leave it unset on Netlify.
+- `URL` (set by Netlify): the site's own address, such as
+  `https://example.com`, which each page's full address starts with (see
+  **Titles and link previews**). Netlify sets it in every build, deploy
+  previews included, to the site's main address: its own domain once one is
+  added, its netlify.app address until then. Don't set it on Netlify. Where
+  it isn't set, such as on your own computer, it is `http://localhost:3000`.
+  The build writes it into the site, so it changes with the next deploy. The
+  browser tests set it to `https://fixture-school.example.com`.
 - `EMAIL_SIGNUP_URL` (optional): where email sign-ups go, a web address
   starting with `https://` that takes a POST with the JSON body
   `{"email": "..."}` (see **Email sign-ups**). Set it on Netlify, in the
@@ -388,3 +431,10 @@ For when the business has its own accounts:
 - [ ] If the site should take email sign-ups: set `EMAIL_SIGNUP_URL` in the
       new Netlify project, then switch `emailCapture` on (see
       **Email sign-ups**).
+- [ ] Last, once everything above is done and the site is live on its own
+      domain: show it to search engines. In a pull request, set
+      `hideFromSearch: false` in `content/site.yaml`. Until then, a search
+      engine could list placeholder pages, or list them under the wrong
+      address. Once it is merged and deployed, check on the live site that
+      `/robots.txt` says `Allow: /` and names the sitemap, and that the
+      sitemap's addresses start with the domain.
