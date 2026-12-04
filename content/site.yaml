@@ -1,0 +1,22 @@
+# Site settings: facts about the school used across the whole site.
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+# Placeholders are highlighted on preview links and must all be filled before launch.
+
+# The school's name, as it should appear on the site.
+schoolName: "[SCHOOL NAME]"
+
+# One line about the school, shown in search results and link previews.
+description: Fishing and boating classes on Tampa Bay for adults, families and kids.
+
+# The school's phone number and email address.
+phone: "[PHONE]"
+email: "[EMAIL]"
+
+# Where "See all dates" goes on the sign-up platform.
+signUpUrl: "[SIGN-UP URL]"
+
+# Keep the site out of search engines until launch (true or false).
+hideFromSearch: true
+
+# Show the "email me when new classes open" form (true or false).
+emailCapture: false

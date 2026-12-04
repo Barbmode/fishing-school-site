@@ -1,1 +1,87 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens.
+ *
+ * Every colour, type size, space, width, radius and breakpoint the site uses
+ * is defined here, once, and named by the job it does. Tailwind's own default
+ * scale is switched off (`--*: initial`), so components can only use these
+ * tokens: `bg-photo-tint`, `text-display`, `px-gutter`, `rounded-panel`,
+ * `desktop:…`. Swapping in the brand later is a change to this block alone.
+ *
+ * The look is the approved wireframe look: white ground, one ink colour for
+ * text and solid buttons, a pale tint for photo slots, a lighter tint for
+ * alternating bands, a hairline rule colour and a highlight for placeholders.
+ */
+@theme {
+  --*: initial;
+
+  /*
+   * Screen sizes. Styles are written for phones first; `desktop:` adds to them.
+   * Photo `sizes` in the pages repeat this breakpoint and the page width; change
+   * them together.
+   */
+  --breakpoint-desktop: 60rem;
+
+  /* Colour */
+  --color-ground: #ffffff;
+  --color-ink: #17303d;
+  --color-photo-tint: #dde6ea;
+  --color-band-tint: #f2f6f7;
+  --color-rule: #c9d4d9;
+  --color-placeholder: #ffe25c;
+
+  /* Type sizes, each with its line height */
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.15;
+  --text-display-wide: 3.25rem;
+  --text-display-wide--line-height: 1.1;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+
+  /* Spacing */
+  --spacing-tight: 0.25rem;
+  --spacing-snug: 0.5rem;
+  --spacing-stack: 1rem;
+  --spacing-gutter: 1.25rem;
+  --spacing-section: 3rem;
+
+  /* Widths */
+  --container-measure: 70ch;
+  --container-page: 72rem;
+
+  /* Corner radius */
+  --radius-mark: 0.2rem;
+  --radius-panel: 0.5rem;
+
+  /* The keyboard focus mark */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+}
+
+/* The one typeface, loaded in the root layout. A stand-in until the brand is chosen. */
+@theme inline {
+  --font-body: var(--font-stand-in), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink);
+    background-color: var(--color-ground);
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-ink);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
