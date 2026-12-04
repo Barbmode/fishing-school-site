@@ -75,6 +75,43 @@ const photo = ({ photoExists }: SchemaContext) =>
       .optional(),
   });
 
+/**
+ * How a class's file names an instructor: their id in content/instructors.yaml,
+ * such as "lead-instructor". It never shows on the site.
+ */
+const instructorId = z
+  .string()
+  .regex(
+    /^[a-z0-9]+(-[a-z0-9]+)*$/,
+    'must be written in small letters, numbers and hyphens, like "lead-instructor"',
+  );
+
+/**
+ * Words that change with how many instructors there are: `one` while there
+ * is one, `several` once there are more, so nothing needs rewriting when
+ * someone joins. The site picks one with `forHowMany`.
+ */
+const oneOrSeveral = z.strictObject({ one: text, several: text });
+
+/** Flags each value in a list that is already earlier in it, saying what to do instead. */
+function flagRepeats(
+  values: readonly string[],
+  context: z.RefinementCtx,
+  pathAt: (index: number) => (string | number)[],
+  instead: string,
+) {
+  values.forEach((value, index) => {
+    if (values.indexOf(value) < index) {
+      context.addIssue({
+        code: "custom",
+        path: pathAt(index),
+        input: value,
+        message: `repeats "${value}"; ${instead}`,
+      });
+    }
+  });
+}
+
 export const siteSettingsSchema = z.strictObject({
   schoolName: text,
   description: text,
@@ -123,6 +160,12 @@ export const homePageSchema = (context: SchemaContext) =>
     }),
     whatWeTeach: z.strictObject({ heading: text }),
     hero: photo(context),
+    whosTeaching: z.strictObject({
+      heading: text,
+      text,
+      photo: photo(context),
+      aboutLink: text,
+    }),
   });
 
 /**
@@ -265,6 +308,15 @@ export const subjectSchema = (context: SchemaContext) =>
           }
         });
       }),
+    instructors: z
+      .array(instructorId)
+      .min(
+        1,
+        "needs at least one instructor, by their id in content/instructors.yaml",
+      )
+      .superRefine((ids, context) =>
+        flagRepeats(ids, context, (index) => [index], "list each instructor once"),
+      ),
   });
 
 /** What one group's way of taking a class is called, and who it is for. */
@@ -279,6 +331,10 @@ export const classPageSchema = z.strictObject({
       families: versionWords,
       kids: versionWords,
     }),
+  }),
+  whoTeaches: z.strictObject({
+    heading: text,
+    aboutLink: oneOrSeveral,
   }),
 });
 
@@ -312,6 +368,42 @@ export const noticeSchema = z
   })
   .nullable();
 
+/** Someone who teaches at the school. */
+const instructor = (context: SchemaContext) =>
+  z.strictObject({
+    id: instructorId,
+    name: text,
+    about: text,
+    photo: photo(context),
+  });
+
+/** Everyone who teaches at the school, in the order About us shows them. */
+export const instructorsSchema = (context: SchemaContext) =>
+  z.strictObject({
+    instructors: z
+      .array(instructor(context))
+      .min(1, "needs at least one instructor")
+      .superRefine((instructors, context) =>
+        flagRepeats(
+          instructors.map(({ id }) => id),
+          context,
+          (index) => [index, "id"],
+          "give each instructor their own id",
+        ),
+      ),
+  });
+
+/** The About us page: the school's story, its instructors and its safety summary. */
+export const aboutPageSchema = z.strictObject({
+  title: text,
+  story: z.array(text).min(1, "needs at least one paragraph"),
+  instructors: z.strictObject({ heading: oneOrSeveral }),
+  safety: z.strictObject({
+    heading: text,
+    points: z.array(text).min(1, "needs at least one point"),
+  }),
+});
+
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type Notice = NonNullable<z.infer<typeof noticeSchema>>;
@@ -321,7 +413,15 @@ export type ClassesPage = z.infer<typeof classesPageSchema>;
 export type ClassPage = z.infer<typeof classPageSchema>;
 export type ClassVersion = z.infer<typeof classVersion>;
 export type StartingPrice = NonNullable<ClassVersion["startingPrice"]>;
-export type Subject = z.infer<ReturnType<typeof subjectSchema>> & {
+export type Subject = Omit<
+  z.infer<ReturnType<typeof subjectSchema>>,
+  "instructors"
+> & {
   /** The subject's file name, and its web address under /classes. */
   slug: string;
+  /** Who teaches the class, in the order its file lists them. */
+  instructors: Instructor[];
 };
+export type OneOrSeveral = z.infer<typeof oneOrSeveral>;
+export type Instructor = z.infer<ReturnType<typeof instructor>>;
+export type AboutPage = z.infer<typeof aboutPageSchema>;

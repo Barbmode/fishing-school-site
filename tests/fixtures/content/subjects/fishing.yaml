@@ -1,11 +1,15 @@
 # Fixture subject for the tests. Not the real site's content.
 # Two class versions, so "See dates and sign up" scrolls to "Pick your class".
 # The second is the cheaper, so the lowest starting price isn't just the first.
+# Taught by both fixture instructors; the other subjects by one each.
 name: Fishing
 summary: Fixture line about fishing.
 photo:
   description: Fixture photo for fishing
   aspectRatio: "4:3"
+instructors:
+  - ana
+  - ben
 versions:
   - audience: adults
     length: Fixture length of 3 hours
