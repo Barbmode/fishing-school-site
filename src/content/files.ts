@@ -14,7 +14,8 @@ export function readYaml(file: string, shown: string): unknown {
  * whole file is its text.
  */
 export function readMarkdown(file: string, shown: string) {
-  const source = readText(file, shown);
+  // Some editors start a file with a byte order mark, which hides the `---`.
+  const source = readText(file, shown).replace(/^\uFEFF/, "");
   const match = /^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/.exec(source);
   return match
     ? {
@@ -28,14 +29,23 @@ function readText(file: string, shown: string) {
   if (!existsSync(file)) {
     throw fileError(shown, "this file is missing");
   }
-  return readFileSync(file, "utf8");
+  try {
+    return readFileSync(file, "utf8");
+  } catch (error) {
+    // Such as a folder with the file's name, or a file nobody may read.
+    throw couldNotRead(shown, error);
+  }
 }
 
 function parseYaml(text: string, shown: string): unknown {
   try {
     return parse(text, { prettyErrors: true });
   } catch (error) {
-    const reason = error instanceof YAMLError ? error.message : String(error);
-    throw fileError(shown, `could not be read (${reason.split("\n")[0]})`);
+    throw couldNotRead(shown, error);
   }
+}
+
+function couldNotRead(shown: string, error: unknown) {
+  const reason = error instanceof YAMLError ? error.message : String(error);
+  return fileError(shown, `could not be read (${reason.split("\n")[0]})`);
 }

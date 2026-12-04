@@ -78,8 +78,10 @@ content.
   `content/subjects/fishing.yaml: "versions.0.signUpUrl" has [SIGN-UP URL]`
   is the first class version's sign-up link.
 - `npm run launch:check` fails and prints the same list while any
-  placeholder is left, and passes when none are. Run it before launch. It is
-  not part of `npm run build`, so previews still build with placeholders.
+  placeholder is left, and passes when none are. It also fails while the
+  content has a problem the build would report, so it can't pass on the
+  wrong folder. Run it before launch. It is not part of `npm run build`, so
+  previews still build with placeholders.
 
 Both search every YAML and Markdown file in the content folder (a Markdown
 file's front matter and its text), and only the values in them. The

@@ -4,12 +4,18 @@ import type { z } from "zod";
 
 import {
   ContentError,
+  describe,
   displayPath,
+  fileError,
   problemsFromIssues,
   type ContentProblem,
 } from "./errors.ts";
 import { readMarkdown, readYaml } from "./files.ts";
-import { placeholdersIn, type FoundPlaceholder } from "./placeholders.ts";
+import {
+  placeholderList,
+  placeholdersIn,
+  type FoundPlaceholder,
+} from "./placeholders.ts";
 import {
   classPageSchema,
   classesPageSchema,
@@ -32,7 +38,6 @@ export { ContentError, type ContentProblem } from "./errors.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
   isPlaceholder,
-  launchCheck,
   placeholderList,
   splitPlaceholders,
   type FoundPlaceholder,
@@ -163,6 +168,55 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       ),
   };
 
+  /** Loads every content file and throws one ContentError listing every problem found. */
+  function validate(): void {
+    const problems = Object.values(loaders).flatMap((loadOne) => {
+      try {
+        loadOne();
+        return [];
+      } catch (error) {
+        if (error instanceof ContentError) return error.problems;
+        throw error;
+      }
+    });
+    // Some content is read by more than one loader, such as the classes
+    // list, which gives the order of the subjects. Say each problem once.
+    const unique = new Map(
+      problems.map((problem) => [describeKey(problem), problem]),
+    );
+    if (unique.size > 0) throw new ContentError([...unique.values()]);
+  }
+
+  /**
+   * Every placeholder left in the content folder, file by file in
+   * alphabetical order, each in the order it appears in its file. Only YAML
+   * and Markdown files are searched, since the site reads no others, and only
+   * their values, so the bracketed examples in comments are left out.
+   */
+  function placeholders(): FoundPlaceholder[] {
+    if (!existsSync(dir)) {
+      throw fileError(displayPath(dir), "this folder is missing");
+    }
+    return readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath, entry.name))
+      .sort()
+      .flatMap((file) => {
+        const shown = displayPath(file);
+        let found: Omit<FoundPlaceholder, "file">[] = [];
+        if (file.endsWith(".yaml")) {
+          found = placeholdersIn(readYaml(file, shown));
+        } else if (file.endsWith(".md")) {
+          const { frontMatter, body } = readMarkdown(file, shown);
+          found = [
+            ...placeholdersIn(frontMatter),
+            ...placeholdersIn(body, ["body"]),
+          ];
+        }
+        return found.map((one) => ({ file: shown, ...one }));
+      });
+  }
+
   return {
     ...loaders,
 
@@ -171,49 +225,40 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       return loadSubjects().find((subject) => subject.slug === slug);
     },
 
-    /**
-     * Every placeholder left in the content folder, file by file in
-     * alphabetical order, each in the order it appears in its file. Values
-     * are searched, not the files' text, so the bracketed examples in
-     * comments are left out.
-     */
-    placeholders(): FoundPlaceholder[] {
-      return readdirSync(dir, { recursive: true, encoding: "utf8" })
-        .sort()
-        .flatMap((name) => {
-          const file = path.join(dir, name);
-          const shown = displayPath(file);
-          let found: Omit<FoundPlaceholder, "file">[] = [];
-          if (name.endsWith(".yaml")) {
-            found = placeholdersIn(readYaml(file, shown));
-          } else if (name.endsWith(".md")) {
-            const { frontMatter, body } = readMarkdown(file, shown);
-            found = [
-              ...placeholdersIn(frontMatter),
-              ...placeholdersIn(body, ["body"]),
-            ];
-          }
-          return found.map((one) => ({ file: shown, ...one }));
-        });
-    },
+    validate,
+    placeholders,
 
-    /** Loads every content file and throws one ContentError listing every problem found. */
-    validate(): void {
-      const problems = Object.values(loaders).flatMap((loadOne) => {
-        try {
-          loadOne();
-          return [];
-        } catch (error) {
-          if (error instanceof ContentError) return error.problems;
-          throw error;
-        }
-      });
-      // Some content is read by more than one loader, such as the classes
-      // list, which gives the order of the subjects. Say each problem once.
-      const unique = new Map(
-        problems.map((problem) => [describeKey(problem), problem]),
-      );
-      if (unique.size > 0) throw new ContentError([...unique.values()]);
+    /**
+     * Whether the site is ready to launch: only when the content is valid and
+     * no placeholder is left, so an undecided fact can't go live. The message
+     * says so, or lists what must be done first.
+     */
+    launchCheck(): { ready: boolean; message: string } {
+      try {
+        validate();
+      } catch (error) {
+        if (!(error instanceof ContentError)) throw error;
+        return {
+          ready: false,
+          message: [
+            "Not ready to launch: fix these problems with the content first.",
+            ...error.problems.map(describe),
+          ].join("\n"),
+        };
+      }
+      const found = placeholders();
+      return found.length === 0
+        ? {
+            ready: true,
+            message: "Ready to launch: no placeholders left in the content.",
+          }
+        : {
+            ready: false,
+            message: [
+              "Not ready to launch: fill in every placeholder below, then run the launch check again.",
+              placeholderList(found),
+            ].join("\n"),
+          };
     },
   };
 }

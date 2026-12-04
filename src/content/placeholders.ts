@@ -15,7 +15,10 @@ export function isPlaceholder(value: string) {
 export type FoundPlaceholder = {
   /** The file, relative to the project folder. */
   file: string;
-  /** The field, with nested fields joined by dots, e.g. `versions.0.signUpUrl`. */
+  /**
+   * The field, with nested fields joined by dots, e.g. `versions.0.signUpUrl`.
+   * A Markdown file's text is `body`. Empty when the placeholder is the whole file.
+   */
   field: string;
   /** The placeholder itself, such as `[PRICE]`. */
   placeholder: string;
@@ -71,27 +74,9 @@ export function placeholderList(found: readonly FoundPlaceholder[]) {
   return [
     "Placeholders left in the content:",
     ...found.map(
-      ({ file, field, placeholder }) => `  ${file}: "${field}" has ${placeholder}`,
+      ({ file, field, placeholder }) =>
+        `  ${file}${field ? `: "${field}"` : ""} has ${placeholder}`,
     ),
     `${found.length} ${found.length === 1 ? "placeholder" : "placeholders"} in all.`,
   ].join("\n");
-}
-
-/**
- * Whether the site is ready to launch: only when no placeholder is left, so
- * an undecided fact can't go live. The message says so, or lists what is left.
- */
-export function launchCheck(found: readonly FoundPlaceholder[]) {
-  return found.length === 0
-    ? {
-        ready: true,
-        message: "Ready to launch: no placeholders left in the content.",
-      }
-    : {
-        ready: false,
-        message: [
-          "Not ready to launch: fill in every placeholder below, then run the launch check again.",
-          placeholderList(found),
-        ].join("\n"),
-      };
 }

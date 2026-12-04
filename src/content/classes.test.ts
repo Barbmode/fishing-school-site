@@ -246,6 +246,18 @@ describe("subjects and class versions", () => {
       });
     });
 
+    test("a subject file that can't be read, such as a folder with its name", () => {
+      const files: Record<string, string> = { ...validFiles };
+      delete files["content/subjects/gear.yaml"];
+      files["content/subjects/gear.yaml/notes.md"] = "Notes.";
+      const content = contentWith(files);
+
+      assert.throws(() => content.subjects(), {
+        name: "ContentError",
+        message: /subjects\/gear\.yaml: could not be read/,
+      });
+    });
+
     test("a subject file that doesn't end in .yaml", () => {
       const content = contentWith({
         ...validFiles,

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, test } from "node:test";
 
 import {
-  launchCheck,
+  createContent,
   placeholderList,
   type FoundPlaceholder,
 } from "./index.ts";
@@ -10,8 +12,20 @@ import {
   contentWith,
   subjectFile,
   validFiles,
+  validHome,
   validSettings,
 } from "./test-content.ts";
+
+/** Valid content with every placeholder filled in. */
+const filledFiles: Readonly<Record<string, string>> = {
+  ...validFiles,
+  "content/site.yaml": validSettings
+    .replace('"[SCHOOL NAME]"', "Tampa Bay Fishing School")
+    .replace('"[EMAIL]"', "hello@example.com"),
+  "content/home.yaml": validHome
+    .replace("[SCHOOL NAME]", "us")
+    .replace('"[AGES]"', "8 to 12"),
+};
 
 /**
  * The placeholders found, with each file shown from the content folder on
@@ -115,21 +129,13 @@ describe("the placeholder list", () => {
     );
   });
 
-  test("is empty when every fact is filled in, so the launch check passes", () => {
-    const content = contentWith({
-      "content/site.yaml": validSettings
-        .replace('"[SCHOOL NAME]"', "Tampa Bay Fishing School")
-        .replace('"[EMAIL]"', "hello@example.com"),
-      "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]),
-    });
-
-    assert.deepEqual(content.placeholders(), []);
-    assert.equal(launchCheck(content.placeholders()).ready, true);
+  test("is empty when every fact is filled in", () => {
+    assert.deepEqual(contentWith(filledFiles).placeholders(), []);
   });
 
   test("skips files the site doesn't read, such as a photo left in the content folder", () => {
     assert.deepEqual(
-      found({ "content/photo.jpg": "ÿØ[A]\u0000[PHOTO]" }),
+      found({ "content/photo.jpg": "\u00ff\u00d8[A]\u0000[PHOTO]" }),
       [],
     );
   });
@@ -138,6 +144,30 @@ describe("the placeholder list", () => {
     assert.throws(
       () => contentWith({ "content/site.yaml": "schoolName: [unclosed" }).placeholders(),
       { name: "ContentError", message: /site\.yaml: could not be read/ },
+    );
+  });
+
+  test("says so when the content folder is missing", () => {
+    const missing = path.join(tmpdir(), "no-such-folder", "content");
+    assert.throws(
+      () => createContent({ dir: missing, publicDir: missing }).placeholders(),
+      { name: "ContentError", message: /content: this folder is missing/ },
+    );
+  });
+
+  test("passes over folders, even one named like a content file", () => {
+    assert.deepEqual(
+      found({ "content/old.yaml/notes.md": "Call [PHONE]." }),
+      [{ file: "content/old.yaml/notes.md", field: "body", placeholder: "[PHONE]" }],
+    );
+  });
+
+  test("finds a Markdown file's front matter after a byte order mark", () => {
+    assert.deepEqual(
+      found({
+        "content/report.md": "\uFEFF---\n# [BRACKETS] mark placeholders.\nheadline: Snook\n---\nAt [LOCATION 1].\n",
+      }),
+      [{ file: "content/report.md", field: "body", placeholder: "[LOCATION 1]" }],
     );
   });
 
@@ -177,20 +207,37 @@ describe("what the placeholder commands print", () => {
     assert.equal(placeholderList([]), "No placeholders left in the content.");
   });
 
-  test("the launch check fails, with the list, while any placeholder is left", () => {
-    assert.deepEqual(launchCheck(some), {
+  test("a placeholder that is the whole of its file is listed without a field", () => {
+    const list = placeholderList(found({ "content/notes.yaml": '"[NOTES]"' }));
+    assert.match(list, /^  content\/notes\.yaml has \[NOTES\]$/m);
+  });
+});
+
+describe("the launch check", () => {
+  test("fails, with the list, while any placeholder is left", () => {
+    const content = contentWith(validFiles);
+    assert.deepEqual(content.launchCheck(), {
       ready: false,
       message: [
         "Not ready to launch: fill in every placeholder below, then run the launch check again.",
-        placeholderList(some),
+        placeholderList(content.placeholders()),
       ].join("\n"),
     });
   });
 
-  test("the launch check passes when none are left", () => {
-    assert.deepEqual(launchCheck([]), {
+  test("passes when every fact is filled in", () => {
+    assert.deepEqual(contentWith(filledFiles).launchCheck(), {
       ready: true,
       message: "Ready to launch: no placeholders left in the content.",
     });
+  });
+
+  test("fails while the content has problems, so a folder that isn't the content can't pass", () => {
+    const { ready, message } = contentWith({}).launchCheck();
+    assert.equal(ready, false);
+    assert.match(
+      message,
+      /^Not ready to launch: fix these problems with the content first\.\n[\s\S]*site\.yaml: this file is missing\./,
+    );
   });
 });
