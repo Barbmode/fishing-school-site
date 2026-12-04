@@ -52,6 +52,8 @@
   --spacing-stack: 1rem;
   --spacing-gutter: 1.25rem;
   --spacing-section: 3rem;
+  /* The smallest height or width of anything tapped, such as links and buttons */
+  --spacing-touch: 2.75rem;
 
   /* Widths */
   --container-measure: 70ch;
@@ -59,6 +61,7 @@
 
   /* Corner radius */
   --radius-mark: 0.2rem;
+  --radius-button: 0.375rem;
   --radius-panel: 0.5rem;
 
   /* The keyboard focus mark */

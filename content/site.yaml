@@ -8,12 +8,18 @@ schoolName: "[SCHOOL NAME]"
 # One line about the school, shown in search results and link previews.
 description: Fishing and boating classes on Tampa Bay for adults, families and kids.
 
-# The school's phone number and email address.
+# Where the school teaches, shown in the footer.
+area: Tampa Bay, Florida
+
+# The school's phone number (with its area code, for texts and calls) and email address.
 phone: "[PHONE]"
 email: "[EMAIL]"
 
 # Where "See all dates" goes on the sign-up platform.
 signUpUrl: "[SIGN-UP URL]"
+
+# One line in the footer about merchandise, which is added at sign-up.
+merchandiseLine: Merchandise can be added to your order when you sign up for a class.
 
 # Keep the site out of search engines until launch (true or false).
 hideFromSearch: true

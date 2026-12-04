@@ -1,0 +1,10 @@
+# The page shown when someone follows a link to a page that doesn't exist.
+
+# The title in the browser tab.
+title: Page not found
+
+# The big line at the top of the page.
+heading: We can't find that page
+
+# One line under the heading. Links home and to the classes list follow it.
+message: The link may be out of date, or the address may have a typo.
