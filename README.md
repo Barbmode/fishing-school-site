@@ -15,10 +15,58 @@ sign-up platform, and this site links out to it.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm run build
-npm run lint
+npm run dev        # http://localhost:3000
+npm run build      # lint, type check and content check, then build
+npm test           # content module tests
+npm run test:e2e   # browser tests against a build of the fixture content
 ```
+
+`npm run check` runs the lint, type and content checks on their own, and
+`npm run content:check` checks just the content.
+
+## How content works
+
+Every word and photo on the site lives in the `content` folder, apart from
+the layout. Pages never read these files themselves: they get content only
+through the content module in `src/content`, which reads each file, checks
+it and hands the page a typed object.
+
+- `content/site.yaml`: facts used across the site (school name, phone,
+  email, sign-up link, search and email sign-up switches).
+- `content/home.yaml`: the home page headline, supporting line and hero photo.
+
+Each file explains its own fields in comments at the top.
+
+**Placeholders.** A fact that is not decided yet is written in square
+brackets and capitals, such as `[PRICE]` or `[SCHOOL NAME]`. Placeholders
+show with a yellow highlight on the page so nobody mistakes them for real
+content.
+
+**Photos.** A photo slot has a `description` (what the photo shows, read
+aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`.
+Put the photo file in `public/photos` and set `src: /photos/<file>`. Until
+there is a photo, leave `src` out and a labelled "Photo to come" panel shows.
+
+**Checking.** The build checks every content file first. If a field is
+missing or wrong, or a photo file doesn't exist, the build (and so the
+preview) fails with a message naming the file and the field, for example:
+
+```text
+content/home.yaml: "hero.aspectRatio" must be written like "4:3".
+```
+
+**Design tokens.** Colours, type sizes, spacing, widths and corner radii are
+defined once, named by role, at the top of `src/app/globals.css`. Components
+use only those tokens, so the brand can be swapped in there later.
+
+## Tests
+
+- `src/content/*.test.ts` test the content module directly with Node's
+  built-in test runner.
+- `tests/e2e` holds browser tests. They build the site from the fixture
+  content in `tests/fixtures/content` and load it at a phone and a desktop
+  size, including an automated accessibility scan. They build into `.next`,
+  so run `npm run build` again afterwards before `npm start`.
 
 ## Rules for this repo
 
@@ -34,7 +82,11 @@ npm run lint
 
 ## Environment variables
 
-None yet. Add each new one to `.env.example` and to this section.
+Add each new one to `.env.example` and to this section.
+
+- `CONTENT_DIR` (optional): the content folder to build the site from,
+  relative to the project folder. Defaults to `content`. The browser tests
+  set it to `tests/fixtures/content`. Leave it unset on Netlify.
 
 ## Deploys
 

@@ -1,0 +1,7 @@
+# Fixture site settings for the tests. Not the real site's content.
+schoolName: "[SCHOOL NAME]"
+phone: "[PHONE]"
+email: "[EMAIL]"
+signUpUrl: "https://signup.example.com/fixture-school"
+hideFromSearch: true
+emailCapture: false

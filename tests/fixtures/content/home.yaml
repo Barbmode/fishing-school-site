@@ -1,0 +1,6 @@
+# Fixture home page for the tests. Not the real site's content.
+headline: Learn to fish and run a boat on Tampa Bay
+supportingLine: Fixture supporting line for classes taught by [SCHOOL NAME].
+hero:
+  description: Fixture photo of a fishing class at sunrise
+  aspectRatio: "3:2"

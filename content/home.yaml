@@ -1,0 +1,17 @@
+# The home page.
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+
+# The big line at the top of the page.
+headline: Learn to fish and run a boat on Tampa Bay
+
+# One line under the headline.
+supportingLine: Hands-on fishing and boating classes for adults, families and kids, taught by [SCHOOL NAME].
+
+# The large photo at the top of the page.
+#   description: what the photo shows, read aloud to people who can't see it.
+#   aspectRatio: the photo's shape, width:height, in quotes.
+#   src: the photo file in the public/photos folder, e.g. /photos/hero.jpg.
+#        Leave it out until there is a photo; a labelled panel shows instead.
+hero:
+  description: Students fishing from a boat on Tampa Bay
+  aspectRatio: "4:3"

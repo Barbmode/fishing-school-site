@@ -1,14 +1,30 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+
+import { content } from "@/content";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Fishing school (site in progress)",
-  description: "Fishing and boating classes on Tampa Bay.",
-};
+// Every page is built ahead of time. The build fails if one would need a server.
+export const ensureStatic = "navigation";
+
+// The one typeface. A stand-in until the brand is chosen; see globals.css.
+const standIn = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-stand-in",
+});
+
+export function generateMetadata(): Metadata {
+  const { schoolName } = content.siteSettings();
+  return {
+    title: schoolName,
+    description: "Fishing and boating classes on Tampa Bay.",
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" className={standIn.variable}>
       <body>{children}</body>
     </html>
   );
