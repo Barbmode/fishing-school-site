@@ -66,10 +66,11 @@ it and hands the page a typed object.
   the build, and the message lists the ids there are.
 
   Below "Pick your class", the page shows the subject's lists, each under
-  its own heading: `whatYoullLearn`, `whatToBring` and `whatWeProvide`
-  (side by side on a computer screen) and `safetyAndWeather`. Then come
-  the instructors, and last `takeNext`, which names one other subject to
-  suggest next, by its name in the `subjects` list, such as
+  its own heading: `whatYoullLearn`, `whatToBring` and `whatWeProvide` (side
+  by side on a computer screen) and `safetyAndWeather`. Then come the
+  instructors, then the questions about the class from
+  `content/questions.yaml`, and last `takeNext`, which names one other
+  subject to suggest next, by its name in the `subjects` list, such as
   `running-a-boat`; the build fails if no subject has that name. A list or
   suggestion that is left out, or left empty, leaves its section off the
   page.
@@ -86,6 +87,20 @@ it and hands the page a typed object.
 - `content/about.yaml`: the About us page (`/about`): its title, the
   school's story (one or more paragraphs) and the safety summary (a heading
   and a list). Its instructors come from the file above.
+- `content/questions.yaml`: the questions and answers, grouped by topic, and
+  the words around them (the questions page's title, the headings on the home
+  page and the class pages, and the "See all questions" link). The questions
+  page (`/questions`) shows every topic in file order. Each question has:
+  - `question` and `answer`: the answer is plain text, with no links or
+    formatting. Start it with `|` and leave a blank line between paragraphs
+    to write more than one.
+  - `featured` (optional): `true` to show it on the home page too. The home
+    page shows at most four, and a fifth fails the build with a message
+    saying how many are featured.
+  - `class` (optional): the subject it is about, by its name in the
+    `subjects` list in `content/classes.yaml`, such as `fishing`. It shows on
+    that class page too. A name that isn't in the list fails the build, and
+    the message lists the names that are.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last
@@ -148,7 +163,8 @@ content/home.yaml: "hero.aspectRatio" must be written like "4:3".
 
 When the live site's server builds a page again on its own, it reads the
 content files again but can't check photo files, which the host serves
-separately. Photos are checked by the build.
+separately. Photos are checked by the build, and by `npm run content:check`
+and `npm run launch:check`.
 
 **Pages in the menu.** The header menu and the footer list the pages in
 `src/navigation.ts`. A page is added there when it is built, so the menu and

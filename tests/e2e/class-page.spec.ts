@@ -51,6 +51,8 @@ type Details = {
   provide?: string[];
   /** "Safety and weather". */
   safety?: string[];
+  /** Whether it has "Questions about this class". */
+  questions?: boolean;
   /** "What to take next": the suggested subject. */
   next?: { slug: string; name: string };
 };
@@ -82,6 +84,7 @@ const subjects: {
     // Two versions, so the button scrolls to them; the kids' camp is cheaper.
     signUp: { price: "From $60", goesTo: "#pick-your-class" },
     details: {
+      questions: true,
       learn: [
         "Fixture skill one for fishing",
         "Fixture skill two for fishing",
@@ -157,6 +160,7 @@ const subjects: {
     },
     // What we provide, but not what to bring; some lines are placeholders.
     details: {
+      questions: true,
       learn: ["[SKILL]", "Fixture skill for gear"],
       provide: ["[GEAR WE PROVIDE]"],
     },
@@ -188,6 +192,7 @@ const sections = {
   provide: "Fixture what we provide",
   safety: "Fixture safety and weather",
   teaches: "Fixture who teaches this class",
+  questions: "Fixture questions about this class",
   next: "Fixture what to take next",
 } as const;
 

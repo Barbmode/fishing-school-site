@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ClassDetail } from "@/components/class-detail";
+import { ClassQuestions } from "@/components/class-questions";
 import { ClassVersionList } from "@/components/class-version-list";
 import { ContentText } from "@/components/content-text";
 import { textLink } from "@/components/link-styles";
@@ -36,6 +37,7 @@ const pickYourClassId = "pick-your-class";
 
 export default async function ClassPage(props: ClassPageProps) {
   const {
+    slug,
     name,
     summary,
     photo,
@@ -122,6 +124,7 @@ export default async function ClassPage(props: ClassPageProps) {
           className="mt-section"
         />
         <WhoTeaches instructors={instructors} />
+        <ClassQuestions slug={slug} />
         {takeNext && (
           <TakeNext
             id="what-to-take-next"

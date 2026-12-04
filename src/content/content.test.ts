@@ -6,6 +6,7 @@ import {
   ContentError,
   contentOptionsFrom,
   createContent,
+  siteContentOptionsFrom,
   splitPlaceholders,
 } from "./index.ts";
 import {
@@ -256,17 +257,35 @@ describe("content module", () => {
         },
       );
     });
+
+    test("is the same for the site as for the content checks", () => {
+      assert.equal(siteContentOptionsFrom({}).dir, path.resolve("content"));
+      assert.equal(
+        siteContentOptionsFrom({
+          NODE_ENV: "production",
+          CONTENT_DIR: "tests/fixtures/content",
+        }).dir,
+        path.resolve("tests/fixtures/content"),
+      );
+    });
   });
 
   describe("checking photo files", () => {
-    test("happens when the site is built, checked or developed", () => {
+    test("happens in the content checks, even with NODE_ENV set to production", () => {
+      assert.equal(
+        contentOptionsFrom({ NODE_ENV: "production" }).publicDir,
+        path.resolve("public"),
+      );
+    });
+
+    test("happens when the site is built or developed", () => {
       for (const env of [
         {},
         { NODE_ENV: "development" },
         { NODE_ENV: "production", NEXT_PHASE: "phase-production-build" },
       ]) {
         assert.equal(
-          contentOptionsFrom(env).publicDir,
+          siteContentOptionsFrom(env).publicDir,
           path.resolve("public"),
           JSON.stringify(env),
         );
@@ -274,7 +293,10 @@ describe("content module", () => {
     });
 
     test("is skipped on the live server, which can't see the photos", () => {
-      assert.equal(contentOptionsFrom({ NODE_ENV: "production" }).publicDir, null);
+      assert.equal(
+        siteContentOptionsFrom({ NODE_ENV: "production" }).publicDir,
+        null,
+      );
     });
 
     test("lets the live server use a photo it can't see", () => {
