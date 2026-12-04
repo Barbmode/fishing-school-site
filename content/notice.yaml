@@ -8,5 +8,5 @@
 #     needed. A notice without this date fails its preview.
 # To take a notice down early, delete both lines or put the # back.
 
-text: Our phone is out this week, so please email us instead. Our email address is at the bottom of this page.
-showUntil: Dec 11
+# text: Saturday's classes move to Sunday because of the storm.
+# showUntil: 2026-06-30
