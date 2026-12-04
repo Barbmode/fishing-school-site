@@ -1,4 +1,5 @@
 # Fixture subject for the tests. Not the real site's content.
+# Its class version's facts are all still placeholders.
 name: Gear
 summary: Fixture line about gear.
 photo:
@@ -6,3 +7,6 @@ photo:
   aspectRatio: "4:3"
 versions:
   - audience: adults
+    length: "[LENGTH]"
+    startingPrice: "[PRICE]"
+    signUpUrl: "[SIGN-UP URL: GEAR]"

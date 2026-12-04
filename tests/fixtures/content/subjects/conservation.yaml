@@ -1,4 +1,5 @@
 # Fixture subject for the tests. Not the real site's content.
+# Its one class version has no starting price.
 name: Conservation
 summary: Fixture line about conservation.
 photo:
@@ -6,3 +7,5 @@ photo:
   aspectRatio: "4:3"
 versions:
   - audience: kids
+    length: Fixture length of 2 hours
+    signUpUrl: "https://signup.example.com/fixture-school/conservation-kids"

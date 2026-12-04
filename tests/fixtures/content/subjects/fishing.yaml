@@ -1,4 +1,6 @@
 # Fixture subject for the tests. Not the real site's content.
+# Two class versions, so "See dates and sign up" scrolls to "Pick your class".
+# The second is the cheaper, so the lowest starting price isn't just the first.
 name: Fishing
 summary: Fixture line about fishing.
 photo:
@@ -6,4 +8,10 @@ photo:
   aspectRatio: "4:3"
 versions:
   - audience: adults
+    length: Fixture length of 3 hours
+    startingPrice: 95
+    signUpUrl: "https://signup.example.com/fixture-school/fishing-adults"
   - audience: kids
+    length: Fixture length of 2 mornings
+    startingPrice: 60
+    signUpUrl: "https://signup.example.com/fixture-school/fishing-kids"

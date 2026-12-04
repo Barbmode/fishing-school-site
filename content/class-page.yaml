@@ -1,0 +1,22 @@
+# Words every class page shares (/classes/fishing and the others).
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+# Each subject's own facts are in its file in the content/subjects folder.
+
+# "Pick your class": one block for each way to take the class.
+#   heading: the line above the blocks.
+#   versions: what each group's way of taking a class is called, and one line
+#     on who it is for. The groups are fixed (adults, families, kids); change
+#     the words, but keep all three. The kids' block also shows the age range
+#     from the "My kid" door in content/home.yaml, so it is written once.
+pickYourClass:
+  heading: Pick your class
+  versions:
+    adults:
+      name: Adult class
+      whoFor: For adults learning on their own.
+    families:
+      name: Family day
+      whoFor: For parents and kids learning together.
+    kids:
+      name: Kids' camp
+      whoFor: For kids learning with other kids.

@@ -11,12 +11,14 @@ import {
   type ContentProblem,
 } from "./errors.ts";
 import {
+  classPageSchema,
   classesPageSchema,
   homePageSchema,
   notFoundPageSchema,
   siteSettingsSchema,
   subjectListSchema,
   subjectSchema,
+  type ClassPage,
   type ClassesPage,
   type ClassesView,
   type HomePage,
@@ -27,6 +29,7 @@ import {
 } from "./schemas.ts";
 
 export { ContentError, type ContentProblem } from "./errors.ts";
+export { lowestStartingPrice } from "./prices.ts";
 export {
   isPlaceholder,
   splitPlaceholders,
@@ -36,6 +39,7 @@ export {
   audiences,
   classesViews,
   type Audience,
+  type ClassPage,
   type ClassesPage,
   type ClassesView,
   type ClassVersion,
@@ -43,6 +47,7 @@ export {
   type NotFoundPage,
   type Photo,
   type SiteSettings,
+  type StartingPrice,
   type Subject,
 } from "./schemas.ts";
 
@@ -141,6 +146,8 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     notFoundPage: (): NotFoundPage =>
       load("not-found.yaml", notFoundPageSchema),
     classesPage: (): ClassesPage => load("classes.yaml", classesPageSchema),
+    /** The words every class page shares. */
+    classPage: (): ClassPage => load("class-page.yaml", classPageSchema),
     /**
      * The subjects in one view of the classes list: every subject, or only
      * those with a class version for one audience.
@@ -155,6 +162,11 @@ export function createContent({ dir, publicDir }: ContentOptions) {
 
   return {
     ...loaders,
+
+    /** The subject with this slug, for its page, or undefined if there is none. */
+    subject(slug: string): Subject | undefined {
+      return loadSubjects().find((subject) => subject.slug === slug);
+    },
 
     /** Loads every content file and throws one ContentError listing every problem found. */
     validate(): void {

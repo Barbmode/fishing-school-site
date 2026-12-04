@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { ContentError } from "./index.ts";
+import { ContentError, lowestStartingPrice } from "./index.ts";
 import {
   contentWith,
   subjectFile,
   validClasses,
+  validClassPage,
   validFiles,
   validHome,
 } from "./test-content.ts";
@@ -28,8 +29,161 @@ describe("subjects and class versions", () => {
         description: "A photo of Running a boat",
         aspectRatio: { width: 4, height: 3 },
       },
-      versions: [{ audience: "adults" }, { audience: "families" }],
+      versions: [
+        {
+          audience: "adults",
+          length: "3 hours",
+          startingPrice: { display: "$95", dollars: 95 },
+          signUpUrl: "https://signup.example.com/running-a-boat/adults",
+        },
+        {
+          audience: "families",
+          length: "3 hours",
+          startingPrice: { display: "$95", dollars: 95 },
+          signUpUrl: "https://signup.example.com/running-a-boat/families",
+        },
+      ],
     });
+  });
+
+  describe("a class version's starting price", () => {
+    /** The starting price of a gear class whose file gives it as `value`. */
+    function startingPrice(value: string) {
+      return contentWith({
+        ...validFiles,
+        "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]).replace(
+          "startingPrice: 95",
+          `startingPrice: ${value}`,
+        ),
+      }).subjects()[2].versions[0].startingPrice;
+    }
+
+    test("is shown in dollars, with a comma in the thousands and cents only when there are some", () => {
+      assert.deepEqual(startingPrice("95"), { display: "$95", dollars: 95 });
+      assert.deepEqual(startingPrice("1200"), {
+        display: "$1,200",
+        dollars: 1200,
+      });
+      assert.deepEqual(startingPrice("49.5"), {
+        display: "$49.50",
+        dollars: 49.5,
+      });
+    });
+
+    test('can be written with a dollar sign, like "$1,200"', () => {
+      assert.deepEqual(startingPrice('"$1,200"'), {
+        display: "$1,200",
+        dollars: 1200,
+      });
+      assert.deepEqual(startingPrice("$95"), { display: "$95", dollars: 95 });
+    });
+
+    test("is rounded to whole cents", () => {
+      assert.deepEqual(startingPrice("95.000000001"), {
+        display: "$95",
+        dollars: 95,
+      });
+    });
+
+    test("can't be left empty", () => {
+      assert.throws(() => startingPrice(""), {
+        message: /gear\.yaml: "versions\.0\.startingPrice" is empty\./,
+      });
+    });
+
+    test("can be a placeholder, which has no amount yet", () => {
+      assert.deepEqual(startingPrice('"[PRICE]"'), {
+        display: "[PRICE]",
+        dollars: null,
+      });
+    });
+
+    test("can be left out", () => {
+      const content = contentWith({
+        ...validFiles,
+        "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]).replace(
+          /^ +startingPrice:.*\n/m,
+          "",
+        ),
+      });
+
+      assert.equal(content.subjects()[2].versions[0].startingPrice, undefined);
+    });
+
+    for (const value of ["about 95", "0", "-20", "95.999", "true"]) {
+      test(`can't be ${value}`, () => {
+        assert.throws(() => startingPrice(value), {
+          message:
+            /gear\.yaml: "versions\.0\.startingPrice" must be a price in dollars, like 95 or \$1,200, or a placeholder such as \[PRICE\]\./,
+        });
+      });
+    }
+  });
+
+  describe("a subject's lowest starting price", () => {
+    /**
+     * The lowest starting price of a gear class with a version for each
+     * price given, in order. `null` leaves that version's price out.
+     */
+    function lowestOf(prices: (string | null)[]) {
+      const audiences = ["adults", "families", "kids"];
+      const versions = prices.map(
+        (price, index) =>
+          `  - audience: ${audiences[index]}\n` +
+          "    length: 3 hours\n" +
+          (price === null ? "" : `    startingPrice: ${price}\n`) +
+          `    signUpUrl: https://signup.example.com/gear/${audiences[index]}\n`,
+      );
+      const file = subjectFile("Gear", []).replace(
+        "versions:\n",
+        `versions:\n${versions.join("")}`,
+      );
+      const gear = contentWith({
+        ...validFiles,
+        "content/subjects/gear.yaml": file,
+      }).subjects()[2];
+      return lowestStartingPrice(gear.versions);
+    }
+
+    test("is the cheapest of its class versions' starting prices", () => {
+      assert.deepEqual(lowestOf(["95", "60", "150"]), {
+        display: "$60",
+        dollars: 60,
+      });
+    });
+
+    test("leaves out class versions with no starting price", () => {
+      assert.deepEqual(lowestOf([null, "150", null]), {
+        display: "$150",
+        dollars: 150,
+      });
+    });
+
+    test("is none when no class version has a starting price", () => {
+      assert.equal(lowestOf([null, null]), undefined);
+    });
+
+    test("is the first placeholder while any price is a placeholder, since the lowest can't be known yet", () => {
+      assert.deepEqual(lowestOf(["95", '"[PRICE: FAMILY DAY]"', '"[PRICE]"']), {
+        display: "[PRICE: FAMILY DAY]",
+        dollars: null,
+      });
+    });
+  });
+
+  test("a class version's sign-up URL can be a placeholder until the sign-up platform is chosen", () => {
+    const content = contentWith({
+      ...validFiles,
+      "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]).replace(
+        "https://signup.example.com/gear/adults",
+        '"[SIGN-UP URL: GEAR]"',
+      ),
+    });
+
+    assert.equal(
+      content.subjects()[2].versions[0].signUpUrl,
+      "[SIGN-UP URL: GEAR]",
+    );
   });
 
   test("each audience's view has only the subjects with a class version for that audience, in order", () => {
@@ -50,6 +204,13 @@ describe("subjects and class versions", () => {
       "running-a-boat",
     ]);
     assert.deepEqual(slugs(content.subjects("kids")), ["fishing"]);
+  });
+
+  test("one subject can be found by its slug, and an unknown slug finds none", () => {
+    const content = contentWith(validFiles);
+
+    assert.equal(content.subject("running-a-boat")?.name, "Running a boat");
+    assert.equal(content.subject("knots"), undefined);
   });
 
   test("an audience with no class versions has an empty view", () => {
@@ -140,13 +301,42 @@ describe("subjects and class versions", () => {
       const content = contentWith({
         ...validFiles,
         "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]).replace(
-          "- audience: adults",
-          "- {}",
+          "- audience: adults\n    ",
+          "- ",
         ),
       });
 
       assert.throws(() => content.subjects(), {
         message: /gear\.yaml: "versions\.0\.audience" is missing\./,
+      });
+    });
+
+    test("a class version whose sign-up URL isn't a web address", () => {
+      const content = contentWith({
+        ...validFiles,
+        "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]).replace(
+          "https://signup.example.com/gear/adults",
+          "signup.example.com/gear",
+        ),
+      });
+
+      assert.throws(() => content.subjects(), {
+        message:
+          /gear\.yaml: "versions\.0\.signUpUrl" must be a web address starting with "https:\/\/", or a placeholder such as \[SIGN-UP URL\]\./,
+      });
+    });
+
+    test("a class version with no length", () => {
+      const content = contentWith({
+        ...validFiles,
+        "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]).replace(
+          /^ +length:.*\n/m,
+          "",
+        ),
+      });
+
+      assert.throws(() => content.subjects(), {
+        message: /gear\.yaml: "versions\.0\.length" is missing\./,
       });
     });
 
@@ -265,6 +455,45 @@ describe("the classes list", () => {
 
     assert.throws(() => content.classesPage(), {
       message: /classes\.yaml: "views\.families" is missing\./,
+    });
+  });
+});
+
+describe("the words every class page shares", () => {
+  test('name each group\'s class version under "Pick your class" and say who it is for', () => {
+    assert.deepEqual(contentWith(validFiles).classPage(), {
+      pickYourClass: {
+        heading: "Pick your class",
+        versions: {
+          adults: {
+            name: "Adult class",
+            whoFor: "For adults learning on their own.",
+          },
+          families: {
+            name: "Family day",
+            whoFor: "For parents and kids learning together.",
+          },
+          kids: {
+            name: "Kids' camp",
+            whoFor: "For kids learning with other kids.",
+          },
+        },
+      },
+    });
+  });
+
+  test("must have words for every group", () => {
+    const content = contentWith({
+      ...validFiles,
+      "content/class-page.yaml": validClassPage.replace(
+        /^ {4}families:\n.*\n.*\n/m,
+        "",
+      ),
+    });
+
+    assert.throws(() => content.validate(), {
+      message:
+        /class-page\.yaml: "pickYourClass\.versions\.families" is missing\./,
     });
   });
 });

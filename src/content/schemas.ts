@@ -177,11 +177,69 @@ export const classesPageSchema = z.strictObject({
   noClasses: text,
 });
 
+/**
+ * A class version's starting price, shown as "From $95": how it is shown, and
+ * its amount in dollars for finding the lowest. While the price is a
+ * placeholder it is shown as written and has no amount.
+ */
+const startingPrice = z.unknown().transform((value, context) => {
+  if (typeof value === "string" && isPlaceholder(value.trim())) {
+    return { display: value.trim(), dollars: null };
+  }
+  const dollars = toDollars(value);
+  if (dollars === null) {
+    context.addIssue({
+      code: "custom",
+      input: value,
+      message:
+        value === null
+          ? "is empty"
+          : "must be a price in dollars, like 95 or $1,200, or a placeholder such as [PRICE]",
+    });
+    return z.NEVER;
+  }
+  return { display: formatDollars(dollars), dollars };
+});
+
+/**
+ * An amount in dollars, written as a number (95, 49.50) or as text with a
+ * dollar sign and commas ("$1,200"), or null if it isn't a price.
+ */
+function toDollars(value: unknown) {
+  let amount: number | null = null;
+  if (typeof value === "number") amount = value;
+  if (
+    typeof value === "string" &&
+    /^\$?(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(value.trim())
+  ) {
+    amount = Number(value.trim().replace(/[$,]/g, ""));
+  }
+  // A price is more than nothing, in whole cents. Rounding takes off the
+  // tiny errors of numbers like 0.1, so it is shown as it is compared.
+  const wholeCents =
+    amount !== null && Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-6;
+  return amount !== null && amount > 0 && wholeCents
+    ? Math.round(amount * 100) / 100
+    : null;
+}
+
+/** "$95", "$1,200" or "$49.50": cents only when there are some. */
+function formatDollars(dollars: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: Number.isInteger(dollars) ? 0 : 2,
+  }).format(dollars);
+}
+
 /** One way to take a subject's class, such as the kids' camp. */
 const classVersion = z.strictObject({
   audience: z.enum(audiences, {
     error: "must be adults, families or kids",
   }),
+  length: text,
+  startingPrice: startingPrice.optional(),
+  signUpUrl: urlOrPlaceholder,
 });
 
 /** A subject the school teaches, with the ways to take its class. Its file name is its slug. */
@@ -208,6 +266,21 @@ export const subjectSchema = (context: SchemaContext) =>
       }),
   });
 
+/** What one group's way of taking a class is called, and who it is for. */
+const versionWords = z.strictObject({ name: text, whoFor: text });
+
+/** The words every class page shares. */
+export const classPageSchema = z.strictObject({
+  pickYourClass: z.strictObject({
+    heading: text,
+    versions: z.strictObject({
+      adults: versionWords,
+      families: versionWords,
+      kids: versionWords,
+    }),
+  }),
+});
+
 /** The words on the page shown for an unknown address. */
 export const notFoundPageSchema = z.strictObject({
   title: text,
@@ -220,7 +293,9 @@ export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type HomePage = z.infer<ReturnType<typeof homePageSchema>>;
 export type Photo = z.infer<ReturnType<typeof photo>>;
 export type ClassesPage = z.infer<typeof classesPageSchema>;
+export type ClassPage = z.infer<typeof classPageSchema>;
 export type ClassVersion = z.infer<typeof classVersion>;
+export type StartingPrice = NonNullable<ClassVersion["startingPrice"]>;
 export type Subject = z.infer<ReturnType<typeof subjectSchema>> & {
   /** The subject's file name, and its web address under /classes. */
   slug: string;
