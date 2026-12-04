@@ -78,5 +78,8 @@ function wrongKind(expected: string, input: unknown) {
     number: "a number",
     array: "a list, each item on a line starting with \"- \"",
   };
+  if (Array.isArray(input) && expected !== "array") {
+    return `must be ${kinds[expected] ?? expected}, not a list (square brackets, or lines starting "- ", make a list)`;
+  }
   return `must be ${kinds[expected] ?? expected}`;
 }

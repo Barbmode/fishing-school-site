@@ -147,6 +147,18 @@ describe("the level a class counts toward", () => {
     });
   });
 
+  for (const level of ['"2"', '"2.0"']) {
+    test(`can be written in quotes, like ${level}`, () => {
+      const content = withFiles({ "content/subjects/gear.yaml": gearWithLevel(level) });
+
+      assert.deepEqual(content.subject("gear")?.level, {
+        number: 2,
+        name: "First mate",
+        canDoAfter: "Plan a trip and handle the boat at the dock.",
+      });
+    });
+  }
+
   test("can be a placeholder until it is decided, and then counts toward no level", () => {
     const content = withFiles({
       "content/subjects/gear.yaml": gearWithLevel('"[LEVEL]"'),
@@ -199,6 +211,79 @@ describe("the level a class counts toward", () => {
     test("an empty level", () => {
       const content = withFiles({
         "content/subjects/gear.yaml": gearWithLevel(""),
+      });
+
+      assert.throws(() => content.validate(), {
+        message: /subjects\/gear\.yaml: "level" is empty\./,
+      });
+    });
+
+    test("an empty level in quotes", () => {
+      const content = withFiles({
+        "content/subjects/gear.yaml": gearWithLevel('""'),
+      });
+
+      assert.throws(() => content.validate(), {
+        message: /subjects\/gear\.yaml: "level" is empty\./,
+      });
+    });
+
+    // A number in brackets must never pass for a placeholder, which would
+    // count toward no level. Without quotes, YAML reads [2] as a list.
+    for (const [written, level] of [
+      ["in brackets and quotes", '"[2]"'],
+      ["as a decimal in brackets", '"[2.0]"'],
+      ["with a trailing point in brackets", '"[2.]"'],
+      ["in brackets", "[2]"],
+      ["in brackets with a space", "[2 ]"],
+      ["in brackets with a comma", "[2,]"],
+      ['as a list line, "- 2"', "\n  - 2"],
+    ]) {
+      test(`a level number written ${written}`, () => {
+        const content = withFiles({
+          "content/subjects/gear.yaml": gearWithLevel(level),
+        });
+
+        assert.throws(() => content.validate(), {
+          message:
+            /subjects\/gear\.yaml: "level" has the number in brackets or a list\. Write the number alone, such as 2\./,
+        });
+      });
+    }
+
+    test("a number in brackets that can't be a level's number suggests 1", () => {
+      for (const level of ['"[0]"', "[0]", "[1.5]"]) {
+        const content = withFiles({
+          "content/subjects/gear.yaml": gearWithLevel(level),
+        });
+
+        assert.throws(() => content.validate(), {
+          message:
+            /subjects\/gear\.yaml: "level" has the number in brackets or a list\. Write the number alone, such as 1\./,
+        });
+      }
+    });
+
+    for (const [written, level] of [
+      ["several numbers", "\n  - 1\n  - 2"],
+      ["a placeholder", '\n  - "[LEVEL]"'],
+      ["several numbers in brackets", "[1, 2]"],
+    ]) {
+      test(`a level written as a list of ${written}`, () => {
+        const content = withFiles({
+          "content/subjects/gear.yaml": gearWithLevel(level),
+        });
+
+        assert.throws(() => content.validate(), {
+          message:
+            /subjects\/gear\.yaml: "level" must be one level number, such as 1, or a placeholder such as \[LEVEL\], not a list \(square brackets, or lines starting "- ", make a list\)\./,
+        });
+      });
+    }
+
+    test("a level written as an empty list", () => {
+      const content = withFiles({
+        "content/subjects/gear.yaml": gearWithLevel("[]"),
       });
 
       assert.throws(() => content.validate(), {

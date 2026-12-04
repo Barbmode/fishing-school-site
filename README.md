@@ -79,6 +79,8 @@ it and hands the page a typed object.
   toward, from `level`: the level's number in `content/levels.yaml`, such as
   `1`, or a placeholder such as `"[LEVEL]"` until that is decided. A number
   with no level fails the build, and the message lists the levels there are.
+  So does a number in brackets, such as `[1]`, or a list: the message says to
+  write the number alone. Quotes around it are fine, such as `level: "1"`.
 
   Where it meets comes from `location`: the id of a place in
   `content/locations.yaml`, or a placeholder such as `"[LOCATION]"` until
@@ -154,7 +156,10 @@ it and hands the page a typed object.
 Each file explains its own fields in comments at the top.
 
 **Placeholders.** A fact that is not decided yet is written in square
-brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. Placeholders
+brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. It needs at
+least one capital letter: a number in brackets, such as `[8]`, is no
+placeholder, so nothing highlights it or stops the launch for it. Write a
+number not decided yet as words, such as `[GROUP SIZE]`. Placeholders
 show with a yellow highlight on the page so nobody mistakes them for real
 content. A value or a line of a list that is, or starts with, a
 placeholder goes in quotes, like `phone: "[PHONE]"` or
