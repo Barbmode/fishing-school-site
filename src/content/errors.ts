@@ -74,6 +74,7 @@ function wrongKind(expected: string, input: unknown) {
   const kinds: Record<string, string> = {
     string: "text",
     object: "a group of fields",
+    array: "a list",
     boolean: "true or false",
     number: "a number",
   };

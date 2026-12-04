@@ -219,6 +219,11 @@ describe("questions", () => {
           /"topics\.0\.questions\.0\.clas" is not a field this file can have/,
       },
       {
+        name: "questions that aren't a list",
+        file: questionsFile("      Do I need a license?\n"),
+        message: /"topics\.0\.questions" must be a list/,
+      },
+      {
         name: "a topic with no questions",
         file: questionsFile("      []\n"),
         message: /"topics\.0\.questions" needs at least one question/,

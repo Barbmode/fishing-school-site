@@ -332,9 +332,10 @@ export const featuredQuestionLimit = 4;
  * answer is its paragraphs, each with its lines joined into one.
  */
 const answer = text.transform((value) =>
-  value.split(/\n[ \t]*\n/).map((paragraph) =>
-    paragraph.trim().replace(/\s*\n\s*/g, " "),
-  ).filter((paragraph) => paragraph !== ""),
+  value
+    .split(/\n[ \t]*\n/)
+    .map((paragraph) => paragraph.trim().replace(/\s*\n\s*/g, " "))
+    .filter((paragraph) => paragraph !== ""),
 );
 
 /** One question and its answer. */
