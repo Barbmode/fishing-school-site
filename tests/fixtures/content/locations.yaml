@@ -1,0 +1,26 @@
+# Fixture places for the tests. Not the real site's content.
+# Fishing and Running a boat meet at the ramp, Conservation at the park, and
+# Gear's place is a placeholder. The park's address is a placeholder too, so
+# it has no maps link yet.
+title: Fixture where we meet
+intro: Fixture line about where classes meet.
+parkingLabel: Fixture parking
+mapLink: Fixture open in maps
+home:
+  heading: Fixture where we meet
+  photo:
+    description: Fixture map of where classes meet
+    aspectRatio: "3:2"
+  link: Fixture directions and parking
+classPage:
+  heading: Fixture where it meets
+  link: Fixture directions and parking
+locations:
+  - id: fixture-ramp
+    name: Fixture Boat Ramp
+    address: 100 Fixture Way, Tampa, FL 33602
+    parking: Fixture parking note for the ramp.
+  - id: fixture-park
+    name: Fixture Park
+    address: "[ADDRESS: FIXTURE PARK]"
+    parking: Fixture parking note for the park.

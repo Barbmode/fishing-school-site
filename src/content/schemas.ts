@@ -292,12 +292,83 @@ const classVersion = z.strictObject({
  */
 const lines = z.preprocess((value) => value ?? [], z.array(text));
 
+/**
+ * A reference to something not decided yet, written as a placeholder such as
+ * [LEVEL]. The page shows the placeholder, highlighted, in its place.
+ */
+export type Undecided = { placeholder: string };
+
+/**
+ * How a subject names the level its class counts toward: the level's number
+ * in content/levels.yaml, or a placeholder such as [LEVEL] until it is
+ * decided. Whether that level exists is checked against the levels.
+ */
+const levelReference = z.unknown().transform((value, context) => {
+  if (typeof value === "string" && isPlaceholder(value.trim())) {
+    return { placeholder: value.trim() } satisfies Undecided;
+  }
+  if (typeof value === "number" && Number.isInteger(value) && value > 0) {
+    return { number: value };
+  }
+  context.addIssue({
+    code: "custom",
+    input: value,
+    message:
+      value === undefined
+        ? "is missing. Give the number of the level this class counts toward in content/levels.yaml, such as 1, or a placeholder such as [LEVEL]"
+        : value === null
+          ? "is empty"
+          : "must be the number of a level in content/levels.yaml, such as 1, or a placeholder such as [LEVEL]",
+  });
+  return z.NEVER;
+});
+
+/**
+ * How a place is named in other files: its id in content/locations.yaml,
+ * such as "picnic-island". It never shows on the site.
+ */
+const placeIdPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const placeId = z
+  .string()
+  .regex(
+    placeIdPattern,
+    'must be written in small letters, numbers and hyphens, like "picnic-island"',
+  );
+
+/**
+ * How a subject names where its class meets: the place's id in
+ * content/locations.yaml, or a placeholder such as [LOCATION] until it is
+ * decided. Whether that place exists is checked against the places.
+ */
+const locationReference = z.unknown().transform((value, context) => {
+  const written = typeof value === "string" ? value.trim() : value;
+  if (typeof written === "string" && isPlaceholder(written)) {
+    return { placeholder: written } satisfies Undecided;
+  }
+  if (typeof written === "string" && placeIdPattern.test(written)) {
+    return { id: written };
+  }
+  context.addIssue({
+    code: "custom",
+    input: value,
+    message:
+      value === undefined
+        ? 'is missing. Give the id of the place this class meets in content/locations.yaml, such as "picnic-island", or a placeholder such as [LOCATION]'
+        : value === null || written === ""
+          ? "is empty"
+          : 'must be the id of a place in content/locations.yaml, such as "picnic-island", or a placeholder such as [LOCATION]',
+  });
+  return z.NEVER;
+});
+
 /** A subject the school teaches, with the ways to take its class. Its file name is its slug. */
 export const subjectSchema = (context: SchemaContext) =>
   z.strictObject({
     name: text,
     summary: text,
     photo: photo(context),
+    level: levelReference,
+    location: locationReference,
     versions: z
       .array(classVersion)
       .min(1, "needs at least one class version")
@@ -506,6 +577,119 @@ export const questionsSchema = ({ subjects }: QuestionsContext) =>
         });
       }
     });
+/** One level: its number, its name and what a student can do after it. */
+const level = z.strictObject({
+  number: z.number().refine(Number.isInteger, "must be a whole number, such as 1"),
+  name: text,
+  canDoAfter: text,
+});
+
+/**
+ * The levels, in order, and the words that go with them on the home page,
+ * the levels page and each class page.
+ */
+export const levelsSchema = z.strictObject({
+  title: text,
+  intro: text,
+  classesLabel: text,
+  home: z.strictObject({ heading: text, intro: text, link: text }),
+  classPage: z.strictObject({ countsToward: text, link: text }),
+  levels: z
+    .array(level)
+    .min(1, "needs at least one level")
+    .superRefine((levels, context) => {
+      // Numbered 1, 2, 3 in order, so the order on the page and the numbers agree.
+      levels.forEach(({ number }, index) => {
+        if (Number.isInteger(number) && number !== index + 1) {
+          context.addIssue({
+            code: "custom",
+            path: [index, "number"],
+            input: number,
+            message: `is ${number}, but the levels are numbered in order from 1, so this one must be ${index + 1}`,
+          });
+        }
+      });
+    }),
+});
+
+/** A place where classes meet. */
+const location = z.strictObject({
+  id: placeId,
+  name: text,
+  address: text,
+  parking: text,
+});
+
+/**
+ * The places where classes meet, in the order the Where we meet page shows
+ * them, and the words that go with them on that page, the home page and each
+ * class page.
+ */
+export const locationsSchema = (context: SchemaContext) =>
+  z.strictObject({
+    title: text,
+    intro: text,
+    parkingLabel: text,
+    mapLink: text,
+    home: z.strictObject({ heading: text, photo: photo(context), link: text }),
+    classPage: z.strictObject({ heading: text, link: text }),
+    locations: z
+      .array(location)
+      .min(1, "needs at least one place")
+      .superRefine((locations, context) =>
+        flagRepeats(
+          locations.map(({ id }) => id),
+          context,
+          (index) => [index, "id"],
+          "give each place its own id",
+        ),
+      ),
+  });
+
+/**
+ * The name of a fishing report's file, which is also its web address:
+ * `redfish-on-the-flats.md` is `/fishing-reports/redfish-on-the-flats`.
+ */
+export const fishingReportSlugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * A fishing report's front matter: the day it was written, its headline and
+ * its photo. Its text is the rest of the file, in Markdown.
+ */
+export const fishingReportSchema = (context: SchemaContext) =>
+  z.strictObject({
+    date: z
+      .unknown()
+      .refine((value) => value !== undefined, {
+        error:
+          "is missing. Give the day the report was written, like 2026-06-30, so the newest report comes first",
+        abort: true,
+      })
+      .pipe(calendarDate),
+    headline: text,
+    photo: photo(context),
+  });
+
+/**
+ * The words on the fishing reports page, each report's page and the home
+ * page, and how long the newest report shows on the home page.
+ */
+export const fishingReportsPageSchema = z.strictObject({
+  title: text,
+  intro: text,
+  noReports: text,
+  backLink: text,
+  home: z.strictObject({
+    heading: text,
+    link: text,
+    showForDays: z
+      .number()
+      .refine(
+        (days) => Number.isInteger(days) && days >= 0,
+        "must be a whole number of days, such as 45",
+      ),
+  }),
+});
 
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
@@ -520,7 +704,7 @@ export type StartingPrice = NonNullable<ClassVersion["startingPrice"]>;
 export type SubjectLink = Pick<Subject, "slug" | "name" | "summary">;
 export type Subject = Omit<
   z.infer<ReturnType<typeof subjectSchema>>,
-  "instructors" | "takeNext"
+  "instructors" | "takeNext" | "level" | "location"
 > & {
   /** The subject's file name, and its web address under /classes. */
   slug: string;
@@ -528,7 +712,21 @@ export type Subject = Omit<
   instructors: Instructor[];
   /** The subject a class page suggests taking next, if it suggests one. */
   takeNext?: SubjectLink;
+  /** The level the class counts toward, or a placeholder until it is decided. */
+  level: Level | Undecided;
+  /** Where the class meets, or a placeholder until it is decided. */
+  location: Location | Undecided;
 };
+export type Level = z.infer<typeof level>;
+/** The words that go with the levels, without the levels themselves. */
+export type LevelsPage = Omit<z.infer<typeof levelsSchema>, "levels">;
+export type Location = z.infer<typeof location>;
+/** The words that go with the places, without the places themselves. */
+export type LocationsPage = Omit<
+  z.infer<ReturnType<typeof locationsSchema>>,
+  "locations"
+>;
+export type FishingReportsPage = z.infer<typeof fishingReportsPageSchema>;
 export type OneOrSeveral = z.infer<typeof oneOrSeveral>;
 export type Instructor = z.infer<ReturnType<typeof instructor>>;
 export type AboutPage = z.infer<typeof aboutPageSchema>;

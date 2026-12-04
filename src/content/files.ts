@@ -12,7 +12,7 @@ export function readYaml(file: string, shown: string): unknown {
 /**
  * A Markdown file's front matter (the YAML between `---` lines at its top)
  * and its text, which is the rest of the file. With no front matter, the
- * whole file is its text.
+ * whole file is its text. `bodyLine` is the file's line the text starts on.
  */
 export function readMarkdown(file: string, shown: string) {
   // Some editors start a file with a byte order mark, which hides the `---`.
@@ -22,8 +22,9 @@ export function readMarkdown(file: string, shown: string) {
     ? {
         frontMatter: parseYaml(match[1] ?? "", shown),
         body: source.slice(match[0].length),
+        bodyLine: match[0].split("\n").length,
       }
-    : { frontMatter: undefined, body: source };
+    : { frontMatter: undefined, body: source, bodyLine: 1 };
 }
 
 function readText(file: string, shown: string) {

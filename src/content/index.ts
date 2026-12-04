@@ -11,7 +11,10 @@ import {
   type ContentProblem,
 } from "./errors.ts";
 import { readMarkdown, readYaml } from "./files.ts";
+import { readFishingReports, type FishingReport } from "./fishing-reports.ts";
+import { findLevel, levelsWithClasses } from "./levels.ts";
 import { findInstructors } from "./people.ts";
+import { findLocation } from "./places.ts";
 import {
   placeholderList,
   placeholdersIn,
@@ -21,8 +24,11 @@ import {
   aboutPageSchema,
   classPageSchema,
   classesPageSchema,
+  fishingReportsPageSchema,
   homePageSchema,
   instructorsSchema,
+  levelsSchema,
+  locationsSchema,
   notFoundPageSchema,
   noticeSchema,
   questionsSchema,
@@ -33,8 +39,12 @@ import {
   type ClassPage,
   type ClassesPage,
   type ClassesView,
+  type FishingReportsPage,
   type HomePage,
   type Instructor,
+  type LevelsPage,
+  type Location,
+  type LocationsPage,
   type NotFoundPage,
   type Notice,
   type Question,
@@ -44,9 +54,17 @@ import {
   type Subject,
 } from "./schemas.ts";
 
-export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
+export { longDate, schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
+export {
+  fishingReportShowing,
+  fishingReportSummary,
+  type FishingReport,
+  type FishingReportSummary,
+} from "./fishing-reports.ts";
+export type { MarkdownText } from "./markdown.ts";
 export { noticeShowing } from "./notice.ts";
+export type { ClassTowardLevel } from "./levels.ts";
 export { forHowMany } from "./people.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
@@ -66,8 +84,13 @@ export {
   type ClassesPage,
   type ClassesView,
   type ClassVersion,
+  type FishingReportsPage,
   type HomePage,
   type Instructor,
+  type Level,
+  type LevelsPage,
+  type Location,
+  type LocationsPage,
   type NotFoundPage,
   type OneOrSeveral,
   type Notice,
@@ -78,6 +101,7 @@ export {
   type StartingPrice,
   type Subject,
   type SubjectLink,
+  type Undecided,
 } from "./schemas.ts";
 
 export type ContentOptions = {
@@ -155,29 +179,51 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     return result.data;
   }
 
+  /**
+   * Runs one loader, adding its problems to a list instead of throwing, so
+   * every problem with the content can be told at once. Null if it failed.
+   */
+  function loadOrNote<T>(loadOne: () => T, problems: ContentProblem[]) {
+    try {
+      return loadOne();
+    } catch (error) {
+      if (!(error instanceof ContentError)) throw error;
+      problems.push(...error.problems);
+      return null;
+    }
+  }
+
   /** Everyone who teaches at the school, in content order. */
   function loadInstructors(): Instructor[] {
     return load("instructors.yaml", instructorsSchema(context)).instructors;
   }
 
+  /** The levels in order, and the words that go with them. */
+  function loadLevels() {
+    return load("levels.yaml", levelsSchema);
+  }
+
+  /** The places where classes meet, in order, and the words that go with them. */
+  function loadLocations() {
+    return load("locations.yaml", locationsSchema(context));
+  }
+
   /**
    * Every subject, in the order the classes list gives them. The list and the
    * files in the subjects folder must match, so no subject is lost. Each
-   * subject comes with the instructors its file names.
+   * subject comes with the instructors its file names, its level and where
+   * it meets.
    */
   function loadSubjects(): Subject[] {
     const { subjects: slugs } = load("classes.yaml", subjectListSchema);
     const problems: ContentProblem[] = [];
 
     const subjects = slugs.flatMap((slug) => {
-      try {
-        const subject = load(`subjects/${slug}.yaml`, subjectSchema(context));
-        return [{ slug, ...subject }];
-      } catch (error) {
-        if (!(error instanceof ContentError)) throw error;
-        problems.push(...error.problems);
-        return [];
-      }
+      const subject = loadOrNote(
+        () => load(`subjects/${slug}.yaml`, subjectSchema(context)),
+        problems,
+      );
+      return subject ? [{ slug, ...subject }] : [];
     });
 
     const folder = path.join(dir, "subjects");
@@ -201,15 +247,14 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       }
     }
 
-    // Only once the instructors themselves load can a subject's be found.
-    let instructors: Instructor[] | null = null;
-    try {
-      instructors = loadInstructors();
-    } catch (error) {
-      if (!(error instanceof ContentError)) throw error;
-      problems.push(...error.problems);
-    }
+    // Only once the instructors, levels and places themselves load can a
+    // subject's be found.
+    const instructors = loadOrNote(loadInstructors, problems);
+    const levels = loadOrNote(loadLevels, problems)?.levels ?? null;
+    const locations = loadOrNote(loadLocations, problems)?.locations ?? null;
     const instructorsFile = displayPath(path.join(dir, "instructors.yaml"));
+    const levelsFile = displayPath(path.join(dir, "levels.yaml"));
+    const locationsFile = displayPath(path.join(dir, "locations.yaml"));
     const linked = subjects.map(({ takeNext, ...subject }): Subject => {
       const file = displayPath(path.join(folder, `${subject.slug}.yaml`));
       const { found, problems: unknown } = findInstructors(
@@ -218,9 +263,24 @@ export function createContent({ dir, publicDir }: ContentOptions) {
         { classFile: file, instructorsFile },
       );
       if (instructors) problems.push(...unknown);
-      const withInstructors = { ...subject, instructors: found };
+      const level = findLevel(subject.level, levels ?? [], {
+        classFile: file,
+        levelsFile,
+      });
+      if (levels) problems.push(...level.problems);
+      const location = findLocation(subject.location, locations ?? [], {
+        classFile: file,
+        locationsFile,
+      });
+      if (locations) problems.push(...location.problems);
+      const withReferences = {
+        ...subject,
+        instructors: found,
+        level: level.found,
+        location: location.found,
+      };
 
-      if (takeNext === undefined) return withInstructors;
+      if (takeNext === undefined) return withReferences;
       const next = subjects.find(({ slug }) => slug === takeNext);
       if (takeNext === subject.slug) {
         problems.push({
@@ -236,9 +296,9 @@ export function createContent({ dir, publicDir }: ContentOptions) {
         });
       } else if (next) {
         const { slug, name, summary } = next;
-        return { ...withInstructors, takeNext: { slug, name, summary } };
+        return { ...withReferences, takeNext: { slug, name, summary } };
       }
-      return withInstructors;
+      return withReferences;
     });
 
     if (problems.length > 0) throw new ContentError(problems);
@@ -270,6 +330,22 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     classPage: (): ClassPage => load("class-page.yaml", classPageSchema),
     aboutPage: (): AboutPage => load("about.yaml", aboutPageSchema),
     instructors: loadInstructors,
+    /** The words that go with the levels on the home page, the levels page and class pages. */
+    levelsPage: (): LevelsPage => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { levels, ...words } = loadLevels();
+      return words;
+    },
+    /** The levels in order, each with the classes that count toward it. */
+    levels: () => levelsWithClasses(loadLevels().levels, loadSubjects()),
+    /** The words that go with the places on Where we meet, the home page and class pages. */
+    locationsPage: (): LocationsPage => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { locations, ...words } = loadLocations();
+      return words;
+    },
+    /** The places where classes meet, in order. */
+    locations: (): Location[] => loadLocations().locations,
     /**
      * The subjects in one view of the classes list: every subject, or only
      * those with a class version for one audience.
@@ -288,6 +364,17 @@ export function createContent({ dir, publicDir }: ContentOptions) {
      * file has none. `noticeShowing` says whether it shows at a moment.
      */
     postedNotice: (): Notice | null => load("notice.yaml", noticeSchema),
+    /**
+     * The words on the fishing reports page, each report's page and the home
+     * page, and how many days the newest report shows on the home page.
+     */
+    fishingReportsPage: (): FishingReportsPage =>
+      load("fishing-reports.yaml", fishingReportsPageSchema),
+    /** Every fishing report, newest first. */
+    fishingReports: (): FishingReport[] =>
+      readFishingReports(path.join(dir, "fishing-reports"), context, {
+        wordsFile: displayPath(path.join(dir, "fishing-reports.yaml")),
+      }),
   };
 
   /** Every question, in the order of the questions file. */
@@ -349,6 +436,11 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     /** The subject with this slug, for its page, or undefined if there is none. */
     subject(slug: string): Subject | undefined {
       return loadSubjects().find((subject) => subject.slug === slug);
+    },
+
+    /** The fishing report with this slug, for its page, or undefined if there is none. */
+    fishingReport(slug: string): FishingReport | undefined {
+      return loaders.fishingReports().find((report) => report.slug === slug);
     },
 
     /** The featured questions, for the home page, in the order of the questions file. */

@@ -68,12 +68,22 @@ it and hands the page a typed object.
   Below "Pick your class", the page shows the subject's lists, each under
   its own heading: `whatYoullLearn`, `whatToBring` and `whatWeProvide` (side
   by side on a computer screen) and `safetyAndWeather`. Then come the
-  instructors, then the questions about the class from
+  instructors, where the class meets, then the questions about the class from
   `content/questions.yaml`, and last `takeNext`, which names one other
   subject to suggest next, by its name in the `subjects` list, such as
   `running-a-boat`; the build fails if no subject has that name. A list or
   suggestion that is left out, or left empty, leaves its section off the
   page.
+
+  Under "What you'll learn", the page says which level the class counts
+  toward, from `level`: the level's number in `content/levels.yaml`, such as
+  `1`, or a placeholder such as `"[LEVEL]"` until that is decided. A number
+  with no level fails the build, and the message lists the levels there are.
+
+  Where it meets comes from `location`: the id of a place in
+  `content/locations.yaml`, or a placeholder such as `"[LOCATION]"` until
+  that is decided. An id that isn't there fails the build, and the message
+  lists the ids there are.
 - `content/class-page.yaml`: the words every class page shares: the "Pick
   your class" heading, and what each group's version is called ("Adult
   class", "Family day", "Kids' camp") with one line on who it is for. The
@@ -101,6 +111,40 @@ it and hands the page a typed object.
     `subjects` list in `content/classes.yaml`, such as `fishing`. It shows on
     that class page too. A name that isn't in the list fails the build, and
     the message lists the names that are.
+- `content/levels.yaml`: the levels, in order. Each has a `number` (1, 2, 3
+  and so on, in order; the build fails if they skip or repeat), a `name` and
+  `canDoAfter`, what a student can do after it. The file also has the words
+  that go with them: the levels page's (`/levels`) title, intro and the
+  words above each level's classes; the home page's Levels heading, intro and
+  link words; and the class pages' "Counts toward" line and its link words.
+  The levels page lists under each level the classes that count toward it.
+- `content/locations.yaml`: the places where classes meet, in the order the
+  Where we meet page (`/where-we-meet`) shows them. Each has an `id` (how the
+  subject files name it; it never shows on the site), a `name`, an `address`
+  and a `parking` note. The page links each place to the visitor's maps app
+  at its address (Google Maps' own link, which opens its app on a phone that
+  has it and its website elsewhere); there is no map on the page itself.
+  While any of an address is a placeholder, that place has no maps link yet.
+  The file also has the words that go with the places: the page's title,
+  intro, parking label and maps link words; the home page's "Where we meet"
+  heading, map or photo slot and link words; and the class pages' "Where it
+  meets" heading and link words.
+- `content/fishing-reports/<name>.md`: one Markdown file per fishing report.
+  Its name is its web address (`/fishing-reports/<name>`), in small letters,
+  numbers and hyphens. Between two `---` lines at its top it has a `date`
+  (written like `2026-06-30`), a `headline` and a `photo`; below them is the
+  report, in plain sentences with a blank line between paragraphs. It can
+  have **bold** and *italic* words, lists, headings and links; pictures, HTML
+  and code fail the build, with the line to change. Its first paragraph is
+  its first lines in lists. `content/fishing-reports.yaml` has an example.
+- `content/fishing-reports.yaml`: the words that go with the reports: the
+  fishing reports page's (`/fishing-reports`) title, intro, what it says
+  while there are none, and the back link on each report's page; and the
+  home page's heading and link words. Its `home.showForDays` (45) is how many
+  days after its date the newest report shows on the home page. After that
+  the home page leaves the section out, so an old report never looks like
+  the latest, and "Who's teaching" takes the whole row. The site checks this
+  each midnight, Tampa Bay time, with no new deploy.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last
@@ -186,6 +230,9 @@ use only those tokens, so the brand can be swapped in there later.
 - A second test server serves a copy of the same build with its clock set to
   a later day (`tests/e2e/servers.ts`), to check that what depends on the
   date, such as the notice, changes on the live site without a new build.
+- One fixture fishing report is dated the day the browser tests run, so the
+  home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
+  build, and it isn't committed. The other is dated long ago.
 
 ## Rules for this repo
 

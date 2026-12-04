@@ -6,10 +6,12 @@ import { ClassDetail } from "@/components/class-detail";
 import { ClassQuestions } from "@/components/class-questions";
 import { ClassVersionList } from "@/components/class-version-list";
 import { ContentText } from "@/components/content-text";
+import { CountsToward } from "@/components/counts-toward";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
 import { SignUpBox } from "@/components/sign-up-box";
 import { TakeNext } from "@/components/take-next";
+import { WhereItMeets } from "@/components/where-it-meets";
 import { WhoTeaches } from "@/components/who-teaches";
 import { content } from "@/content";
 import { classesViewHref } from "@/navigation";
@@ -47,6 +49,8 @@ export default async function ClassPage(props: ClassPageProps) {
     whatWeProvide,
     safetyAndWeather,
     instructors,
+    level,
+    location,
     takeNext,
   } = await subjectFor(props);
   const words = content.classPage();
@@ -102,6 +106,10 @@ export default async function ClassPage(props: ClassPageProps) {
           items={whatYoullLearn}
           className="mt-section"
         />
+        {/* With "What you'll learn", or in its place when the subject has none. */}
+        <div className={whatYoullLearn.length > 0 ? undefined : "mt-section"}>
+          <CountsToward level={level} />
+        </div>
         {(whatToBring.length > 0 || whatWeProvide.length > 0) && (
           // Side by side on desktop, one under the other on a phone.
           <div className="mt-section grid gap-section desktop:grid-cols-2 desktop:gap-gutter">
@@ -124,6 +132,7 @@ export default async function ClassPage(props: ClassPageProps) {
           className="mt-section"
         />
         <WhoTeaches instructors={instructors} />
+        <WhereItMeets location={location} />
         <ClassQuestions slug={slug} />
         {takeNext && (
           <TakeNext
