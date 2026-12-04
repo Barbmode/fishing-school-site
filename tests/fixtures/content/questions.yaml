@@ -1,0 +1,40 @@
+# Fixture questions for the tests. Not the real site's content.
+# Four are featured, spread over the topics, so the home page's order is the
+# file's and not just the first topic's. Fishing has two questions and gear
+# one; running a boat and conservation have none, so their pages leave the
+# section out.
+title: Fixture questions
+onHome:
+  heading: Fixture common questions
+onClassPage:
+  heading: Fixture questions about this class
+allQuestionsLink: Fixture all questions
+topics:
+  - topic: Fixture first topic
+    questions:
+      - question: Fixture question one, about fishing?
+        answer: Fixture answer one.
+        featured: true
+        class: fishing
+      - question: Fixture question two?
+        answer: |
+          Fixture answer two, first paragraph.
+
+          Fixture answer two, second paragraph.
+  - topic: Fixture second topic
+    questions:
+      - question: Fixture question three?
+        answer: Fixture answer three, by [ANSWER OWNER].
+        featured: true
+      - question: Fixture question four, about fishing?
+        answer: Fixture answer four.
+        class: fishing
+      - question: Fixture question five, about gear?
+        answer: Fixture answer five.
+        featured: true
+        class: gear
+  - topic: Fixture third topic
+    questions:
+      - question: Fixture question six?
+        answer: Fixture answer six.
+        featured: true

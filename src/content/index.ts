@@ -26,6 +26,7 @@ import {
   instructorsSchema,
   notFoundPageSchema,
   noticeSchema,
+  questionsSchema,
   siteSettingsSchema,
   subjectListSchema,
   subjectSchema,
@@ -37,6 +38,8 @@ import {
   type Instructor,
   type NotFoundPage,
   type Notice,
+  type Question,
+  type Questions,
   type SchemaContext,
   type SiteSettings,
   type Subject,
@@ -57,6 +60,7 @@ export {
   audiences,
   classesViews,
   type AboutPage,
+  featuredQuestionLimit,
   type Audience,
   type ClassPage,
   type ClassesPage,
@@ -68,6 +72,8 @@ export {
   type OneOrSeveral,
   type Notice,
   type Photo,
+  type Question,
+  type Questions,
   type SiteSettings,
   type StartingPrice,
   type Subject,
@@ -208,6 +214,20 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     return withInstructors;
   }
 
+  /**
+   * The subjects' names, to check references to them. Null when the list has
+   * a problem, which is reported with its own file, so the references can't
+   * be checked but the rest of the referring file still is.
+   */
+  function subjectNames(): string[] | null {
+    try {
+      return load("classes.yaml", subjectListSchema).subjects;
+    } catch (error) {
+      if (error instanceof ContentError) return null;
+      throw error;
+    }
+  }
+
   /** One loader per kind of content. */
   const loaders = {
     siteSettings: (): SiteSettings => load("site.yaml", siteSettingsSchema),
@@ -229,7 +249,14 @@ export function createContent({ dir, publicDir }: ContentOptions) {
           view === "everyone" ||
           versions.some(({ audience }) => audience === view),
       ),
+    /** Every question and answer, grouped by topic, and the words around them. */
+    questions: (): Questions =>
+      load("questions.yaml", questionsSchema({ subjects: subjectNames() })),
   };
+
+  /** Every question, in the order of the questions file. */
+  const allQuestions = () =>
+    loaders.questions().topics.flatMap(({ questions }) => questions);
 
   /** The notice in its file, whatever its date. */
   const noticeFile = () => load("notice.yaml", noticeSchema);
@@ -290,6 +317,16 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     /** The subject with this slug, for its page, or undefined if there is none. */
     subject(slug: string): Subject | undefined {
       return loadSubjects().find((subject) => subject.slug === slug);
+    },
+
+    /** The featured questions, for the home page, in the order of the questions file. */
+    featuredQuestions(): Question[] {
+      return allQuestions().filter(({ featured }) => featured);
+    },
+
+    /** The questions about one subject's class, for its page, in the order of the questions file. */
+    questionsAbout(slug: string): Question[] {
+      return allQuestions().filter((question) => question.class === slug);
     },
 
     /**

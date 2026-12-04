@@ -3,6 +3,9 @@ import type { ClassesView } from "@/content";
 /** The About us page: the school's story and every instructor. */
 export const aboutHref = "/about";
 
+/** The questions page, which the home page and the class pages link to. */
+export const questionsHref = "/questions";
+
 /**
  * The site's pages, in menu order. The header menu and the footer both list
  * these. When a page is built, add it here; until then it stays out, so no
@@ -13,6 +16,7 @@ export const pages: readonly { href: string; label: string }[] = [
   { href: "/", label: "Home" },
   { href: "/classes", label: "Classes" },
   { href: aboutHref, label: "About us" },
+  { href: questionsHref, label: "Questions" },
 ];
 
 /** Where one view of the classes list lives: `/classes` for everyone, `/classes/kids` for kids. */

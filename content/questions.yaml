@@ -1,0 +1,73 @@
+# Questions and answers. They show on the questions page (/questions), the
+# featured ones on the home page, and each class's own on its class page.
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+# Never put dates, exact prices or open spots in an answer: those live on the
+# sign-up platform.
+
+# The big line at the top of the questions page, also the browser tab's title.
+title: Questions
+
+# The heading above the featured questions on the home page.
+onHome:
+  heading: Common questions
+
+# The heading above a class's own questions on its class page.
+onClassPage:
+  heading: Questions about this class
+
+# The link from the home page and each class page to the questions page.
+allQuestionsLink: See all questions
+
+# The questions, grouped by topic. The questions page shows the topics in this
+# order, each with its questions under it in order. To add a question, add it
+# under the topic it belongs to. To add a topic, add a new "- topic:" group.
+#   topic: the topic's name, shown above its questions.
+#   questions: the questions on that topic. Each one has:
+#     question: the question, as a visitor would ask it.
+#     answer: the answer, in plain text. To write more than one paragraph,
+#       start the answer with "|" and leave a blank line between paragraphs,
+#       like the answer to "How do I sign up?" below.
+#     featured (optional): true to show it on the home page as well. The home
+#       page shows at most 4, in the order they are in this file.
+#     class (optional): the class it is about, by its name in the "subjects"
+#       list in content/classes.yaml, such as fishing or running-a-boat. It
+#       shows on that class's page as well. Leave it out for a question about
+#       every class.
+topics:
+  - topic: Before you come
+    questions:
+      - question: Do I need a fishing license?
+        answer: "[ANSWER: FISHING LICENSE]"
+        featured: true
+        class: fishing
+      - question: What should I bring?
+        answer: "[ANSWER: WHAT TO BRING]"
+        featured: true
+      - question: How old do kids need to be for a kids' camp?
+        answer: Our kids' camps are for ages [AGE RANGE].
+        featured: true
+      - question: Do I need my own rod and tackle?
+        answer: "[ANSWER: GEAR PROVIDED]"
+        class: gear
+
+  - topic: On the water
+    questions:
+      - question: What happens if the weather turns bad?
+        answer: "[ANSWER: WEATHER PLAN]"
+        featured: true
+      - question: Do you provide life jackets?
+        answer: "[ANSWER: LIFE JACKETS]"
+        class: running-a-boat
+      - question: Do I need a boating license to take this class?
+        answer: "[ANSWER: BOATING LICENSE]"
+        class: running-a-boat
+
+  - topic: Signing up
+    questions:
+      - question: How do I sign up?
+        answer: |
+          Pick a class, then choose "See dates" to go to our sign-up platform.
+
+          You choose a date, pay and sign the waiver there.
+      - question: What if I need to cancel?
+        answer: "[ANSWER: CANCELLATION POLICY]"
