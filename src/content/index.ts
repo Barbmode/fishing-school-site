@@ -12,6 +12,7 @@ import {
   type ContentProblem,
 } from "./errors.ts";
 import {
+  classPageSchema,
   classesPageSchema,
   homePageSchema,
   notFoundPageSchema,
@@ -19,6 +20,7 @@ import {
   siteSettingsSchema,
   subjectListSchema,
   subjectSchema,
+  type ClassPage,
   type ClassesPage,
   type ClassesView,
   type HomePage,
@@ -31,6 +33,7 @@ import {
 
 export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
+export { lowestStartingPrice } from "./prices.ts";
 export {
   isPlaceholder,
   splitPlaceholders,
@@ -40,6 +43,7 @@ export {
   audiences,
   classesViews,
   type Audience,
+  type ClassPage,
   type ClassesPage,
   type ClassesView,
   type ClassVersion,
@@ -48,6 +52,7 @@ export {
   type Notice,
   type Photo,
   type SiteSettings,
+  type StartingPrice,
   type Subject,
 } from "./schemas.ts";
 
@@ -165,6 +170,8 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     notFoundPage: (): NotFoundPage =>
       load("not-found.yaml", notFoundPageSchema),
     classesPage: (): ClassesPage => load("classes.yaml", classesPageSchema),
+    /** The words every class page shares. */
+    classPage: (): ClassPage => load("class-page.yaml", classPageSchema),
     /**
      * The subjects in one view of the classes list: every subject, or only
      * those with a class version for one audience.
@@ -182,6 +189,11 @@ export function createContent({ dir, publicDir }: ContentOptions) {
 
   return {
     ...loaders,
+
+    /** The subject with this slug, for its page, or undefined if there is none. */
+    subject(slug: string): Subject | undefined {
+      return loadSubjects().find((subject) => subject.slug === slug);
+    },
 
     /**
      * The notice, if one is showing at a moment: from when it is posted to

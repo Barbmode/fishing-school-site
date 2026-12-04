@@ -16,6 +16,7 @@ const everyPage = [
   "/classes/adults",
   "/classes/families",
   "/classes/kids",
+  "/classes/fishing",
   "/no-such-page",
 ];
 
@@ -70,7 +71,7 @@ test.describe("a notice after its last day has passed, with no new build", () =>
 });
 
 test.describe("pages are checked again without a new build", () => {
-  for (const url of ["/", "/classes"]) {
+  for (const url of ["/", "/classes", "/classes/fishing"]) {
     test(`${url} is built again by the next midnight on Tampa Bay`, async ({
       request,
     }) => {

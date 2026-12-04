@@ -43,11 +43,21 @@ it and hands the page a typed object.
   sets the order subjects appear in across the site.
 - `content/subjects/<name>.yaml`: one file per subject (fishing, running a
   boat, conservation, gear): its name, one line, photo and class versions.
-  Each class version names its audience: `adults`, `families` or `kids`. A
-  subject shows in a group's view of the classes list when it has a class
-  version for that group. The file name is the subject's web address
-  (`content/subjects/fishing.yaml` is `/classes/fishing`), and it must be in
-  the `subjects` list in `content/classes.yaml`.
+  The file name is the subject's web address (`content/subjects/fishing.yaml`
+  is `/classes/fishing`), and it must be in the `subjects` list in
+  `content/classes.yaml`. Each class version (a way to take the class) has:
+  - `audience`: who it is for, `adults`, `families` or `kids`. A subject shows
+    in a group's view of the classes list when it has a version for that group.
+  - `length`: how long it runs, such as `3 hours`.
+  - `startingPrice` (optional): the lowest price in dollars, such as `95`,
+    shown as "From $95". The sign-up bar shows the lowest of these.
+  - `signUpUrl`: that version's dates on the sign-up platform. The site uses
+    it as written and never builds a sign-up address itself.
+- `content/class-page.yaml`: the words every class page shares: the "Pick
+  your class" heading, and what each group's version is called ("Adult
+  class", "Family day", "Kids' camp") with one line on who it is for. The
+  kids' camp also shows the age range from the "My kid" door in
+  `content/home.yaml`.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last
@@ -88,8 +98,8 @@ separately. Photos are checked by the build.
 
 **Pages in the menu.** The header menu and the footer list the pages in
 `src/navigation.ts`. A page is added there when it is built, so the menu and
-footer never link to "page not found". (The subject tiles link to each
-subject's page, which a later ticket builds.)
+footer never link to "page not found". Each subject's class page is reached
+from the classes list and the home page's subject tiles, not the menu.
 
 **Design tokens.** Colours, type sizes, spacing, widths and corner radii are
 defined once, named by role, at the top of `src/app/globals.css`. Components
@@ -111,8 +121,9 @@ use only those tokens, so the brand can be swapped in there later.
 
 1. No keys or tokens in the repo. Every environment variable the site reads is
    listed in `.env.example`, with no real values.
-2. Dates, prices and open spots never go in this repo. They live on the sign-up
-   platform, and the site links to it.
+2. Dates, exact prices and open spots never go in this repo. They live on the
+   sign-up platform, and the site links to it. The one exception is a class
+   version's starting price, shown as "From $95".
 3. Site content (text, photos, posts, questions and answers) lives in plain,
    easy-to-find files, separate from layout, so words can change without
    touching the design.

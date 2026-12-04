@@ -83,8 +83,27 @@ showUntil: ${showUntil}
 `;
 }
 
-/** A subject file with one class version for each audience given. */
+export const validClassPage = `
+pickYourClass:
+  heading: Pick your class
+  versions:
+    adults:
+      name: Adult class
+      whoFor: For adults learning on their own.
+    families:
+      name: Family day
+      whoFor: For parents and kids learning together.
+    kids:
+      name: Kids' camp
+      whoFor: For kids learning with other kids.
+`;
+
+/**
+ * A subject file with one class version for each audience given. Each runs
+ * 3 hours from $95, and signs up at its own address on the sign-up platform.
+ */
 export function subjectFile(name: string, audiences: string[]) {
+  const slug = name.toLowerCase().replaceAll(" ", "-");
   return `
 name: ${name}
 summary: One line about ${name}.
@@ -92,7 +111,14 @@ photo:
   description: A photo of ${name}
   aspectRatio: "4:3"
 versions:
-${audiences.map((audience) => `  - audience: ${audience}`).join("\n")}
+${audiences
+  .map(
+    (audience) => `  - audience: ${audience}
+    length: 3 hours
+    startingPrice: 95
+    signUpUrl: https://signup.example.com/${slug}/${audience}`,
+  )
+  .join("\n")}
 `;
 }
 
@@ -102,6 +128,7 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/home.yaml": validHome,
   "content/not-found.yaml": validNotFound,
   "content/classes.yaml": validClasses,
+  "content/class-page.yaml": validClassPage,
   "content/notice.yaml": noNotice,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
