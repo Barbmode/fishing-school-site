@@ -1,5 +1,6 @@
 # Fixture subject for the tests. Not the real site's content.
-# Its one class version has no starting price.
+# Its one class version has no starting price. It has none of the lists
+# below "Pick your class", so their sections are all left out.
 name: Conservation
 summary: Fixture line about conservation.
 photo:

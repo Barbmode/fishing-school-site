@@ -45,3 +45,34 @@ versions:
     length: "[LENGTH]"
     startingPrice: "[PRICE]"
     signUpUrl: "[SIGN-UP URL]"
+
+# The details below "Pick your class" on this subject's page, in the order
+# they appear. Each list has one line per item, each starting "- ". Leave a
+# list out, or empty, to leave its section off the page. A line that is, or
+# starts with, a placeholder goes in quotes, like "[WEATHER PLAN]".
+#   whatYoullLearn: what a student can do by the end of the class.
+#   whatToBring and whatWeProvide: shown side by side on a computer screen.
+#     Never put prices, dates or open spots here.
+#   safetyAndWeather: life jackets, students per instructor, and what happens
+#     when the weather turns.
+#   takeNext: the subject to suggest next, by its name in the "subjects" list
+#     in content/classes.yaml, such as running-a-boat. Leave it out to show
+#     no suggestion.
+# Not decided yet: what we provide and the safety plan, so they are
+# placeholders. The safety lines are the same for every subject until the
+# school says otherwise.
+whatYoullLearn:
+  - Choose a rod, reel and tackle for the fish you're after
+  - Rig a line ready to fish
+  - Care for your gear so it lasts
+whatToBring:
+  - Sunscreen, a hat and sunglasses
+  - Water and a snack
+  - Shoes that can get wet
+whatWeProvide:
+  - "[WHAT WE PROVIDE]"
+safetyAndWeather:
+  - "[LIFE JACKET RULE]"
+  - Up to [STUDENTS PER INSTRUCTOR] students for each instructor.
+  - "[WEATHER PLAN]"
+takeNext: fishing

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ClassDetail } from "@/components/class-detail";
 import { ClassQuestions } from "@/components/class-questions";
 import { ClassVersionList } from "@/components/class-version-list";
 import { ContentText } from "@/components/content-text";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
 import { SignUpBox } from "@/components/sign-up-box";
+import { TakeNext } from "@/components/take-next";
 import { WhoTeaches } from "@/components/who-teaches";
 import { content } from "@/content";
 import { classesViewHref } from "@/navigation";
@@ -34,9 +36,21 @@ export async function generateMetadata(props: ClassPageProps): Promise<Metadata>
 const pickYourClassId = "pick-your-class";
 
 export default async function ClassPage(props: ClassPageProps) {
-  const { slug, name, summary, photo, versions, instructors } =
-    await subjectFor(props);
-  const { pickYourClass } = content.classPage();
+  const {
+    slug,
+    name,
+    summary,
+    photo,
+    versions,
+    whatYoullLearn,
+    whatToBring,
+    whatWeProvide,
+    safetyAndWeather,
+    instructors,
+    takeNext,
+  } = await subjectFor(props);
+  const words = content.classPage();
+  const { pickYourClass } = words;
   const { ageRange } = content.homePage().whosLearning.doors.kids;
 
   return (
@@ -82,9 +96,43 @@ export default async function ClassPage(props: ClassPageProps) {
           />
         </section>
 
+        <ClassDetail
+          id="what-youll-learn"
+          heading={words.whatYoullLearn.heading}
+          items={whatYoullLearn}
+          className="mt-section"
+        />
+        {(whatToBring.length > 0 || whatWeProvide.length > 0) && (
+          // Side by side on desktop, one under the other on a phone.
+          <div className="mt-section grid gap-section desktop:grid-cols-2 desktop:gap-gutter">
+            <ClassDetail
+              id="what-to-bring"
+              heading={words.whatToBring.heading}
+              items={whatToBring}
+            />
+            <ClassDetail
+              id="what-we-provide"
+              heading={words.whatWeProvide.heading}
+              items={whatWeProvide}
+            />
+          </div>
+        )}
+        <ClassDetail
+          id="safety-and-weather"
+          heading={words.safetyAndWeather.heading}
+          items={safetyAndWeather}
+          className="mt-section"
+        />
         <WhoTeaches instructors={instructors} />
-
         <ClassQuestions slug={slug} />
+        {takeNext && (
+          <TakeNext
+            id="what-to-take-next"
+            heading={words.takeNext.heading}
+            subject={takeNext}
+            className="mt-section"
+          />
+        )}
       </div>
 
       <SignUpBox versions={versions} pickYourClassId={pickYourClassId} />

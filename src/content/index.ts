@@ -77,6 +77,7 @@ export {
   type SiteSettings,
   type StartingPrice,
   type Subject,
+  type SubjectLink,
 } from "./schemas.ts";
 
 export type ContentOptions = {
@@ -209,21 +210,39 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       problems.push(...error.problems);
     }
     const instructorsFile = displayPath(path.join(dir, "instructors.yaml"));
-    const withInstructors = subjects.map((subject) => {
+    const linked = subjects.map(({ takeNext, ...subject }): Subject => {
+      const file = displayPath(path.join(folder, `${subject.slug}.yaml`));
       const { found, problems: unknown } = findInstructors(
         subject.instructors,
         instructors ?? [],
-        {
-          classFile: displayPath(path.join(folder, `${subject.slug}.yaml`)),
-          instructorsFile,
-        },
+        { classFile: file, instructorsFile },
       );
       if (instructors) problems.push(...unknown);
-      return { ...subject, instructors: found };
+      const withInstructors = { ...subject, instructors: found };
+
+      if (takeNext === undefined) return withInstructors;
+      const next = subjects.find(({ slug }) => slug === takeNext);
+      if (takeNext === subject.slug) {
+        problems.push({
+          file,
+          field: "takeNext",
+          message: "names this subject itself; suggest a different one",
+        });
+      } else if (!slugs.includes(takeNext)) {
+        problems.push({
+          file,
+          field: "takeNext",
+          message: `names "${takeNext}", but there is no such subject. Use one from the "subjects" list in ${list}: ${orList(slugs.filter((slug) => slug !== subject.slug))}`,
+        });
+      } else if (next) {
+        const { slug, name, summary } = next;
+        return { ...withInstructors, takeNext: { slug, name, summary } };
+      }
+      return withInstructors;
     });
 
     if (problems.length > 0) throw new ContentError(problems);
-    return withInstructors;
+    return linked;
   }
 
   /**
@@ -378,6 +397,13 @@ export function createContent({ dir, publicDir }: ContentOptions) {
           };
     },
   };
+}
+
+/** "fishing, running-a-boat or gear". */
+function orList(words: readonly string[]) {
+  return words.length < 2
+    ? words.join("")
+    : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
 }
 
 function describeKey({ file, field, message }: ContentProblem) {

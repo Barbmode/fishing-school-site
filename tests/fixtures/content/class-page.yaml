@@ -11,8 +11,18 @@ pickYourClass:
     kids:
       name: Fixture kids' camp
       whoFor: Fixture line for who the kids' camp is for.
+whatYoullLearn:
+  heading: Fixture what you'll learn
+whatToBring:
+  heading: Fixture what to bring
+whatWeProvide:
+  heading: Fixture what we provide
+safetyAndWeather:
+  heading: Fixture safety and weather
 whoTeaches:
   heading: Fixture who teaches this class
   aboutLink:
     one: Fixture more about your instructor
     several: Fixture more about your instructors
+takeNext:
+  heading: Fixture what to take next
