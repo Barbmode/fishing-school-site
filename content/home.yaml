@@ -15,3 +15,31 @@ supportingLine: Hands-on fishing and boating classes for adults, families and ki
 hero:
   description: Students fishing from a boat on Tampa Bay
   aspectRatio: "4:3"
+
+# "Who's learning?": three doors, each leading to the classes for one group.
+#   heading: the line above the doors.
+#   doors: one for each group. The groups are fixed (adults, families, kids);
+#     change each door's words, but keep all three.
+#     title: the door's name, such as "Just me".
+#     description: one line under the name.
+#     ageRange: kids only. The ages the kids' camps take, such as 8 to 12.
+#       The page shows it as "Ages 8 to 12".
+whosLearning:
+  heading: Who's learning?
+  doors:
+    adults:
+      title: Just me
+      description: Classes for adults learning on their own.
+    families:
+      title: My family
+      description: Classes you and your kids take together.
+    kids:
+      title: My kid
+      description: Camps where kids learn with other kids.
+      ageRange: "[AGE RANGE]"
+
+# "What we teach": the subjects, each with its photo, name and one line.
+# The subjects themselves are in the content/subjects folder, and their order
+# is the "subjects" list in content/classes.yaml.
+whatWeTeach:
+  heading: What we teach

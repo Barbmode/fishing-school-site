@@ -1,0 +1,26 @@
+# A subject the school teaches. Its page is /classes/gear.
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+
+# The subject's name.
+name: Gear
+
+# One line about the subject, shown under its name.
+summary: Choose, rig and care for rods, reels and tackle.
+
+# The subject's photo.
+#   description: what the photo shows, read aloud to people who can't see it.
+#   aspectRatio: the photo's shape, width:height, in quotes.
+#   src: the photo file in the public/photos folder, e.g. /photos/gear.jpg.
+#        Leave it out until there is a photo; a labelled panel shows instead.
+photo:
+  description: Rods, reels and tackle laid out on a dock
+  aspectRatio: "4:3"
+
+# The ways to take this class: one for each group it is offered to.
+#   audience: who it is for: adults, families or kids.
+# Not decided yet: which groups this class is offered to. All three are
+# listed until the school decides; remove any it won't run.
+versions:
+  - audience: adults
+  - audience: families
+  - audience: kids

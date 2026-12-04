@@ -1,0 +1,9 @@
+# Fixture subject for the tests. Not the real site's content.
+name: Fishing
+summary: Fixture line about fishing.
+photo:
+  description: Fixture photo for fishing
+  aspectRatio: "4:3"
+versions:
+  - audience: adults
+  - audience: kids

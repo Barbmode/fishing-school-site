@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse, YAMLError } from "yaml";
 import type { z } from "zod";
@@ -8,15 +8,22 @@ import {
   displayPath,
   fileError,
   problemsFromIssues,
+  type ContentProblem,
 } from "./errors.ts";
 import {
+  classesPageSchema,
   homePageSchema,
   notFoundPageSchema,
   siteSettingsSchema,
+  subjectListSchema,
+  subjectSchema,
+  type ClassesPage,
+  type ClassesView,
   type HomePage,
   type NotFoundPage,
   type SchemaContext,
   type SiteSettings,
+  type Subject,
 } from "./schemas.ts";
 
 export { ContentError, type ContentProblem } from "./errors.ts";
@@ -25,11 +32,18 @@ export {
   splitPlaceholders,
   type TextPart,
 } from "./placeholders.ts";
-export type {
-  HomePage,
-  NotFoundPage,
-  Photo,
-  SiteSettings,
+export {
+  audiences,
+  classesViews,
+  type Audience,
+  type ClassesPage,
+  type ClassesView,
+  type ClassVersion,
+  type HomePage,
+  type NotFoundPage,
+  type Photo,
+  type SiteSettings,
+  type Subject,
 } from "./schemas.ts";
 
 export type ContentOptions = {
@@ -76,12 +90,67 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     return result.data;
   }
 
-  /** One loader per content file. */
+  /**
+   * Every subject, in the order the classes list gives them. The list and the
+   * files in the subjects folder must match, so no subject is lost.
+   */
+  function loadSubjects(): Subject[] {
+    const { subjects: slugs } = load("classes.yaml", subjectListSchema);
+    const problems: ContentProblem[] = [];
+
+    const subjects = slugs.flatMap((slug) => {
+      try {
+        const subject = load(`subjects/${slug}.yaml`, subjectSchema(context));
+        return [{ slug, ...subject }];
+      } catch (error) {
+        if (!(error instanceof ContentError)) throw error;
+        problems.push(...error.problems);
+        return [];
+      }
+    });
+
+    const folder = path.join(dir, "subjects");
+    const list = displayPath(path.join(dir, "classes.yaml"));
+    const files = existsSync(folder) ? readdirSync(folder) : [];
+    for (const file of files) {
+      const shown = displayPath(path.join(folder, file));
+      if (file.endsWith(".yaml")) {
+        if (!slugs.includes(file.slice(0, -".yaml".length))) {
+          problems.push({
+            file: shown,
+            message: `is not in the "subjects" list in ${list}, so it would not show on the site. Add it to the list, or remove the file`,
+          });
+        }
+      } else if (/\.ya?ml$/i.test(file)) {
+        // Otherwise it would never be read, and nothing would say why.
+        problems.push({
+          file: shown,
+          message: 'must end in ".yaml", like fishing.yaml',
+        });
+      }
+    }
+
+    if (problems.length > 0) throw new ContentError(problems);
+    return subjects;
+  }
+
+  /** One loader per kind of content. */
   const loaders = {
     siteSettings: (): SiteSettings => load("site.yaml", siteSettingsSchema),
     homePage: (): HomePage => load("home.yaml", homePageSchema(context)),
     notFoundPage: (): NotFoundPage =>
       load("not-found.yaml", notFoundPageSchema),
+    classesPage: (): ClassesPage => load("classes.yaml", classesPageSchema),
+    /**
+     * The subjects in one view of the classes list: every subject, or only
+     * those with a class version for one audience.
+     */
+    subjects: (view: ClassesView = "everyone"): Subject[] =>
+      loadSubjects().filter(
+        ({ versions }) =>
+          view === "everyone" ||
+          versions.some(({ audience }) => audience === view),
+      ),
   };
 
   return {
@@ -98,9 +167,18 @@ export function createContent({ dir, publicDir }: ContentOptions) {
           throw error;
         }
       });
-      if (problems.length > 0) throw new ContentError(problems);
+      // Some content is read by more than one loader, such as the classes
+      // list, which gives the order of the subjects. Say each problem once.
+      const unique = new Map(
+        problems.map((problem) => [describeKey(problem), problem]),
+      );
+      if (unique.size > 0) throw new ContentError([...unique.values()]);
     },
   };
+}
+
+function describeKey({ file, field, message }: ContentProblem) {
+  return JSON.stringify([file, field, message]);
 }
 
 function readYaml(file: string, shown: string): unknown {

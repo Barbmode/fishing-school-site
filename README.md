@@ -35,7 +35,19 @@ it and hands the page a typed object.
   area, phone, email, sign-up link, merchandise line, search and email
   sign-up switches). The phone number needs its area code so the footer can
   offer "Call" and "Text" links.
-- `content/home.yaml`: the home page headline, supporting line and hero photo.
+- `content/home.yaml`: the home page headline, supporting line and hero
+  photo; the "Who's learning?" doors (Just me, My family, My kid, with the
+  kids' age range); and the "What we teach" heading.
+- `content/classes.yaml`: the classes list's words for each of its four
+  views (everyone, adults, families, kids), and the `subjects` list, which
+  sets the order subjects appear in across the site.
+- `content/subjects/<name>.yaml`: one file per subject (fishing, running a
+  boat, conservation, gear): its name, one line, photo and class versions.
+  Each class version names its audience: `adults`, `families` or `kids`. A
+  subject shows in a group's view of the classes list when it has a class
+  version for that group. The file name is the subject's web address
+  (`content/subjects/fishing.yaml` is `/classes/fishing`), and it must be in
+  the `subjects` list in `content/classes.yaml`.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 
 Each file explains its own fields in comments at the top.
@@ -60,8 +72,8 @@ content/home.yaml: "hero.aspectRatio" must be written like "4:3".
 
 **Pages in the menu.** The header menu and the footer list the pages in
 `src/navigation.ts`. A page is added there when it is built, so the menu and
-footer never link to "page not found". (The not-found page itself links to
-the classes list, which a later ticket builds.)
+footer never link to "page not found". (The subject tiles link to each
+subject's page, which a later ticket builds.)
 
 **Design tokens.** Colours, type sizes, spacing, widths and corner radii are
 defined once, named by role, at the top of `src/app/globals.css`. Components

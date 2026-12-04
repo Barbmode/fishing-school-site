@@ -1,0 +1,31 @@
+# The classes list (/classes), and the order of the subjects on the site.
+
+# The subjects, in the order they appear on the home page and the classes list.
+# Each one has a file in the content/subjects folder with the same name, and
+# its page is /classes/<name>. Names are small letters, numbers and hyphens.
+# To add a subject, add its file there and its name here.
+subjects:
+  - fishing
+  - running-a-boat
+  - conservation
+  - gear
+
+# The classes list has a view for everyone and one for each group.
+#   label: the view's name in the row of links that switches between views.
+#   title: the big line at the top of the view, also the browser tab's title.
+views:
+  everyone:
+    label: Everyone
+    title: Our classes
+  adults:
+    label: Adults
+    title: Classes for adults
+  families:
+    label: Families
+    title: Classes for families
+  kids:
+    label: Kids
+    title: Classes for kids
+
+# Shown in a group's view when no subject has a class for that group.
+noClasses: We don't have classes for this group right now. Try another view.
