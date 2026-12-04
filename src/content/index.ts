@@ -11,6 +11,7 @@ import {
   type ContentProblem,
 } from "./errors.ts";
 import { readMarkdown, readYaml } from "./files.ts";
+import { findLevel, levelsWithClasses } from "./levels.ts";
 import { findInstructors } from "./people.ts";
 import {
   placeholderList,
@@ -23,6 +24,7 @@ import {
   classesPageSchema,
   homePageSchema,
   instructorsSchema,
+  levelsSchema,
   notFoundPageSchema,
   noticeSchema,
   questionsSchema,
@@ -35,6 +37,7 @@ import {
   type ClassesView,
   type HomePage,
   type Instructor,
+  type LevelsPage,
   type NotFoundPage,
   type Notice,
   type Question,
@@ -47,6 +50,7 @@ import {
 export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
 export { noticeShowing } from "./notice.ts";
+export type { ClassTowardLevel } from "./levels.ts";
 export { forHowMany } from "./people.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
@@ -68,6 +72,8 @@ export {
   type ClassVersion,
   type HomePage,
   type Instructor,
+  type Level,
+  type LevelsPage,
   type NotFoundPage,
   type OneOrSeveral,
   type Notice,
@@ -78,6 +84,7 @@ export {
   type StartingPrice,
   type Subject,
   type SubjectLink,
+  type Undecided,
 } from "./schemas.ts";
 
 export type ContentOptions = {
@@ -155,29 +162,45 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     return result.data;
   }
 
+  /**
+   * Runs one loader, adding its problems to a list instead of throwing, so
+   * every problem with the content can be told at once. Null if it failed.
+   */
+  function loadOrNote<T>(loadOne: () => T, problems: ContentProblem[]) {
+    try {
+      return loadOne();
+    } catch (error) {
+      if (!(error instanceof ContentError)) throw error;
+      problems.push(...error.problems);
+      return null;
+    }
+  }
+
   /** Everyone who teaches at the school, in content order. */
   function loadInstructors(): Instructor[] {
     return load("instructors.yaml", instructorsSchema(context)).instructors;
   }
 
+  /** The levels in order, and the words that go with them. */
+  function loadLevels() {
+    return load("levels.yaml", levelsSchema);
+  }
+
   /**
    * Every subject, in the order the classes list gives them. The list and the
    * files in the subjects folder must match, so no subject is lost. Each
-   * subject comes with the instructors its file names.
+   * subject comes with the instructors its file names, and its level.
    */
   function loadSubjects(): Subject[] {
     const { subjects: slugs } = load("classes.yaml", subjectListSchema);
     const problems: ContentProblem[] = [];
 
     const subjects = slugs.flatMap((slug) => {
-      try {
-        const subject = load(`subjects/${slug}.yaml`, subjectSchema(context));
-        return [{ slug, ...subject }];
-      } catch (error) {
-        if (!(error instanceof ContentError)) throw error;
-        problems.push(...error.problems);
-        return [];
-      }
+      const subject = loadOrNote(
+        () => load(`subjects/${slug}.yaml`, subjectSchema(context)),
+        problems,
+      );
+      return subject ? [{ slug, ...subject }] : [];
     });
 
     const folder = path.join(dir, "subjects");
@@ -201,15 +224,12 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       }
     }
 
-    // Only once the instructors themselves load can a subject's be found.
-    let instructors: Instructor[] | null = null;
-    try {
-      instructors = loadInstructors();
-    } catch (error) {
-      if (!(error instanceof ContentError)) throw error;
-      problems.push(...error.problems);
-    }
+    // Only once the instructors and levels themselves load can a subject's
+    // be found.
+    const instructors = loadOrNote(loadInstructors, problems);
+    const levels = loadOrNote(loadLevels, problems)?.levels ?? null;
     const instructorsFile = displayPath(path.join(dir, "instructors.yaml"));
+    const levelsFile = displayPath(path.join(dir, "levels.yaml"));
     const linked = subjects.map(({ takeNext, ...subject }): Subject => {
       const file = displayPath(path.join(folder, `${subject.slug}.yaml`));
       const { found, problems: unknown } = findInstructors(
@@ -218,9 +238,18 @@ export function createContent({ dir, publicDir }: ContentOptions) {
         { classFile: file, instructorsFile },
       );
       if (instructors) problems.push(...unknown);
-      const withInstructors = { ...subject, instructors: found };
+      const level = findLevel(subject.level, levels ?? [], {
+        classFile: file,
+        levelsFile,
+      });
+      if (levels) problems.push(...level.problems);
+      const withReferences = {
+        ...subject,
+        instructors: found,
+        level: level.found,
+      };
 
-      if (takeNext === undefined) return withInstructors;
+      if (takeNext === undefined) return withReferences;
       const next = subjects.find(({ slug }) => slug === takeNext);
       if (takeNext === subject.slug) {
         problems.push({
@@ -236,9 +265,9 @@ export function createContent({ dir, publicDir }: ContentOptions) {
         });
       } else if (next) {
         const { slug, name, summary } = next;
-        return { ...withInstructors, takeNext: { slug, name, summary } };
+        return { ...withReferences, takeNext: { slug, name, summary } };
       }
-      return withInstructors;
+      return withReferences;
     });
 
     if (problems.length > 0) throw new ContentError(problems);
@@ -270,6 +299,14 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     classPage: (): ClassPage => load("class-page.yaml", classPageSchema),
     aboutPage: (): AboutPage => load("about.yaml", aboutPageSchema),
     instructors: loadInstructors,
+    /** The words that go with the levels on the home page, the levels page and class pages. */
+    levelsPage: (): LevelsPage => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { levels, ...words } = loadLevels();
+      return words;
+    },
+    /** The levels in order, each with the classes that count toward it. */
+    levels: () => levelsWithClasses(loadLevels().levels, loadSubjects()),
     /**
      * The subjects in one view of the classes list: every subject, or only
      * those with a class version for one audience.

@@ -16,6 +16,10 @@ photo:
   description: A student at the wheel of a boat
   aspectRatio: "4:3"
 
+# The level this class counts toward: its number in content/levels.yaml,
+# such as 1. Not decided yet, so it is a placeholder for now.
+level: "[LEVEL]"
+
 # Who teaches this class: one or more instructors, each on a line starting
 # with "- ", by their id in content/instructors.yaml. The class page shows
 # them in this order.

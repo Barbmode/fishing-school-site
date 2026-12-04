@@ -7,6 +7,7 @@ summary: Fixture line about fishing.
 photo:
   description: Fixture photo for fishing
   aspectRatio: "4:3"
+level: 1
 instructors:
   - ana
   - ben

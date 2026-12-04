@@ -17,6 +17,7 @@ const everyPage = [
   "/classes/gear",
   "/about",
   "/questions",
+  "/levels",
   "/no-such-page",
 ];
 

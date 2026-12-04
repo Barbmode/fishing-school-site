@@ -6,6 +6,7 @@ summary: Fixture line about conservation.
 photo:
   description: Fixture photo for conservation
   aspectRatio: "4:3"
+level: 1
 instructors:
   - ben
 versions:

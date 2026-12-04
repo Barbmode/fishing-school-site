@@ -124,7 +124,8 @@ takeNext:
  * A subject file with one class version for each audience given. Each runs
  * 3 hours from $95, and signs up at its own address on the sign-up platform.
  * Its class is taught by the instructors given, by id; by default Sam, the
- * first instructor in validInstructors.
+ * first instructor in validInstructors. It counts toward level 1 of
+ * validLevels.
  */
 export function subjectFile(
   name: string,
@@ -138,6 +139,7 @@ summary: One line about ${name}.
 photo:
   description: A photo of ${name}
   aspectRatio: "4:3"
+level: 1
 instructors:
 ${instructors.map((id) => `  - ${id}`).join("\n")}
 versions:
@@ -218,6 +220,30 @@ topics:
         class: fishing
 `;
 
+/** Three levels, numbered 1 to 3. */
+export const validLevels = `
+title: How levels work
+intro: Classes build on each other.
+classesLabel: Classes that count toward it
+home:
+  heading: Levels
+  intro: Start at Level 1 and move up as you learn.
+  link: How levels work
+classPage:
+  countsToward: Counts toward
+  link: How levels work
+levels:
+  - number: 1
+    name: Deckhand
+    canDoAfter: Cast, tie a knot and land a fish.
+  - number: 2
+    name: First mate
+    canDoAfter: Plan a trip and handle the boat at the dock.
+  - number: 3
+    name: Captain
+    canDoAfter: Take a boat out on your own.
+`;
+
 /** A complete, valid content folder. */
 export const validFiles: Readonly<Record<string, string>> = {
   "content/site.yaml": validSettings,
@@ -229,6 +255,7 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/instructors.yaml": validInstructors,
   "content/about.yaml": validAbout,
   "content/questions.yaml": validQuestions,
+  "content/levels.yaml": validLevels,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
     "families",

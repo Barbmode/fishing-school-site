@@ -76,6 +76,8 @@
   --radius-mark: 0.2rem;
   --radius-button: 0.375rem;
   --radius-panel: 0.5rem;
+  /* Something drawn as a circle, such as a level's number */
+  --radius-round: 50%;
 
   /* The keyboard focus mark */
   --focus-ring-width: 3px;

@@ -74,6 +74,11 @@ it and hands the page a typed object.
   `running-a-boat`; the build fails if no subject has that name. A list or
   suggestion that is left out, or left empty, leaves its section off the
   page.
+
+  Under "What you'll learn", the page says which level the class counts
+  toward, from `level`: the level's number in `content/levels.yaml`, such as
+  `1`, or a placeholder such as `"[LEVEL]"` until that is decided. A number
+  with no level fails the build, and the message lists the levels there are.
 - `content/class-page.yaml`: the words every class page shares: the "Pick
   your class" heading, and what each group's version is called ("Adult
   class", "Family day", "Kids' camp") with one line on who it is for. The
@@ -101,6 +106,13 @@ it and hands the page a typed object.
     `subjects` list in `content/classes.yaml`, such as `fishing`. It shows on
     that class page too. A name that isn't in the list fails the build, and
     the message lists the names that are.
+- `content/levels.yaml`: the levels, in order. Each has a `number` (1, 2, 3
+  and so on, in order; the build fails if they skip or repeat), a `name` and
+  `canDoAfter`, what a student can do after it. The file also has the words
+  that go with them: the levels page's (`/levels`) title, intro and the
+  words above each level's classes; the home page's Levels heading, intro and
+  link words; and the class pages' "Counts toward" line and its link words.
+  The levels page lists under each level the classes that count toward it.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last

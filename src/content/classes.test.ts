@@ -29,6 +29,11 @@ describe("subjects and class versions", () => {
         description: "A photo of Running a boat",
         aspectRatio: { width: 4, height: 3 },
       },
+      level: {
+        number: 1,
+        name: "Deckhand",
+        canDoAfter: "Cast, tie a knot and land a fish.",
+      },
       versions: [
         {
           audience: "adults",
