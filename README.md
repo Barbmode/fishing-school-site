@@ -115,7 +115,8 @@ content/home.yaml: "hero.aspectRatio" must be written like "4:3".
 
 When the live site's server builds a page again on its own, it reads the
 content files again but can't check photo files, which the host serves
-separately. Photos are checked by the build.
+separately. Photos are checked by the build, and by `npm run content:check`
+and `npm run launch:check`.
 
 **Pages in the menu.** The header menu and the footer list the pages in
 `src/navigation.ts`. A page is added there when it is built, so the menu and

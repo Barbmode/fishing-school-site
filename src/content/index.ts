@@ -74,32 +74,44 @@ export type ContentOptions = {
   publicDir: string | null;
 };
 
+type Env = Readonly<Record<string, string | undefined>>;
+
 /**
- * Where the content lives. `CONTENT_DIR` points the site at another content
- * folder, such as the test fixtures; paths are relative to the project folder.
+ * Where the content lives, for the content checks run from the project
+ * folder, such as `npm run content:check`. They always check photo files.
+ * `CONTENT_DIR` points them at another content folder, such as the test
+ * fixtures; paths are relative to the project folder.
  */
-export function contentOptionsFrom(
-  env: Readonly<Record<string, string | undefined>>,
-): ContentOptions {
+export function contentOptionsFrom(env: Env): ContentOptions {
   return {
     // The override is only for tests, so it is kept out of the server bundle.
     dir: env.CONTENT_DIR
       ? path.resolve(/* turbopackIgnore: true */ env.CONTENT_DIR)
       : path.join(process.cwd(), "content"),
     // Only checked for photo files, which are served from here, not bundled.
-    publicDir: isLiveServer(env)
-      ? null
-      : path.join(/* turbopackIgnore: true */ process.cwd(), "public"),
+    publicDir: path.join(/* turbopackIgnore: true */ process.cwd(), "public"),
   };
 }
 
 /**
- * Whether this is the live site's server, rebuilding a page on its own (as
- * it does when a new day starts, for the notice). The host serves photos
- * separately, so the server can't see them; they were checked by the build.
- * `next build` also runs in production mode, but says it is building.
+ * Where the site reads its content, under `next dev`, `next build` or the
+ * live server: as for the content checks, except that the live server
+ * doesn't check photo files.
  */
-function isLiveServer(env: Readonly<Record<string, string | undefined>>) {
+export function siteContentOptionsFrom(env: Env): ContentOptions {
+  const options = contentOptionsFrom(env);
+  return isLiveServer(env) ? { ...options, publicDir: null } : options;
+}
+
+/**
+ * Whether this Next.js process is the live site's server, rebuilding a page
+ * on its own (as it does when a new day starts, for the notice). The host
+ * serves photos separately, so the server can't see them; they were checked
+ * by the build. `next build` also runs in production mode, but says it is
+ * building. Only for the site's own content: a script run with NODE_ENV set
+ * to production would look the same.
+ */
+function isLiveServer(env: Env) {
   return (
     env.NODE_ENV === "production" &&
     env.NEXT_PHASE !== "phase-production-build"
@@ -308,4 +320,6 @@ function describeKey({ file, field, message }: ContentProblem) {
  * The site's content. Pages and components get content only through this
  * object; they never read content files themselves.
  */
-export const content: Content = createContent(contentOptionsFrom(process.env));
+export const content: Content = createContent(
+  siteContentOptionsFrom(process.env),
+);
