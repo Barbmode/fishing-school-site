@@ -11,6 +11,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "content:check": "node scripts/check-content.ts",
+    "content:placeholders": "node scripts/list-placeholders.ts",
+    "launch:check": "node scripts/launch-check.ts",
     "test": "node --test \"src/**/*.test.ts\"",
     "test:e2e": "playwright test"
   },

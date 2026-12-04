@@ -31,7 +31,8 @@ export function fileError(file: string, message: string) {
   return new ContentError([{ file, message }]);
 }
 
-function describe({ file, field, message }: ContentProblem) {
+/** One problem as the owner reads it, on one line. */
+export function describe({ file, field, message }: ContentProblem) {
   return field ? `  ${file}: "${field}" ${message}.` : `  ${file}: ${message}.`;
 }
 
