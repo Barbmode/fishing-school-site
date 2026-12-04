@@ -22,6 +22,8 @@ const everyPage = [
   "/fishing-reports",
   "/fishing-reports/fixture-old-report",
   "/fishing-reports/fixture-fresh-report",
+  "/contact",
+  "/policies",
   "/no-such-page",
 ];
 

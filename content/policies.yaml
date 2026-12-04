@@ -1,0 +1,30 @@
+# The policies page (/policies): the waiver, privacy and photo consent, each
+# its own section of the page. The menu calls it "Waiver and policies".
+# Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
+#
+# Each policy is its own file in the content/policies folder: waiver.md,
+# privacy.md and photo-consent.md, shown in that order. Their wording comes
+# from the attorney. A policy looks like this:
+#
+#   ---
+#   title: Waiver
+#   ---
+#   The policy itself, in plain sentences. Leave a blank line between
+#   paragraphs.
+#
+#   ## A heading inside the policy
+#
+#   - A list item, on a line starting with "- "
+#
+# Between the two "---" lines, `title` is the heading over the policy's
+# section. Below them, the policy can have **bold** and *italic* words, lists,
+# headings and links, written like [the words to click](https://example.com).
+# Pictures, HTML and code can't go in the text; the preview fails and says
+# which line to change. Each section can be linked to: /policies#waiver,
+# /policies#privacy and /policies#photo-consent.
+
+# The big line at the top of the page, also the browser tab's title.
+title: Waiver and policies
+
+# One line under the title.
+intro: What you agree to when you sign up for a class, and how we look after your details and photos.

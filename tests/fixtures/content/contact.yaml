@@ -1,0 +1,7 @@
+# Fixture contact page for the tests. Not the real site's content.
+title: Fixture contact us
+intro: Fixture line about getting in touch.
+phone:
+  heading: Fixture text or call
+email:
+  heading: Fixture email

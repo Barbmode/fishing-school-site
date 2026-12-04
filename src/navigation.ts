@@ -1,4 +1,4 @@
-import type { ClassesView } from "@/content";
+import type { ClassesView, PolicyId } from "@/content";
 
 /** The About us page: the school's story and every instructor. */
 export const aboutHref = "/about";
@@ -15,6 +15,15 @@ export const fishingReportsHref = "/fishing-reports";
 /** The Where we meet page: each place classes meet, with directions and parking. */
 export const whereWeMeetHref = "/where-we-meet";
 
+/** The contact page: the phone number to call or text, and the email address. */
+export const contactHref = "/contact";
+
+/** The policies page: the waiver, privacy and photo consent. */
+export const policiesHref = "/policies";
+
+/** Where the "Email me new dates" form sends an email address. */
+export const emailSignupHref = "/api/email-signup";
+
 /**
  * The site's pages, in menu order. The header menu and the footer both list
  * these. When a page is built, add it here; until then it stays out, so no
@@ -29,6 +38,8 @@ export const pages: readonly { href: string; label: string }[] = [
   { href: aboutHref, label: "About us" },
   { href: whereWeMeetHref, label: "Where we meet" },
   { href: questionsHref, label: "Questions" },
+  { href: contactHref, label: "Contact" },
+  { href: policiesHref, label: "Waiver and policies" },
 ];
 
 /** Where one view of the classes list lives: `/classes` for everyone, `/classes/kids` for kids. */
@@ -44,6 +55,11 @@ export function subjectHref(slug: string) {
 /** Where a fishing report's page lives, from its slug: `/fishing-reports/redfish-on-the-flats`. */
 export function fishingReportHref(slug: string) {
   return `${fishingReportsHref}/${slug}`;
+}
+
+/** Where one policy is on the policies page: `/policies#privacy`. */
+export function policyHref(id: PolicyId) {
+  return `${policiesHref}#${id}`;
 }
 
 /** Where one level is on the levels page: `/levels#level-2`. */

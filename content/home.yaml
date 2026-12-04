@@ -60,3 +60,11 @@ whosTeaching:
     description: "[INSTRUCTOR NAME] teaching a class on the water"
     aspectRatio: "4:3"
   aboutLink: More about us
+
+# "Pick a date", near the end of the page: a heading, one line, then the
+# "See all dates" button, which goes to the sign-up platform (signUpUrl in
+# content/site.yaml). The "Email me new dates" form sits beside it while it
+# is switched on; its words are in content/email-capture.yaml.
+pickADate:
+  heading: Pick a date
+  text: Every class we have coming up is on our sign-up page, where you can book a spot.

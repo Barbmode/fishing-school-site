@@ -15,6 +15,7 @@ import { readFishingReports, type FishingReport } from "./fishing-reports.ts";
 import { findLevel, levelsWithClasses } from "./levels.ts";
 import { findInstructors } from "./people.ts";
 import { findLocation } from "./places.ts";
+import { readPolicies, type Policy } from "./policies.ts";
 import {
   placeholderList,
   placeholdersIn,
@@ -24,6 +25,8 @@ import {
   aboutPageSchema,
   classPageSchema,
   classesPageSchema,
+  contactPageSchema,
+  emailCaptureSchema,
   fishingReportsPageSchema,
   homePageSchema,
   instructorsSchema,
@@ -31,6 +34,7 @@ import {
   locationsSchema,
   notFoundPageSchema,
   noticeSchema,
+  policiesPageSchema,
   questionsSchema,
   siteSettingsSchema,
   subjectListSchema,
@@ -39,6 +43,8 @@ import {
   type ClassPage,
   type ClassesPage,
   type ClassesView,
+  type ContactPage,
+  type EmailCapture,
   type FishingReportsPage,
   type HomePage,
   type Instructor,
@@ -47,6 +53,7 @@ import {
   type LocationsPage,
   type NotFoundPage,
   type Notice,
+  type PoliciesPage,
   type Question,
   type Questions,
   type SchemaContext,
@@ -66,6 +73,7 @@ export type { MarkdownText } from "./markdown.ts";
 export { noticeShowing } from "./notice.ts";
 export type { ClassTowardLevel } from "./levels.ts";
 export { forHowMany } from "./people.ts";
+export { policyIds, type Policy, type PolicyId } from "./policies.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
   isPlaceholder,
@@ -84,6 +92,8 @@ export {
   type ClassesPage,
   type ClassesView,
   type ClassVersion,
+  type ContactPage,
+  type EmailCapture,
   type FishingReportsPage,
   type HomePage,
   type Instructor,
@@ -95,6 +105,7 @@ export {
   type OneOrSeveral,
   type Notice,
   type Photo,
+  type PoliciesPage,
   type Question,
   type Questions,
   type SiteSettings,
@@ -328,6 +339,14 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     classesPage: (): ClassesPage => load("classes.yaml", classesPageSchema),
     /** The words every class page shares. */
     classPage: (): ClassPage => load("class-page.yaml", classPageSchema),
+    /** The contact page's words. The phone number and email are site settings. */
+    contactPage: (): ContactPage => load("contact.yaml", contactPageSchema),
+    /**
+     * The words of the "Email me new dates" form. Whether it shows is the
+     * emailCapture site setting.
+     */
+    emailCapture: (): EmailCapture =>
+      load("email-capture.yaml", emailCaptureSchema),
     aboutPage: (): AboutPage => load("about.yaml", aboutPageSchema),
     instructors: loadInstructors,
     /** The words that go with the levels on the home page, the levels page and class pages. */
@@ -370,6 +389,13 @@ export function createContent({ dir, publicDir }: ContentOptions) {
      */
     fishingReportsPage: (): FishingReportsPage =>
       load("fishing-reports.yaml", fishingReportsPageSchema),
+    /** The policies page's title and intro. */
+    policiesPage: (): PoliciesPage => load("policies.yaml", policiesPageSchema),
+    /** The waiver, privacy and photo consent policies, in the page's order. */
+    policies: (): Policy[] =>
+      readPolicies(path.join(dir, "policies"), {
+        wordsFile: displayPath(path.join(dir, "policies.yaml")),
+      }),
     /** Every fishing report, newest first. */
     fishingReports: (): FishingReport[] =>
       readFishingReports(path.join(dir, "fishing-reports"), context, {

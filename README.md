@@ -38,13 +38,15 @@ it and hands the page a typed object.
 
 - `content/site.yaml`: facts used across the site (school name, description,
   area, phone, email, sign-up link, merchandise line, search and email
-  sign-up switches). The phone number needs its area code so the footer can
-  offer "Call" and "Text" links.
+  sign-up switches). The phone number needs its area code so the footer and
+  the contact page can offer "Call" and "Text" links. `emailCapture` switches
+  the "Email me new dates" form on (see **Email sign-ups** below).
 - `content/home.yaml`: the home page headline, supporting line and hero
   photo; the "Who's learning?" doors (Just me, My family, My kid, with the
-  kids' age range); the "What we teach" heading; and the "Who's teaching"
+  kids' age range); the "What we teach" heading; the "Who's teaching"
   block (its heading, two or three sentences, photo and the words of its
-  link to About us).
+  link to About us); and "Pick a date", near the end of the page (its
+  heading and one line, above the "See all dates" button).
 - `content/classes.yaml`: the classes list's words for each of its four
   views (everyone, adults, families, kids), and the `subjects` list, which
   sets the order subjects appear in across the site.
@@ -147,6 +149,27 @@ it and hands the page a typed object.
   the home page leaves the section out, so an old report never looks like
   the latest, and "Who's teaching" takes the whole row. The site checks this
   each midnight, Tampa Bay time, with no new deploy.
+- `content/contact.yaml`: the contact page (`/contact`): its title, intro and
+  the headings over the phone number and the email address. The number and
+  address themselves are in `content/site.yaml`, so the footer shows the
+  same ones. Once the number is real the page has "Call" and "Text" buttons,
+  which open the visitor's phone or messages app; until then it shows the
+  placeholder.
+- `content/policies.yaml` and `content/policies/<name>.md`: the policies
+  page (`/policies`, "Waiver and policies" in the menu). `policies.yaml` has
+  the page's title and intro. The policies are three Markdown files,
+  `waiver.md`, `privacy.md` and `photo-consent.md`, shown in that order,
+  each its own section with its own address: `/policies#waiver`,
+  `/policies#privacy` and `/policies#photo-consent`. Between two `---` lines
+  at its top a policy has its `title`, the heading over its section; below
+  them is the policy, written like a fishing report's text. Their wording
+  comes from the attorney, and each is a placeholder until then. A missing
+  policy, or another file in the folder, fails the build.
+- `content/email-capture.yaml`: the words of the "Email me new dates" form:
+  its heading and line, the field's label, the line on how the address is
+  used and how to unsubscribe (from the attorney), the words of its link to
+  the privacy policy, and what it says when sending works and when it
+  fails. They are checked while the form is switched off too.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last
@@ -215,6 +238,22 @@ content files again but can't check photo files, which the host serves
 separately. Photos are checked by the build, and by `npm run content:check`
 and `npm run launch:check`.
 
+**Email sign-ups.** Beside "Pick a date" at the end of the home page, a
+visitor who finds no date that works can leave an email address, and
+nothing else, to hear when new classes open. It is switched off until
+`emailCapture` is `true` in `content/site.yaml`; while it is off, nothing of
+it is on the site and the site takes no address. The form sends the
+address to the site's one handler, `/api/email-signup`, which sends it on to
+`EMAIL_SIGNUP_URL` (see **Environment variables**) as a POST with the JSON
+body `{"email": "someone@example.com"}`. Where sign-ups are kept, such as a
+spreadsheet or a newsletter tool that takes a "webhook", is chosen there,
+outside this repo. The visitor sees the confirmation once the address is
+sent on, and the failure message if it can't be: if `EMAIL_SIGNUP_URL` isn't
+set, if it doesn't answer within ten seconds, or if it answers with an
+error. Each failure is written to the site's function log on Netlify. To
+switch it on: set `EMAIL_SIGNUP_URL` on Netlify, check a sign-up on a deploy
+preview reaches it, then set `emailCapture: true`.
+
 **Pages in the menu.** The header menu and the footer list the pages in
 `src/navigation.ts`. A page is added there when it is built, so the menu and
 footer never link to "page not found". Each subject's class page is reached
@@ -238,6 +277,12 @@ use only those tokens, so the brand can be swapped in there later.
 - One fixture fishing report is dated the day the browser tests run, so the
   home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
   build, and it isn't committed. The other is dated long ago.
+- The fixture content switches email sign-ups on. A third test server serves
+  a separate build of a copy of it with them switched off
+  (`tests/e2e/serve-email-capture-off.ts`), built before the main build.
+  Sign-ups go to a stub that keeps what it is sent
+  (`tests/e2e/stub-signup-destination.ts`); most of the form's tests stub
+  the handler in the browser instead.
 
 ## Rules for this repo
 
@@ -259,6 +304,12 @@ Add each new one to `.env.example` and to this section.
 - `CONTENT_DIR` (optional): the content folder to build the site from,
   relative to the project folder. Defaults to `content`. The browser tests
   set it to `tests/fixtures/content`. Leave it unset on Netlify.
+- `EMAIL_SIGNUP_URL` (optional): where email sign-ups go, a web address
+  starting with `https://` that takes a POST with the JSON body
+  `{"email": "..."}` (see **Email sign-ups**). Set it on Netlify, in the
+  project's environment variables, never in this repo: such an address
+  often has a secret in it. While it is unset, every sign-up fails with the
+  form's failure message. The browser tests set it to their stub.
 
 ## Deploys
 
@@ -275,3 +326,6 @@ For when the business has its own accounts:
 - [ ] Add the custom domain in Netlify.
 - [ ] Replace every placeholder (name, phone, email, analytics) with the
       business's own, until `npm run launch:check` passes.
+- [ ] If the site should take email sign-ups: set `EMAIL_SIGNUP_URL` in the
+      new Netlify project, then switch `emailCapture` on (see
+      **Email sign-ups**).
