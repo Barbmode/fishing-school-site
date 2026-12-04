@@ -21,6 +21,26 @@ pickYourClass:
       name: Kids' camp
       whoFor: For kids learning with other kids.
 
+# The sections below "Pick your class", in the order they appear. The first
+# four each show a list from the subject's own file, and are left out when
+# that list is empty.
+#   heading: the line above the section.
+
+# "What you'll learn": what a student can do by the end of the class.
+whatYoullLearn:
+  heading: What you'll learn
+
+# "What to bring" and "What we provide", side by side on a computer screen.
+whatToBring:
+  heading: What to bring
+whatWeProvide:
+  heading: What we provide
+
+# "Safety and weather": life jackets, students per instructor, and what
+# happens when the weather turns.
+safetyAndWeather:
+  heading: Safety and weather
+
 # "Who teaches this class": a row for each instructor the class's file names
 # (from content/instructors.yaml), then a link to the About us page.
 #   heading: the line above the rows.
@@ -33,3 +53,8 @@ whoTeaches:
   aboutLink:
     one: More about your instructor
     several: More about your instructors
+
+# "What to take next": the subject the class page suggests next, with its
+# name and one line, linking to its page. Each subject's file names it.
+takeNext:
+  heading: What to take next

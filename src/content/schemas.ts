@@ -286,6 +286,12 @@ const classVersion = z.strictObject({
   signUpUrl: urlOrPlaceholder,
 });
 
+/**
+ * A list of short lines, such as what to bring. Left out, or left with no
+ * lines in it, the list is empty and the page leaves its section out.
+ */
+const lines = z.preprocess((value) => value ?? [], z.array(text));
+
 /** A subject the school teaches, with the ways to take its class. Its file name is its slug. */
 export const subjectSchema = (context: SchemaContext) =>
   z.strictObject({
@@ -308,6 +314,10 @@ export const subjectSchema = (context: SchemaContext) =>
           }
         });
       }),
+    whatYoullLearn: lines,
+    whatToBring: lines,
+    whatWeProvide: lines,
+    safetyAndWeather: lines,
     instructors: z
       .array(instructorId)
       .min(
@@ -317,6 +327,11 @@ export const subjectSchema = (context: SchemaContext) =>
       .superRefine((ids, context) =>
         flagRepeats(ids, context, (index) => [index], "list each instructor once"),
       ),
+    /**
+     * The subject to suggest taking next, by its name in the subjects list.
+     * Left out, or left empty, there is no suggestion.
+     */
+    takeNext: z.preprocess((value) => value ?? undefined, text.optional()),
   });
 
 /** What one group's way of taking a class is called, and who it is for. */
@@ -332,10 +347,15 @@ export const classPageSchema = z.strictObject({
       kids: versionWords,
     }),
   }),
+  whatYoullLearn: z.strictObject({ heading: text }),
+  whatToBring: z.strictObject({ heading: text }),
+  whatWeProvide: z.strictObject({ heading: text }),
+  safetyAndWeather: z.strictObject({ heading: text }),
   whoTeaches: z.strictObject({
     heading: text,
     aboutLink: oneOrSeveral,
   }),
+  takeNext: z.strictObject({ heading: text }),
 });
 
 /** The words on the page shown for an unknown address. */
@@ -496,14 +516,18 @@ export type ClassesPage = z.infer<typeof classesPageSchema>;
 export type ClassPage = z.infer<typeof classPageSchema>;
 export type ClassVersion = z.infer<typeof classVersion>;
 export type StartingPrice = NonNullable<ClassVersion["startingPrice"]>;
+/** Another subject, as a class page names it: its name and one line, linking to its page. */
+export type SubjectLink = Pick<Subject, "slug" | "name" | "summary">;
 export type Subject = Omit<
   z.infer<ReturnType<typeof subjectSchema>>,
-  "instructors"
+  "instructors" | "takeNext"
 > & {
   /** The subject's file name, and its web address under /classes. */
   slug: string;
   /** Who teaches the class, in the order its file lists them. */
   instructors: Instructor[];
+  /** The subject a class page suggests taking next, if it suggests one. */
+  takeNext?: SubjectLink;
 };
 export type OneOrSeveral = z.infer<typeof oneOrSeveral>;
 export type Instructor = z.infer<ReturnType<typeof instructor>>;
