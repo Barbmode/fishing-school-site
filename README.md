@@ -24,6 +24,11 @@ npm run test:e2e   # browser tests against a build of the fixture content
 `npm run check` runs the lint, type and content checks on their own, and
 `npm run content:check` checks just the content.
 
+```bash
+npm run content:placeholders   # list every placeholder left in the content
+npm run launch:check           # fails while any placeholder is left
+```
+
 ## How content works
 
 Every word and photo on the site lives in the `content` folder, apart from
@@ -66,6 +71,20 @@ Each file explains its own fields in comments at the top.
 brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. Placeholders
 show with a yellow highlight on the page so nobody mistakes them for real
 content.
+
+- `npm run content:placeholders` lists every placeholder left: its file, its
+  field and the placeholder, then the total. That is the list of facts the
+  owner still has to give. A field inside a list is numbered from 0, so
+  `content/subjects/fishing.yaml: "versions.0.signUpUrl" has [SIGN-UP URL]`
+  is the first class version's sign-up link.
+- `npm run launch:check` fails and prints the same list while any
+  placeholder is left, and passes when none are. Run it before launch. It is
+  not part of `npm run build`, so previews still build with placeholders.
+
+Both search every YAML and Markdown file in the content folder (a Markdown
+file's front matter and its text), and only the values in them. The
+bracketed examples in the files' comments are never listed. Both read
+`CONTENT_DIR` like the build does.
 
 **Photos.** A photo slot has a `description` (what the photo shows, read
 aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`.
@@ -133,4 +152,4 @@ For when the business has its own accounts:
 - [ ] Remove the `ignore` line from `netlify.toml` so production deploys run.
 - [ ] Add the custom domain in Netlify.
 - [ ] Replace every placeholder (name, phone, email, analytics) with the
-      business's own.
+      business's own, until `npm run launch:check` passes.

@@ -1,15 +1,15 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { parse, YAMLError } from "yaml";
 import type { z } from "zod";
 
 import {
   ContentError,
   displayPath,
-  fileError,
   problemsFromIssues,
   type ContentProblem,
 } from "./errors.ts";
+import { readMarkdown, readYaml } from "./files.ts";
+import { placeholdersIn, type FoundPlaceholder } from "./placeholders.ts";
 import {
   classPageSchema,
   classesPageSchema,
@@ -32,7 +32,10 @@ export { ContentError, type ContentProblem } from "./errors.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
   isPlaceholder,
+  launchCheck,
+  placeholderList,
   splitPlaceholders,
+  type FoundPlaceholder,
   type TextPart,
 } from "./placeholders.ts";
 export {
@@ -168,6 +171,32 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       return loadSubjects().find((subject) => subject.slug === slug);
     },
 
+    /**
+     * Every placeholder left in the content folder, file by file in
+     * alphabetical order, each in the order it appears in its file. Values
+     * are searched, not the files' text, so the bracketed examples in
+     * comments are left out.
+     */
+    placeholders(): FoundPlaceholder[] {
+      return readdirSync(dir, { recursive: true, encoding: "utf8" })
+        .sort()
+        .flatMap((name) => {
+          const file = path.join(dir, name);
+          const shown = displayPath(file);
+          let found: Omit<FoundPlaceholder, "file">[] = [];
+          if (name.endsWith(".yaml")) {
+            found = placeholdersIn(readYaml(file, shown));
+          } else if (name.endsWith(".md")) {
+            const { frontMatter, body } = readMarkdown(file, shown);
+            found = [
+              ...placeholdersIn(frontMatter),
+              ...placeholdersIn(body, ["body"]),
+            ];
+          }
+          return found.map((one) => ({ file: shown, ...one }));
+        });
+    },
+
     /** Loads every content file and throws one ContentError listing every problem found. */
     validate(): void {
       const problems = Object.values(loaders).flatMap((loadOne) => {
@@ -191,18 +220,6 @@ export function createContent({ dir, publicDir }: ContentOptions) {
 
 function describeKey({ file, field, message }: ContentProblem) {
   return JSON.stringify([file, field, message]);
-}
-
-function readYaml(file: string, shown: string): unknown {
-  if (!existsSync(file)) {
-    throw fileError(shown, "this file is missing");
-  }
-  try {
-    return parse(readFileSync(file, "utf8"), { prettyErrors: true });
-  } catch (error) {
-    const reason = error instanceof YAMLError ? error.message : String(error);
-    throw fileError(shown, `could not be read (${reason.split("\n")[0]})`);
-  }
 }
 
 /**
