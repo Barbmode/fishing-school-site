@@ -4,10 +4,12 @@ import Link from "next/link";
 import { ContentText } from "@/components/content-text";
 import { textLink } from "@/components/link-styles";
 import { content } from "@/content";
+import { pageMetadata } from "@/page-metadata";
 
-export const metadata: Metadata = {
+// No address of its own: it shows for any address with no page.
+export const metadata: Metadata = pageMetadata({
   title: content.notFoundPage().title,
-};
+});
 
 export default function NotFound() {
   const { heading, message } = content.notFoundPage();

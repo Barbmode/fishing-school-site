@@ -1,21 +1,30 @@
 import { defineConfig, devices } from "@playwright/test";
 
 import {
-  emailCaptureOffPort,
   laterNow,
   laterPort,
   signupDestination,
   signupDestinationPort,
+  siteAddress,
+  switchesFlippedPort,
   todayPort as port,
 } from "./tests/e2e/servers";
 
 const fixtureContent = "tests/fixtures/content";
 
 /**
+ * Netlify's build variables for the live site (see src/deploy.ts), so the
+ * builds name their pages by siteAddress and follow the search switch.
+ * A deploy preview's are tested in src/deploy.test.ts.
+ */
+const asTheLiveSite = { CONTEXT: "production", URL: siteAddress };
+
+/**
  * Browser tests run against the built site, built from the fixture content in
  * tests/fixtures/content, at a phone size and a desktop size. A second server
  * serves the same build as it will be on a later day, and a third a build
- * with email capture switched off (see tests/e2e/servers.ts).
+ * with the site's two switches flipped: email capture off, and shown to
+ * search engines (see tests/e2e/servers.ts).
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -37,8 +46,8 @@ export default defineConfig({
     },
   ],
   // Started in this order, each once the one before is ready. The site with
-  // email capture switched off is built before the main build, in the same
-  // .next folder, and serves a copy of it. The later day serves a copy of
+  // its switches flipped is built before the main build, in the same .next
+  // folder, and serves a copy of it. The later day serves a copy of
   // the main build.
   webServer: [
     {
@@ -48,10 +57,14 @@ export default defineConfig({
       timeout: 10_000,
     },
     {
-      command: `node tests/e2e/serve-email-capture-off.ts ${emailCaptureOffPort}`,
-      env: { CONTENT_DIR: fixtureContent, EMAIL_SIGNUP_URL: signupDestination },
+      command: `node tests/e2e/serve-switches-flipped.ts ${switchesFlippedPort}`,
+      env: {
+        CONTENT_DIR: fixtureContent,
+        EMAIL_SIGNUP_URL: signupDestination,
+        ...asTheLiveSite,
+      },
       // Waits for the port, not a page, so no page is built before a test asks.
-      port: emailCaptureOffPort,
+      port: switchesFlippedPort,
       reuseExistingServer: false,
       timeout: 300_000,
       // Lets it remove its copy of the build.
@@ -61,7 +74,11 @@ export default defineConfig({
       // First the fixture fishing report dated today (see
       // tests/e2e/fresh-report.ts), so the build has it.
       command: `node tests/e2e/write-fresh-report.ts && next build && next start --port ${port}`,
-      env: { CONTENT_DIR: fixtureContent, EMAIL_SIGNUP_URL: signupDestination },
+      env: {
+        CONTENT_DIR: fixtureContent,
+        EMAIL_SIGNUP_URL: signupDestination,
+        ...asTheLiveSite,
+      },
       url: `http://localhost:${port}`,
       reuseExistingServer: false,
       timeout: 300_000,

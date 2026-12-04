@@ -135,7 +135,7 @@ test.describe("the About us page", () => {
   });
 
   test("starts with its title and the school's story", async ({ page }) => {
-    await expect(page).toHaveTitle("Fixture about us");
+    await expect(page).toHaveTitle("Fixture about us | Fixture Fishing School");
     const title = main(page).getByRole("heading", { level: 1 });
     await expect(title).toHaveText("Fixture about us");
 

@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("shows its title and intro from content", async ({ page }) => {
-  await expect(page).toHaveTitle("Fixture contact us");
+  await expect(page).toHaveTitle("Fixture contact us | Fixture Fishing School");
   await expect(main(page).getByRole("heading", { level: 1 })).toHaveText(
     "Fixture contact us",
   );

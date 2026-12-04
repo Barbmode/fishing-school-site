@@ -220,7 +220,7 @@ for (const { slug, name, versions, signUp: signUpBar, details } of subjects) {
       page,
     }) => {
       const lower = name.toLowerCase();
-      await expect(page).toHaveTitle(name);
+      await expect(page).toHaveTitle(`${name} | Fixture Fishing School`);
 
       const back = main(page).getByRole("link", { name: "All classes" });
       const title = main(page).getByRole("heading", { level: 1 });

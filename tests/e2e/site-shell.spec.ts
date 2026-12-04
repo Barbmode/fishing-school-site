@@ -1,31 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { everyRoute, unknownRoute } from "./routes";
+
 // These tests run against the fixture content in tests/fixtures/content.
 const signUpUrl = "https://signup.example.com/fixture-school";
 
-/** Every page the site has so far, plus an unknown URL that shows the not-found page. */
-const everyPage = [
-  "/",
-  "/classes",
-  "/classes/adults",
-  "/classes/families",
-  "/classes/kids",
-  "/classes/fishing",
-  "/classes/running-a-boat",
-  "/classes/conservation",
-  "/classes/gear",
-  "/about",
-  "/questions",
-  "/levels",
-  "/where-we-meet",
-  "/fishing-reports",
-  "/fishing-reports/fixture-old-report",
-  "/fishing-reports/fixture-fresh-report",
-  "/contact",
-  "/policies",
-  "/no-such-page",
-];
+/** Every page, plus an unknown URL that shows the not-found page. */
+const everyPage = [...everyRoute, unknownRoute];
 
 const onPhone = (projectName: string) => projectName === "phone";
 
@@ -214,10 +196,12 @@ test.describe("not-found page", () => {
   test("an unknown URL says so, with a link home and a link to the classes", async ({
     page,
   }) => {
-    const response = await page.goto("/no-such-page");
+    const response = await page.goto(unknownRoute);
     expect(response?.status()).toBe(404);
 
-    await expect(page).toHaveTitle("Fixture page not found");
+    await expect(page).toHaveTitle(
+      "Fixture page not found | Fixture Fishing School",
+    );
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(
       "Fixture heading for a missing page",
@@ -234,7 +218,7 @@ test.describe("not-found page", () => {
   });
 
   test("passes the automated accessibility scan", async ({ page }) => {
-    await page.goto("/no-such-page");
+    await page.goto(unknownRoute);
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();

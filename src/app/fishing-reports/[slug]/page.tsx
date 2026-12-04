@@ -7,7 +7,8 @@ import { textLink } from "@/components/link-styles";
 import { Markdown } from "@/components/markdown";
 import { PhotoSlot } from "@/components/photo-slot";
 import { content, longDate } from "@/content";
-import { fishingReportsHref } from "@/navigation";
+import { fishingReportHref, fishingReportsHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 type ReportPageProps = PageProps<"/fishing-reports/[slug]">;
 
@@ -34,7 +35,12 @@ async function reportFor({ params }: ReportPageProps) {
 }
 
 export async function generateMetadata(props: ReportPageProps): Promise<Metadata> {
-  return { title: (await reportFor(props)).headline };
+  const { slug, headline, firstLines } = await reportFor(props);
+  return pageMetadata({
+    title: headline,
+    description: firstLines,
+    href: fishingReportHref(slug),
+  });
 }
 
 /** A fishing report's page: its date, headline, photo and the report itself. */

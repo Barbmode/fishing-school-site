@@ -14,7 +14,8 @@ import { TakeNext } from "@/components/take-next";
 import { WhereItMeets } from "@/components/where-it-meets";
 import { WhoTeaches } from "@/components/who-teaches";
 import { content } from "@/content";
-import { classesViewHref } from "@/navigation";
+import { classesViewHref, subjectHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 type ClassPageProps = PageProps<"/classes/[subject]">;
 
@@ -31,7 +32,12 @@ async function subjectFor({ params }: ClassPageProps) {
 }
 
 export async function generateMetadata(props: ClassPageProps): Promise<Metadata> {
-  return { title: (await subjectFor(props)).name };
+  const { slug, name, summary } = await subjectFor(props);
+  return pageMetadata({
+    title: name,
+    description: summary,
+    href: subjectHref(slug),
+  });
 }
 
 /** Where "See dates and sign up" scrolls to when there are several class versions. */

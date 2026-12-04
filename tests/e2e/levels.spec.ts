@@ -171,7 +171,7 @@ test.describe("the levels page", () => {
   test("starts with its title and intro, then each level in order", async ({
     page,
   }) => {
-    await expect(page).toHaveTitle("Fixture levels");
+    await expect(page).toHaveTitle("Fixture levels | Fixture Fishing School");
     const title = main(page).getByRole("heading", { level: 1 });
     await expect(title).toHaveText("Fixture levels");
     await expect(main(page).getByRole("heading", { level: 2 })).toHaveText(

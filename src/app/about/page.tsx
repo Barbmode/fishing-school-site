@@ -3,9 +3,13 @@ import type { Metadata } from "next";
 import { ContentText } from "@/components/content-text";
 import { InstructorCards } from "@/components/instructor-list";
 import { content, forHowMany } from "@/content";
+import { aboutHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 export function generateMetadata(): Metadata {
-  return { title: content.aboutPage().title };
+  const { title, story } = content.aboutPage();
+  // The story's first paragraph.
+  return pageMetadata({ title, description: story[0], href: aboutHref });
 }
 
 /** About us: the school's story, every instructor and the safety summary. */

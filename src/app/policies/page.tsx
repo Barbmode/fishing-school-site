@@ -3,9 +3,12 @@ import type { Metadata } from "next";
 import { ContentText } from "@/components/content-text";
 import { Markdown } from "@/components/markdown";
 import { content } from "@/content";
+import { policiesHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 export function generateMetadata(): Metadata {
-  return { title: content.policiesPage().title };
+  const { title, intro } = content.policiesPage();
+  return pageMetadata({ title, description: intro, href: policiesHref });
 }
 
 /**

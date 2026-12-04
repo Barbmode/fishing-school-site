@@ -3,9 +3,15 @@ import type { Metadata } from "next";
 import { ContentText } from "@/components/content-text";
 import { QuestionList } from "@/components/question-list";
 import { content } from "@/content";
+import { questionsHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 export function generateMetadata(): Metadata {
-  return { title: content.questions().title };
+  // The page has no line of its own, so it has the school's description.
+  return pageMetadata({
+    title: content.questions().title,
+    href: questionsHref,
+  });
 }
 
 /** Every question, grouped by topic, in the order of the questions file. */
