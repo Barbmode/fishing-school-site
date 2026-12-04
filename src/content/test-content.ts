@@ -70,6 +70,19 @@ views:
 noClasses: There are no classes for this group yet.
 `;
 
+/** A notice file with no notice in it. */
+export const noNotice = `
+# No notice at the moment.
+`;
+
+/** A notice file with this notice in it. */
+export function noticeFile(text: string, showUntil: string) {
+  return `
+text: ${text}
+showUntil: ${showUntil}
+`;
+}
+
 export const validClassPage = `
 pickYourClass:
   heading: Pick your class
@@ -116,6 +129,7 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/not-found.yaml": validNotFound,
   "content/classes.yaml": validClasses,
   "content/class-page.yaml": validClassPage,
+  "content/notice.yaml": noNotice,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
     "families",
@@ -134,8 +148,15 @@ after(() => {
   for (const root of made) rmSync(root, { recursive: true, force: true });
 });
 
-/** Makes a content folder (and an empty public folder) holding the given files. */
-export function contentWith(files: Readonly<Record<string, string>>) {
+/**
+ * Makes a content folder (and an empty public folder) holding the given
+ * files. With `checkPhotos: false`, the content is read as the live server
+ * reads it, without checking photo files.
+ */
+export function contentWith(
+  files: Readonly<Record<string, string>>,
+  { checkPhotos = true } = {},
+) {
   const root = mkdtempSync(path.join(tmpdir(), "content-test-"));
   made.push(root);
   const dir = path.join(root, "content");
@@ -147,5 +168,5 @@ export function contentWith(files: Readonly<Record<string, string>>) {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, text);
   }
-  return createContent({ dir, publicDir });
+  return createContent({ dir, publicDir: checkPhotos ? publicDir : null });
 }

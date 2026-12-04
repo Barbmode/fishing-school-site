@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isCalendarDate } from "./dates.ts";
 import { isPlaceholder } from "./placeholders.ts";
 
 /**
@@ -288,8 +289,32 @@ export const notFoundPageSchema = z.strictObject({
   message: text,
 });
 
+/** A day on Tampa Bay, written like 2026-06-30. */
+const calendarDate = z
+  .string()
+  .refine(isCalendarDate, "must be a date written like 2026-06-30");
+
+/**
+ * The notice at the top of every page. It must say when it ends, so an
+ * out-of-date notice can never stay up. An empty file means no notice.
+ */
+export const noticeSchema = z
+  .strictObject({
+    text,
+    showUntil: z
+      .unknown()
+      .refine((value) => value !== undefined, {
+        error:
+          "is missing. A notice needs the last day it shows, written like 2026-06-30, so it takes itself down after that day",
+        abort: true,
+      })
+      .pipe(calendarDate),
+  })
+  .nullable();
+
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
+export type Notice = NonNullable<z.infer<typeof noticeSchema>>;
 export type HomePage = z.infer<ReturnType<typeof homePageSchema>>;
 export type Photo = z.infer<ReturnType<typeof photo>>;
 export type ClassesPage = z.infer<typeof classesPageSchema>;

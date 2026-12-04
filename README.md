@@ -64,6 +64,10 @@ it and hands the page a typed object.
   kids' camp also shows the age range from the "My kid" door in
   `content/home.yaml`.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
+- `content/notice.yaml`: the notice, one line at the top of every page for a
+  time-sensitive change of plan. It needs `text` and `showUntil`, the last
+  day it shows, written like `2026-06-30`. A notice without that date fails
+  the build. Leave the file with no fields in it when there is no notice.
 
 Each file explains its own fields in comments at the top.
 
@@ -93,6 +97,14 @@ aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`.
 Put the photo file in `public/photos` and set `src: /photos/<file>`. Until
 there is a photo, leave `src` out and a labelled "Photo to come" panel shows.
 
+**Dates.** Dates in content are days on Tampa Bay. A notice shows until
+midnight at the end of its `showUntil` day there, whatever time zone the
+server is in. Pages are built ahead of time, and a deploy only happens when
+something changes, so each page is also built again by the server on its own
+from the next midnight on Tampa Bay. An ended notice is gone within five
+minutes of midnight, without a new deploy. Anything else that depends on the
+date should do the same (see `src/components/site-notice.tsx`).
+
 **Checking.** The build checks every content file first. If a field is
 missing or wrong, or a photo file doesn't exist, the build (and so the
 preview) fails with a message naming the file and the field, for example:
@@ -100,6 +112,10 @@ preview) fails with a message naming the file and the field, for example:
 ```text
 content/home.yaml: "hero.aspectRatio" must be written like "4:3".
 ```
+
+When the live site's server builds a page again on its own, it reads the
+content files again but can't check photo files, which the host serves
+separately. Photos are checked by the build.
 
 **Pages in the menu.** The header menu and the footer list the pages in
 `src/navigation.ts`. A page is added there when it is built, so the menu and
@@ -118,6 +134,9 @@ use only those tokens, so the brand can be swapped in there later.
   content in `tests/fixtures/content` and load it at a phone and a desktop
   size, including an automated accessibility scan. They build into `.next`,
   so run `npm run build` again afterwards before `npm start`.
+- A second test server serves a copy of the same build with its clock set to
+  a later day (`tests/e2e/servers.ts`), to check that what depends on the
+  date, such as the notice, changes on the live site without a new build.
 
 ## Rules for this repo
 
