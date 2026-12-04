@@ -3,9 +3,12 @@ import type { Metadata } from "next";
 import { ContentText } from "@/components/content-text";
 import { PlaceList } from "@/components/place-list";
 import { content } from "@/content";
+import { whereWeMeetHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 export function generateMetadata(): Metadata {
-  return { title: content.locationsPage().title };
+  const { title, intro } = content.locationsPage();
+  return pageMetadata({ title, description: intro, href: whereWeMeetHref });
 }
 
 /** Where we meet: each place classes meet, with its address, parking and a link that opens the maps app. */

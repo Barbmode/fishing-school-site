@@ -29,7 +29,9 @@ test.beforeEach(async ({ page }) => {
 test("shows its title and intro, then the waiver, privacy and photo consent, in that order", async ({
   page,
 }) => {
-  await expect(page).toHaveTitle("Fixture waiver and policies");
+  await expect(page).toHaveTitle(
+    "Fixture waiver and policies | Fixture Fishing School",
+  );
   await expect(main(page).getByRole("heading", { level: 1 })).toHaveText(
     "Fixture waiver and policies",
   );

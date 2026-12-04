@@ -25,12 +25,27 @@ export const laterNow = "3000-01-01T00:06:00-05:00";
 export const laterSite = `http://localhost:${laterPort}`;
 
 /**
- * The site with email capture switched off: a build of a copy of the
- * fixture content with only that changed (see serve-email-capture-off.ts).
- * The fixture content switches it on.
+ * The site with its two switches the other way round: a build of a copy of
+ * the fixture content with email capture switched off and the site shown to
+ * search engines, and only those changed (see serve-switches-flipped.ts).
+ * The fixture content switches email capture on and hides the site.
  */
-export const emailCaptureOffPort = 3102;
-export const emailCaptureOffSite = `http://localhost:${emailCaptureOffPort}`;
+export const switchesFlippedPort = 3102;
+const switchesFlippedSite = `http://localhost:${switchesFlippedPort}`;
+
+/** The site with email capture switched off: its switches flipped. */
+export const emailCaptureOffSite = switchesFlippedSite;
+
+/** The site shown to search engines: the site with its switches flipped. */
+export const shownToSearchSite = switchesFlippedSite;
+
+/**
+ * The site's own address, which every build of the fixture site is given in
+ * URL, as Netlify gives the live site's build (see playwright.config.ts).
+ * Pages name themselves by it in their canonical links and link previews,
+ * and the sitemap lists them by it.
+ */
+export const siteAddress = "https://fixture-school.example.com";
 
 /**
  * Where the site sends email sign-ups in the tests, as EMAIL_SIGNUP_URL: a

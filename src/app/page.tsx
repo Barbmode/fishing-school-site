@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { CommonQuestions } from "@/components/common-questions";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
@@ -11,6 +13,12 @@ import { SubjectTiles } from "@/components/subject-tiles";
 import { WhereWeMeetSection } from "@/components/where-we-meet-section";
 import { WhosTeaching } from "@/components/whos-teaching";
 import { content } from "@/content";
+import { pageMetadata } from "@/page-metadata";
+
+export function generateMetadata(): Metadata {
+  // The headline as its title, and the school's own description.
+  return pageMetadata({ title: content.homePage().headline, href: "/" });
+}
 
 export default function Home() {
   const { headline, supportingLine, hero, whosLearning, whatWeTeach } =

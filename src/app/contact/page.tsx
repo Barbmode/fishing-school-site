@@ -5,9 +5,12 @@ import { ContentText } from "@/components/content-text";
 import { outlineButton, textLink } from "@/components/link-styles";
 import { PhoneLinks } from "@/components/phone-links";
 import { content } from "@/content";
+import { contactHref } from "@/navigation";
+import { pageMetadata } from "@/page-metadata";
 
 export function generateMetadata(): Metadata {
-  return { title: content.contactPage().title };
+  const { title, intro } = content.contactPage();
+  return pageMetadata({ title, description: intro, href: contactHref });
 }
 
 /**

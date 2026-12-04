@@ -75,7 +75,9 @@ test.describe("the Where we meet page", () => {
   test("starts with its title and intro, then each place in content order", async ({
     page,
   }) => {
-    await expect(page).toHaveTitle("Fixture where we meet");
+    await expect(page).toHaveTitle(
+      "Fixture where we meet | Fixture Fishing School",
+    );
     const title = main(page).getByRole("heading", { level: 1 });
     await expect(title).toHaveText("Fixture where we meet");
     await expect(main(page).getByRole("heading", { level: 2 })).toHaveText([

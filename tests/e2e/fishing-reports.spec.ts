@@ -113,7 +113,9 @@ test.describe("the fishing reports page", () => {
   test("starts with its title and intro, then every report, newest first", async ({
     page,
   }) => {
-    await expect(page).toHaveTitle("Fixture fishing reports");
+    await expect(page).toHaveTitle(
+      "Fixture fishing reports | Fixture Fishing School",
+    );
     const title = main(page).getByRole("heading", { level: 1 });
     await expect(title).toHaveText("Fixture fishing reports");
     await expect(main(page).getByRole("heading", { level: 2 })).toHaveText([
@@ -176,7 +178,9 @@ test.describe("a fishing report's page", () => {
     test("starts with a back link to every report, then its date, headline and photo, then the report", async ({
       page,
     }) => {
-      await expect(page).toHaveTitle(old.headline);
+      await expect(page).toHaveTitle(
+        `${old.headline} | Fixture Fishing School`,
+      );
 
       const back = main(page).getByRole("link", {
         name: "Fixture all fishing reports",
