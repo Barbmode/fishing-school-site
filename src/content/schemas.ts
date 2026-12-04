@@ -304,11 +304,34 @@ export type Undecided = { placeholder: string };
  * decided. Whether that level exists is checked against the levels.
  */
 const levelReference = z.unknown().transform((value, context) => {
+  const bracketed = bracketedNumber(value);
+  if (bracketed !== undefined) {
+    // Suggest the number they wrote, unless no level could have it, such as
+    // 0. Whether a level has it is checked once the brackets are gone.
+    const suggestion =
+      Number.isInteger(bracketed) && bracketed > 0 ? bracketed : 1;
+    context.addIssue({
+      code: "custom",
+      input: value,
+      message: `has the number in brackets or a list. Write the number alone, such as ${suggestion}`,
+    });
+    return z.NEVER;
+  }
+  if (Array.isArray(value) && value.length > 0) {
+    context.addIssue({
+      code: "custom",
+      input: value,
+      message:
+        'must be one level number, such as 1, or a placeholder such as [LEVEL], not a list (square brackets, or lines starting "- ", make a list)',
+    });
+    return z.NEVER;
+  }
   if (typeof value === "string" && isPlaceholder(value.trim())) {
     return { placeholder: value.trim() } satisfies Undecided;
   }
-  if (typeof value === "number" && Number.isInteger(value) && value > 0) {
-    return { number: value };
+  const number = writtenNumber(value);
+  if (number !== undefined && Number.isInteger(number) && number > 0) {
+    return { number };
   }
   context.addIssue({
     code: "custom",
@@ -316,12 +339,44 @@ const levelReference = z.unknown().transform((value, context) => {
     message:
       value === undefined
         ? "is missing. Give the number of the level this class counts toward in content/levels.yaml, such as 1, or a placeholder such as [LEVEL]"
-        : value === null
+        : value === null ||
+            (typeof value === "string" && value.trim() === "") ||
+            (Array.isArray(value) && value.length === 0)
           ? "is empty"
           : "must be the number of a level in content/levels.yaml, such as 1, or a placeholder such as [LEVEL]",
   });
   return z.NEVER;
 });
+
+/**
+ * A number written as YAML reads one without quotes, such as 2, 2.0 or 2.,
+ * so that putting it in quotes, such as "2", reads the same.
+ */
+const yamlNumber = /^[-+]?(\.\d+|\d+(\.\d*)?)([eE][-+]?\d+)?$/;
+
+function writtenNumber(value: unknown) {
+  const number =
+    typeof value === "string" && yamlNumber.test(value.trim())
+      ? Number(value.trim())
+      : value;
+  return typeof number === "number" && Number.isFinite(number)
+    ? number
+    : undefined;
+}
+
+/**
+ * The number in a level written in brackets, such as "[2]", or as a list.
+ * Without quotes, YAML reads [2] as a list holding 2, and so it does a line
+ * "- 2" under the field. Either way the class would count toward no level.
+ */
+function bracketedNumber(value: unknown) {
+  if (Array.isArray(value)) {
+    return value.length === 1 ? writtenNumber(value[0]) : undefined;
+  }
+  const inside =
+    typeof value === "string" ? /^\[(.*)\]$/.exec(value.trim()) : null;
+  return inside ? writtenNumber(inside[1]) : undefined;
+}
 
 /**
  * How a place is named in other files: its id in content/locations.yaml,

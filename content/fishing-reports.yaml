@@ -2,7 +2,7 @@
 # has its own page (/fishing-reports/<name>), the fishing reports page
 # (/fishing-reports) lists them newest first, and the newest shows on the home
 # page while it is recent.
-# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+# Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
 #
 # Each report is its own file in the content/fishing-reports folder. The file's
 # name is the report's web address: small letters, numbers and hyphens, ending

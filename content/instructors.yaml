@@ -1,6 +1,6 @@
 # Who teaches at the school. About us shows every instructor, in this order,
 # and each class page shows the ones its class file names.
-# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+# Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
 #
 # Each instructor has:
 #   id: a short name the class files use to say who teaches each class, in

@@ -1,5 +1,5 @@
 # A subject the school teaches. Its page is /classes/gear.
-# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+# Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
 
 # The subject's name.
 name: Gear
@@ -17,7 +17,8 @@ photo:
   aspectRatio: "4:3"
 
 # The level this class counts toward: its number in content/levels.yaml,
-# such as 1. Not decided yet, so it is a placeholder for now.
+# written alone, such as "level: 1" with no brackets. Not decided yet, so it
+# is a placeholder for now.
 level: "[LEVEL]"
 
 # Where this class meets: the id of a place in content/locations.yaml.

@@ -2,9 +2,11 @@
  * A placeholder is an undecided fact written in content in square brackets
  * and capital letters, such as `[PHONE]`, `[LOCATION 1]` or `[TIME: TBC]`.
  * Lower-case words in brackets are left alone, so ordinary text and Markdown
- * links are never mistaken for placeholders.
+ * links are never mistaken for placeholders. So is a number in brackets,
+ * such as `[2]`, which names no fact: in a field that needs a number, such as
+ * a level, it would otherwise pass for one undecided.
  */
-const placeholderSource = String.raw`\[[A-Z0-9][A-Z0-9 &',./:?()-]*\]`;
+const placeholderSource = String.raw`\[(?=[0-9 &',./:?()-]*[A-Z])[A-Z0-9][A-Z0-9 &',./:?()-]*\]`;
 
 /** Whether the whole of a value is one placeholder. */
 export function isPlaceholder(value: string) {

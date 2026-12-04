@@ -1,6 +1,6 @@
 # Levels: how the classes build on each other. They show on the home page,
 # on the levels page (/levels), and on each class page as "Counts toward ...".
-# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+# Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
 
 # The levels page: its title, a line or two under it, and the words above
 # each level's list of classes.

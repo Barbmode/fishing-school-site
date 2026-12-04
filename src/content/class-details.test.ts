@@ -146,22 +146,34 @@ describe("a placeholder written without quotes", () => {
     });
   });
 
-  test("at the start of a line, fails saying to put the line in quotes", () => {
-    assert.throws(
-      () => gear("safetyAndWeather:\n  - [STUDENTS] students per instructor\n"),
-      {
-        name: "ContentError",
-        message:
-          /subjects\/gear\.yaml: could not be read \(.*line \d+.*\)\. A line that starts with a placeholder must be in quotes, like "\[PRICE\] per person"\./,
-      },
-    );
-  });
+  // A number in brackets, such as [8], is no placeholder, but YAML can't
+  // read a line starting with one either.
+  for (const start of ["[STUDENTS]", "[8]"]) {
+    test(`at the start of a line, like ${start}, fails saying to put the line in quotes`, () => {
+      assert.throws(
+        () => gear(`safetyAndWeather:\n  - ${start} students per instructor\n`),
+        {
+          name: "ContentError",
+          message:
+            /subjects\/gear\.yaml: could not be read \(.*line \d+.*\)\. A line that starts with square brackets must be in quotes, like "\[PRICE\] per person"\./,
+        },
+      );
+    });
+  }
 
   test("isn't confused with a list of several things written in brackets", () => {
     assert.deepEqual(gear("whatToBring: [SUNSCREEN, HAT]\n").whatToBring, [
       "SUNSCREEN",
       "HAT",
     ]);
+  });
+
+  test("isn't one when it is only a number, which makes the field a list", () => {
+    assert.throws(() => gear("takeNext: [2]\n"), {
+      name: "ContentError",
+      message:
+        /subjects\/gear\.yaml: "takeNext" must be text, not a list \(square brackets, or lines starting "- ", make a list\)\./,
+    });
   });
 
   test("is fine in quotes", () => {

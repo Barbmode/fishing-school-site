@@ -136,7 +136,7 @@ describe("subjects and class versions", () => {
       assert.equal(content.subjects()[2].versions[0].startingPrice, undefined);
     });
 
-    for (const value of ["about 95", "0", "-20", "95.999", "true"]) {
+    for (const value of ["about 95", "0", "-20", "95.999", "true", '"[95]"']) {
       test(`can't be ${value}`, () => {
         assert.throws(() => startingPrice(value), {
           message:

@@ -43,15 +43,15 @@ function parseYaml(text: string, shown: string): unknown {
   const document = parseDocument(text, { prettyErrors: true });
   const [error] = document.errors;
   if (error) {
-    // YAML can't read `- [PRICE] per person`: it takes the placeholder for a
-    // list, then finds more on the line.
+    // YAML can't read `- [PRICE] per person`, or `- [8] students`: it takes
+    // what is in the brackets for a list, then finds more on the line.
     const line = text.split("\n")[(error.linePos?.[0].line ?? 0) - 1] ?? "";
-    const startsWithPlaceholder = /^\s*(?:-\s+|[^\s:#][^:#]*:\s+)\[[A-Z0-9]/.test(line);
+    const startsWithBrackets = /^\s*(?:-\s+|[^\s:#][^:#]*:\s+)\[[A-Z0-9]/.test(line);
     throw couldNotRead(
       shown,
       error,
-      startsWithPlaceholder
-        ? 'A line that starts with a placeholder must be in quotes, like "[PRICE] per person"'
+      startsWithBrackets
+        ? 'A line that starts with square brackets must be in quotes, like "[PRICE] per person"'
         : undefined,
     );
   }

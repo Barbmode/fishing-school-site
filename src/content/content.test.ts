@@ -353,6 +353,12 @@ describe("content module", () => {
       ]);
     });
 
+    test("a number in brackets, with no letter, is not a placeholder", () => {
+      assert.deepEqual(splitPlaceholders("Up to [2] or [2.0] or [95] people"), [
+        { text: "Up to [2] or [2.0] or [95] people", placeholder: false },
+      ]);
+    });
+
     test("brackets around ordinary lower-case words are not placeholders", () => {
       assert.deepEqual(splitPlaceholders("Bring water [and a hat]"), [
         { text: "Bring water [and a hat]", placeholder: false },
