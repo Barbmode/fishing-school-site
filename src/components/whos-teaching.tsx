@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { ContentText } from "@/components/content-text";
-import { CredentialList } from "@/components/credential-list";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
 import { content } from "@/content";
@@ -9,12 +8,11 @@ import { aboutHref } from "@/navigation";
 
 /**
  * The home page's "Who's teaching": a photo, a few sentences about who runs
- * the school, the credentials there are to show, and a link to About us.
+ * the school and a link to About us.
  * On desktop the photo sits beside the words.
  */
 export function WhosTeaching() {
   const { heading, text, photo, aboutLink } = content.homePage().whosTeaching;
-  const credentials = content.credentials();
 
   return (
     <section
@@ -35,14 +33,6 @@ export function WhosTeaching() {
           <p className="text-lead">
             <ContentText value={text} />
           </p>
-          {credentials.credentials.length > 0 && (
-            <div className="flex flex-col gap-snug">
-              <h3 className="font-bold">
-                <ContentText value={credentials.heading} />
-              </h3>
-              <CredentialList credentials={credentials} />
-            </div>
-          )}
           <Link href={aboutHref} className={textLink}>
             <ContentText value={aboutLink} />
           </Link>

@@ -244,7 +244,6 @@ describe("content module", () => {
       assert.deepEqual(contentOptionsFrom({}), {
         dir: path.resolve("content"),
         publicDir: path.resolve("public"),
-        preview: false,
       });
     });
 
@@ -254,7 +253,6 @@ describe("content module", () => {
         {
           dir: path.resolve("tests/fixtures/content"),
           publicDir: path.resolve("public"),
-          preview: false,
         },
       );
     });

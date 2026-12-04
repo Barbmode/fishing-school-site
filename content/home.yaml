@@ -53,7 +53,6 @@ whatWeTeach:
 #     src: the photo file in the public/photos folder, e.g. /photos/team.jpg.
 #          Leave it out until there is a photo; a labelled panel shows instead.
 #   aboutLink: the words of the link to the About us page.
-# The confirmed credentials from content/credentials.yaml show under the text.
 whosTeaching:
   heading: Who's teaching
   text: "[TWO OR THREE SENTENCES ABOUT WHO RUNS THE SCHOOL]"

@@ -159,19 +159,6 @@ instructors:
       aspectRatio: "1:1"
 `;
 
-/** Three credentials: the second is not confirmed. */
-export const validCredentials = `
-heading: Credentials
-notConfirmed: (not confirmed yet)
-credentials:
-  - credential: US Coast Guard licensed captain
-    confirmed: true
-  - credential: Background screened to work with kids
-    confirmed: false
-  - credential: Insured for every class
-    confirmed: true
-`;
-
 export const validAbout = `
 title: About us
 story:
@@ -197,7 +184,6 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/class-page.yaml": validClassPage,
   "content/notice.yaml": noNotice,
   "content/instructors.yaml": validInstructors,
-  "content/credentials.yaml": validCredentials,
   "content/about.yaml": validAbout,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
@@ -220,12 +206,11 @@ after(() => {
 /**
  * Makes a content folder (and an empty public folder) holding the given
  * files. With `checkPhotos: false`, the content is read as the live server
- * reads it, without checking photo files. It is read as the live site
- * reads it, unless `preview` is true.
+ * reads it, without checking photo files.
  */
 export function contentWith(
   files: Readonly<Record<string, string>>,
-  { checkPhotos = true, preview = false } = {},
+  { checkPhotos = true } = {},
 ) {
   const root = mkdtempSync(path.join(tmpdir(), "content-test-"));
   made.push(root);
@@ -238,9 +223,5 @@ export function contentWith(
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, text);
   }
-  return createContent({
-    dir,
-    publicDir: checkPhotos ? publicDir : null,
-    preview,
-  });
+  return createContent({ dir, publicDir: checkPhotos ? publicDir : null });
 }

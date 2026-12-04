@@ -74,13 +74,9 @@ it and hands the page a typed object.
   shows them. Each has an `id` (how the subject files name them; it never
   shows on the site), a `name`, an `about` line and a photo. There can be one
   instructor or several.
-- `content/credentials.yaml`: the school's credentials, such as a licence or
-  insurance, each with a `confirmed` switch (true or false), the heading
-  shown over them, and the words shown after one that is not confirmed yet
-  (on previews only). See "Previews and the live site" below.
 - `content/about.yaml`: the About us page (`/about`): its title, the
   school's story (one or more paragraphs) and the safety summary (a heading
-  and a list). Its instructors and credentials come from the two files above.
+  and a list). Its instructors come from the file above.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last
@@ -116,19 +112,6 @@ many instructors there are come in two forms in content, `one` and `several`,
 and the site picks the one that fits: About us's heading over the
 instructors, and the link to About us on each class page (counting that
 class's instructors). Adding an instructor needs no other change.
-
-**Previews and the live site.** A credential shows on the live site only
-once its `confirmed` switch is true. Until then, preview links show it with
-the placeholder highlight and "(not confirmed yet)", so it can be checked,
-and the live site leaves it out. The site tells the two apart from Netlify's
-`CONTEXT`: a build whose `CONTEXT` is `deploy-preview` or `branch-deploy` is
-a preview, and any other build counts as the live site, including one with
-no `CONTEXT`, such as on a laptop. The live server builds pages again on its
-own (see "Dates" below) and may not have `CONTEXT` then, so `next.config.ts`
-fixes the build's value into the site, and a page built again gives the same
-answer. To see a preview locally, run `CONTEXT=deploy-preview npm run dev`.
-Credentials that are not confirmed are not placeholders: the launch check
-passes with them, since the live site never shows them.
 
 **Photos.** A photo slot has a `description` (what the photo shows, read
 aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`.
@@ -175,11 +158,6 @@ use only those tokens, so the brand can be swapped in there later.
 - A second test server serves a copy of the same build with its clock set to
   a later day (`tests/e2e/servers.ts`), to check that what depends on the
   date, such as the notice, changes on the live site without a new build.
-- The browser tests build the site as a deploy preview, so credentials that
-  are not confirmed show, highlighted. The second server runs with `CONTEXT`
-  set to `production`, to check that a page it builds again keeps the
-  build's answer. `src/content/people.test.ts` covers the live site, which
-  never shows them.
 
 ## Rules for this repo
 
@@ -201,11 +179,6 @@ Add each new one to `.env.example` and to this section.
 - `CONTENT_DIR` (optional): the content folder to build the site from,
   relative to the project folder. Defaults to `content`. The browser tests
   set it to `tests/fixtures/content`. Leave it unset on Netlify.
-- `CONTEXT` (set by Netlify): which kind of build this is, `production`,
-  `deploy-preview` or `branch-deploy`. Previews show credentials that are not
-  confirmed yet; anything else, including no value, counts as the live site.
-  It is read while the site is built and fixed into it. Never set it on
-  Netlify. Set it to `deploy-preview` locally to see what a preview shows.
 
 ## Deploys
 

@@ -1,19 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { laterSite } from "./servers";
-
 // These tests run against the fixture content in tests/fixtures/content:
 //   instructors.yaml: Ana, then Ben.
-//   credentials.yaml: two confirmed credentials with one not confirmed
-//     between them.
 //   subjects: Fishing is taught by Ana and Ben, Running a boat and Gear by
 //     Ana, Conservation by Ben. So class pages cover one instructor and
 //     several, and About us (all instructors) covers several. Unit tests in
 //     src/content/people.test.ts cover About us with one.
-// The site is built as a deploy preview (see playwright.config.ts), so the
-// credential that is not confirmed shows, highlighted. Unit tests cover the
-// live site, which never shows it.
 
 const ana = {
   name: "Fixture Instructor Ana",
@@ -25,17 +18,6 @@ const ben = {
   about: "Fixture line about Ben, who joined in [YEAR].",
   photo: "Photo to come: Fixture photo of Ben",
 };
-
-const confirmed = [
-  "Fixture confirmed credential one",
-  "Fixture confirmed credential two",
-];
-const unconfirmed = "Fixture unconfirmed credential";
-const credentialsShown = [
-  "Fixture confirmed credential one",
-  "Fixture unconfirmed credential (fixture not confirmed yet)",
-  "Fixture confirmed credential two",
-];
 
 const onPhone = (projectName: string) => projectName === "phone";
 
@@ -69,22 +51,6 @@ async function isHighlighted(locator: Locator) {
   return own !== "rgba(0, 0, 0, 0)" && own !== around;
 }
 
-/**
- * The credentials in a list: the confirmed ones plain, and on this preview
- * the one not confirmed highlighted like a placeholder, saying so.
- */
-async function expectCredentials(list: Locator) {
-  await expect(list.getByRole("listitem")).toHaveText(credentialsShown);
-
-  const marked = list.locator("mark", { hasText: unconfirmed });
-  await expect(marked).toHaveCount(1);
-  await expect(marked).toHaveText(`${unconfirmed} (fixture not confirmed yet)`);
-  expect(await isHighlighted(marked)).toBe(true);
-  for (const credential of confirmed) {
-    await expect(list.locator("mark", { hasText: credential })).toHaveCount(0);
-  }
-}
-
 async function expectPassesAxe(page: Page, selector: string) {
   const results = await new AxeBuilder({ page })
     .include(selector)
@@ -102,7 +68,7 @@ test.describe("the home page's Who's teaching block", () => {
     await page.goto("/");
   });
 
-  test("shows its photo slot, its sentences from content, the credentials and a link to About us", async ({
+  test("shows its photo slot, its sentences from content and a link to About us", async ({
     page,
   }) => {
     await expect(
@@ -115,14 +81,6 @@ test.describe("the home page's Who's teaching block", () => {
         "Fixture first sentence about who runs the school. Fixture second sentence.",
       ),
     ).toBeVisible();
-    await expect(
-      block(page).getByRole("heading", {
-        name: "Fixture credentials",
-        level: 3,
-      }),
-    ).toBeVisible();
-    await expectCredentials(block(page).getByRole("list"));
-
     const about = block(page).getByRole("link", {
       name: "Fixture more about us",
     });
@@ -215,19 +173,14 @@ test.describe("the About us page", () => {
     ).toBe(true);
   });
 
-  test("shows the credentials, then the safety summary", async ({ page }) => {
-    const credentials = main(page).getByRole("region", {
-      name: "Fixture credentials",
-    });
-    await expectCredentials(credentials.getByRole("list"));
-
+  test("shows the safety summary after the instructors", async ({ page }) => {
     const safety = main(page).getByRole("region", { name: "Fixture safety" });
     await expect(safety.getByRole("listitem")).toHaveText([
       "Fixture first safety point.",
       "Fixture second safety point.",
     ]);
 
-    await expectInOrder([instructors(page), credentials, safety]);
+    await expectInOrder([instructors(page), safety]);
   });
 
   test("puts the instructors side by side on desktop, and one under another on a phone", async ({
@@ -345,26 +298,5 @@ test("About us is in the menu and the footer", async ({ page }, testInfo) => {
         .getByRole("navigation", { name: nav })
         .getByRole("link", { name: "About us" }),
     ).toHaveAttribute("href", "/about");
-  }
-});
-
-test.describe("a page the server builds again on its own, after the build", () => {
-  // The later server runs with CONTEXT set to "production", unlike the
-  // build. A page it builds again must still give the build's answer.
-  for (const url of ["/", "/about"]) {
-    test(`${url} still shows what the build showed`, async ({ page }) => {
-      await page.goto(`${laterSite}${url}`);
-
-      // The notice has ended on the later server's day, so this page was
-      // built again by the server, not served as the build made it.
-      await expect(page.getByRole("region", { name: "Notice" })).toHaveCount(0);
-      const marked = page
-        .getByRole("main")
-        .locator("mark", { hasText: unconfirmed });
-      await expect(marked).toHaveText(
-        `${unconfirmed} (fixture not confirmed yet)`,
-      );
-      expect(await isHighlighted(marked)).toBe(true);
-    });
   }
 });

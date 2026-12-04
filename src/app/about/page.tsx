@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { ContentText } from "@/components/content-text";
-import { CredentialList } from "@/components/credential-list";
 import { InstructorCards } from "@/components/instructor-list";
 import { content, forHowMany } from "@/content";
 
@@ -9,11 +8,7 @@ export function generateMetadata(): Metadata {
   return { title: content.aboutPage().title };
 }
 
-/**
- * About us: the school's story, every instructor, the credentials there are
- * to show and the safety summary. With no credentials to show, as on the
- * live site before any is confirmed, that section is left out.
- */
+/** About us: the school's story, every instructor and the safety summary. */
 export default function AboutPage() {
   const {
     title,
@@ -22,7 +17,6 @@ export default function AboutPage() {
     safety,
   } = content.aboutPage();
   const instructors = content.instructors();
-  const credentials = content.credentials();
 
   return (
     <div className="mx-auto flex max-w-page flex-col gap-section px-gutter py-section">
@@ -45,18 +39,6 @@ export default function AboutPage() {
         </h2>
         <InstructorCards instructors={instructors} />
       </section>
-
-      {credentials.credentials.length > 0 && (
-        <section aria-labelledby="about-credentials">
-          <h2
-            id="about-credentials"
-            className="mb-stack text-heading font-bold"
-          >
-            <ContentText value={credentials.heading} />
-          </h2>
-          <CredentialList credentials={credentials} />
-        </section>
-      )}
 
       <section aria-labelledby="about-safety" className="max-w-measure">
         <h2 id="about-safety" className="mb-stack text-heading font-bold">

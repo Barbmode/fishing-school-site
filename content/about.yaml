@@ -1,8 +1,7 @@
-# The About us page (/about): the school's story, every instructor, the
-# confirmed credentials and the safety summary.
+# The About us page (/about): the school's story, every instructor and the
+# safety summary.
 # Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
-# The instructors are in content/instructors.yaml, and the credentials in
-# content/credentials.yaml.
+# The instructors are in content/instructors.yaml.
 
 # The big line at the top of the page, also the browser tab's title.
 title: About us

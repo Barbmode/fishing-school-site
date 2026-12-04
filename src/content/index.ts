@@ -12,18 +12,16 @@ import {
   type ContentProblem,
 } from "./errors.ts";
 import { readMarkdown, readYaml } from "./files.ts";
-import { credentialsToShow, findInstructors } from "./people.ts";
+import { findInstructors } from "./people.ts";
 import {
   placeholderList,
   placeholdersIn,
   type FoundPlaceholder,
 } from "./placeholders.ts";
-import { isPreviewBuild } from "./previews.ts";
 import {
   aboutPageSchema,
   classPageSchema,
   classesPageSchema,
-  credentialsSchema,
   homePageSchema,
   instructorsSchema,
   notFoundPageSchema,
@@ -35,7 +33,6 @@ import {
   type ClassPage,
   type ClassesPage,
   type ClassesView,
-  type Credentials,
   type HomePage,
   type Instructor,
   type NotFoundPage,
@@ -65,8 +62,6 @@ export {
   type ClassesPage,
   type ClassesView,
   type ClassVersion,
-  type Credential,
-  type Credentials,
   type HomePage,
   type Instructor,
   type NotFoundPage,
@@ -86,12 +81,6 @@ export type ContentOptions = {
    * where photos can't be checked; they were checked when the site was built.
    */
   publicDir: string | null;
-  /**
-   * Whether the site is a preview, where credentials that are not confirmed
-   * yet show, highlighted, for the owner to check. The live site never shows
-   * them. See previews.ts.
-   */
-  preview: boolean;
 };
 
 /**
@@ -110,7 +99,6 @@ export function contentOptionsFrom(
     publicDir: isLiveServer(env)
       ? null
       : path.join(/* turbopackIgnore: true */ process.cwd(), "public"),
-    preview: isPreviewBuild(env.BUILD_CONTEXT),
   };
 }
 
@@ -130,7 +118,7 @@ function isLiveServer(env: Readonly<Record<string, string | undefined>>) {
 export type Content = ReturnType<typeof createContent>;
 
 /** Reads, validates and returns the site's content from one content folder. */
-export function createContent({ dir, publicDir, preview }: ContentOptions) {
+export function createContent({ dir, publicDir }: ContentOptions) {
   const context: SchemaContext = {
     photoExists: (src) =>
       publicDir === null || existsSync(path.join(publicDir, src)),
@@ -231,21 +219,6 @@ export function createContent({ dir, publicDir, preview }: ContentOptions) {
     classPage: (): ClassPage => load("class-page.yaml", classPageSchema),
     aboutPage: (): AboutPage => load("about.yaml", aboutPageSchema),
     instructors: loadInstructors,
-    /**
-     * The credentials to show, in content order: every confirmed one, and on
-     * a preview also those not confirmed yet, which show highlighted. The
-     * live site never gets one that is not confirmed.
-     */
-    credentials: (): Credentials => {
-      const { credentials, ...words } = load(
-        "credentials.yaml",
-        credentialsSchema,
-      );
-      return {
-        ...words,
-        credentials: credentialsToShow(credentials, { preview }),
-      };
-    },
     /**
      * The subjects in one view of the classes list: every subject, or only
      * those with a class version for one audience.
@@ -374,12 +347,4 @@ function describeKey({ file, field, message }: ContentProblem) {
  * The site's content. Pages and components get content only through this
  * object; they never read content files themselves.
  */
-export const content: Content = createContent(
-  contentOptionsFrom({
-    ...process.env,
-    // Written out in full so the build puts its own value here (see
-    // next.config.ts). A page the live server builds again on its own then
-    // shows the same credentials as the build did, whatever its environment.
-    BUILD_CONTEXT: process.env.BUILD_CONTEXT,
-  }),
-);
+export const content: Content = createContent(contentOptionsFrom(process.env));

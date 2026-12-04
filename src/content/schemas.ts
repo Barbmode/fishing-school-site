@@ -393,19 +393,6 @@ export const instructorsSchema = (context: SchemaContext) =>
       ),
   });
 
-/**
- * The school's credentials. Each says whether it is confirmed: only
- * confirmed ones ever show on the live site. An empty list means none.
- */
-export const credentialsSchema = z.strictObject({
-  heading: text,
-  notConfirmed: text,
-  credentials: z
-    .array(z.strictObject({ credential: text, confirmed: z.boolean() }))
-    .nullable()
-    .transform((credentials) => credentials ?? []),
-});
-
 /** The About us page: the school's story, its instructors and its safety summary. */
 export const aboutPageSchema = z.strictObject({
   title: text,
@@ -437,6 +424,4 @@ export type Subject = Omit<
 };
 export type OneOrSeveral = z.infer<typeof oneOrSeveral>;
 export type Instructor = z.infer<ReturnType<typeof instructor>>;
-export type Credentials = z.infer<typeof credentialsSchema>;
-export type Credential = Credentials["credentials"][number];
 export type AboutPage = z.infer<typeof aboutPageSchema>;

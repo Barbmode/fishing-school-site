@@ -150,11 +150,7 @@ describe("the placeholder list", () => {
   test("says so when the content folder is missing", () => {
     const missing = path.join(tmpdir(), "no-such-folder", "content");
     assert.throws(
-      () => createContent({
-          dir: missing,
-          publicDir: missing,
-          preview: false,
-        }).placeholders(),
+      () => createContent({ dir: missing, publicDir: missing }).placeholders(),
       { name: "ContentError", message: /content: this folder is missing/ },
     );
   });

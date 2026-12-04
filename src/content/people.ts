@@ -1,5 +1,5 @@
 import type { ContentProblem } from "./errors.ts";
-import type { Credential, Instructor, OneOrSeveral } from "./schemas.ts";
+import type { Instructor, OneOrSeveral } from "./schemas.ts";
 
 /**
  * The words for this many instructors: the `one` form while there is one,
@@ -38,16 +38,4 @@ export function findInstructors(
     }
   });
   return { found, problems };
-}
-
-/**
- * The credentials the site may show. A confirmed one always shows. One not
- * confirmed yet shows only on a preview, for the owner to check, and never
- * on the live site.
- */
-export function credentialsToShow(
-  credentials: readonly Credential[],
-  { preview }: { preview: boolean },
-): Credential[] {
-  return credentials.filter(({ confirmed }) => confirmed || preview);
 }

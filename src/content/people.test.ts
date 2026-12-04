@@ -6,8 +6,6 @@ import { parse } from "yaml";
 
 import {
   ContentError,
-  content as siteContent,
-  contentOptionsFrom,
   forHowMany,
   isPlaceholder,
 } from "./index.ts";
@@ -15,7 +13,6 @@ import {
   contentWith,
   subjectFile,
   validAbout,
-  validCredentials,
   validFiles,
   validInstructors,
 } from "./test-content.ts";
@@ -215,161 +212,6 @@ describe("instructors", () => {
     });
   });
 });
-
-describe("credentials", () => {
-  test("on the live site, only the confirmed ones show, in content order", () => {
-    assert.deepEqual(contentWith(validFiles).credentials(), {
-      heading: "Credentials",
-      notConfirmed: "(not confirmed yet)",
-      credentials: [
-        { credential: "US Coast Guard licensed captain", confirmed: true },
-        { credential: "Insured for every class", confirmed: true },
-      ],
-    });
-  });
-
-  test("on a preview, those not confirmed yet show too, marked so they can be highlighted", () => {
-    assert.deepEqual(contentWith(validFiles, { preview: true }).credentials(), {
-      heading: "Credentials",
-      notConfirmed: "(not confirmed yet)",
-      credentials: [
-        { credential: "US Coast Guard licensed captain", confirmed: true },
-        {
-          credential: "Background screened to work with kids",
-          confirmed: false,
-        },
-        { credential: "Insured for every class", confirmed: true },
-      ],
-    });
-  });
-
-  test("with none confirmed, the live site shows none", () => {
-    const content = withFiles({
-      "content/credentials.yaml": validCredentials.replaceAll(
-        "confirmed: true",
-        "confirmed: false",
-      ),
-    });
-
-    assert.deepEqual(content.credentials().credentials, []);
-  });
-
-  test("can be an empty list, written either way", () => {
-    for (const list of ["credentials: []", "credentials:"]) {
-      const content = withFiles({
-        "content/credentials.yaml": `heading: Credentials\nnotConfirmed: (not confirmed yet)\n${list}\n`,
-      });
-      assert.deepEqual(content.credentials().credentials, [], list);
-    }
-  });
-
-  describe("each must say whether it is confirmed, as true or false", () => {
-    for (const [written, message] of [
-      ["", /"credentials\.0\.confirmed" is missing\./],
-      [
-        "    confirmed: yes\n",
-        /"credentials\.0\.confirmed" must be true or false\./,
-      ],
-      [
-        '    confirmed: "true"\n',
-        /"credentials\.0\.confirmed" must be true or false\./,
-      ],
-    ] as const) {
-      test(JSON.stringify(written.trim() || "left out"), () => {
-        const content = withFiles({
-          "content/credentials.yaml": validCredentials.replace(
-            "    confirmed: true\n",
-            written,
-          ),
-        });
-        assert.throws(() => content.validate(), {
-          message: new RegExp(`credentials\\.yaml: ${message.source}`),
-        });
-      });
-    }
-  });
-});
-
-describe("telling the live site from a preview", () => {
-  test("only Netlify's deploy previews and branch deploys are previews", () => {
-    for (const [BUILD_CONTEXT, preview] of [
-      ["deploy-preview", true],
-      ["branch-deploy", true],
-      ["production", false],
-      ["dev", false],
-      ["Deploy-Preview", false],
-      ["", false],
-      [undefined, false],
-    ] as const) {
-      assert.equal(
-        contentOptionsFrom({ BUILD_CONTEXT }).preview,
-        preview,
-        String(BUILD_CONTEXT),
-      );
-    }
-  });
-
-  test("a production build fixes CONTEXT into the site, so the live server never shows an unconfirmed credential", async () => {
-    // As Netlify builds the live site: CONTEXT is "production" while
-    // next.config.ts is read, and the build writes BUILD_CONTEXT into the site.
-    const config = await nextConfigBuiltWith("production");
-    const options = contentOptionsFrom({ BUILD_CONTEXT: config.BUILD_CONTEXT });
-    assert.equal(config.BUILD_CONTEXT, "production");
-    assert.equal(options.preview, false);
-
-    const live = contentWith(validFiles, { preview: options.preview });
-    assert.ok(
-      live.credentials().credentials.every(({ confirmed }) => confirmed),
-    );
-    assert.doesNotMatch(
-      JSON.stringify(live.credentials()),
-      /Background screened/,
-    );
-  });
-
-  test("a deploy preview's build fixes CONTEXT into the site as a preview", async () => {
-    const config = await nextConfigBuiltWith("deploy-preview");
-    assert.equal(config.BUILD_CONTEXT, "deploy-preview");
-    assert.equal(
-      contentOptionsFrom({ BUILD_CONTEXT: config.BUILD_CONTEXT }).preview,
-      true,
-    );
-  });
-
-  test("a build with no CONTEXT, such as one on a laptop, counts as the live site", async () => {
-    const config = await nextConfigBuiltWith(undefined);
-    assert.equal(config.BUILD_CONTEXT, "");
-    assert.equal(
-      contentOptionsFrom({ BUILD_CONTEXT: config.BUILD_CONTEXT }).preview,
-      false,
-    );
-  });
-
-  test("the site's own content, read as the live site, shows only confirmed credentials", () => {
-    // These tests don't set BUILD_CONTEXT, as the live server may not.
-    assert.equal(process.env.BUILD_CONTEXT, undefined);
-    assert.ok(
-      siteContent.credentials().credentials.every(({ confirmed }) => confirmed),
-    );
-  });
-});
-
-/** The `env` next.config.ts gives the build when Netlify's CONTEXT is this. */
-async function nextConfigBuiltWith(context: string | undefined) {
-  const before = process.env.CONTEXT;
-  if (context === undefined) delete process.env.CONTEXT;
-  else process.env.CONTEXT = context;
-  try {
-    // A fresh copy of the file each time, read with this CONTEXT.
-    const { default: config } = await import(
-      `../../next.config.ts?context=${context}`
-    );
-    return config.env as Record<string, string>;
-  } finally {
-    if (before === undefined) delete process.env.CONTEXT;
-    else process.env.CONTEXT = before;
-  }
-}
 
 describe("words that depend on how many instructors there are", () => {
   test("use the one form for one instructor and the several form for more", () => {
