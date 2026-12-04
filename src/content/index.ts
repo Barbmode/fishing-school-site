@@ -11,8 +11,10 @@ import {
 } from "./errors.ts";
 import {
   homePageSchema,
+  notFoundPageSchema,
   siteSettingsSchema,
   type HomePage,
+  type NotFoundPage,
   type SchemaContext,
   type SiteSettings,
 } from "./schemas.ts";
@@ -23,7 +25,12 @@ export {
   splitPlaceholders,
   type TextPart,
 } from "./placeholders.ts";
-export type { HomePage, Photo, SiteSettings } from "./schemas.ts";
+export type {
+  HomePage,
+  NotFoundPage,
+  Photo,
+  SiteSettings,
+} from "./schemas.ts";
 
 export type ContentOptions = {
   /** The content folder. */
@@ -73,6 +80,8 @@ export function createContent({ dir, publicDir }: ContentOptions) {
   const loaders = {
     siteSettings: (): SiteSettings => load("site.yaml", siteSettingsSchema),
     homePage: (): HomePage => load("home.yaml", homePageSchema(context)),
+    notFoundPage: (): NotFoundPage =>
+      load("not-found.yaml", notFoundPageSchema),
   };
 
   return {

@@ -1,6 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ContentText } from "@/components/content-text";
+import { textLink } from "@/components/link-styles";
+import { content } from "@/content";
+
+export const metadata: Metadata = {
+  title: content.notFoundPage().title,
+};
+
 export default function NotFound() {
+  const { heading, message } = content.notFoundPage();
+
   return (
     <section
       aria-labelledby="not-found"
@@ -8,22 +19,19 @@ export default function NotFound() {
     >
       <div className="max-w-measure">
         <h1 id="not-found" className="text-display font-bold">
-          We can&apos;t find that page
+          <ContentText value={heading} />
         </h1>
         <p className="mt-stack text-lead">
-          The link may be out of date, or the address may have a typo.
+          <ContentText value={message} />
         </p>
         <ul className="mt-stack flex flex-col gap-tight">
           <li>
-            <Link href="/" className="inline-flex min-h-touch items-center underline">
+            <Link href="/" className={textLink}>
               Go to the home page
             </Link>
           </li>
           <li>
-            <Link
-              href="/classes"
-              className="inline-flex min-h-touch items-center underline"
-            >
+            <Link href="/classes" className={textLink}>
               See all our classes
             </Link>
           </li>

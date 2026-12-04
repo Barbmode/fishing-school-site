@@ -23,6 +23,12 @@ hideFromSearch: true
 emailCapture: false
 `;
 
+const validNotFound = `
+title: Page not found
+heading: We can't find that page
+message: The link may be out of date.
+`;
+
 const validHome = `
 headline: Learn to fish and run a boat on Tampa Bay
 supportingLine: Classes for adults, families and kids, taught by [SCHOOL NAME].
@@ -51,13 +57,14 @@ describe("content module", () => {
     const content = contentWith({
       "content/site.yaml": validSettings,
       "content/home.yaml": validHome,
+      "content/not-found.yaml": validNotFound,
     });
 
     assert.deepEqual(content.siteSettings(), {
       schoolName: "[SCHOOL NAME]",
       description: "Fishing and boating classes on Tampa Bay.",
       area: "Tampa Bay, Florida",
-      phone: { text: "(813) 555-0100", dial: "+18135550100" },
+      phone: { display: "(813) 555-0100", dial: "+18135550100" },
       email: "[EMAIL]",
       signUpUrl: "https://signup.example.com/school",
       merchandiseLine: "Add a school cap when you sign up.",
@@ -72,6 +79,16 @@ describe("content module", () => {
         description: "Students casting from a dock at sunrise",
         aspectRatio: { width: 4, height: 3 },
       },
+    });
+  });
+
+  test("loads the not-found page's words", () => {
+    const content = contentWith({ "content/not-found.yaml": validNotFound });
+
+    assert.deepEqual(content.notFoundPage(), {
+      title: "Page not found",
+      heading: "We can't find that page",
+      message: "The link may be out of date.",
     });
   });
 
@@ -163,6 +180,7 @@ describe("content module", () => {
     const content = contentWith({
       "content/site.yaml": validSettings.replace(/^email:.*$/m, ""),
       "content/home.yaml": validHome.replace(/^supportingLine:.*$/m, ""),
+      "content/not-found.yaml": validNotFound,
     });
 
     assert.throws(() => content.validate(), (error: unknown) => {
@@ -182,6 +200,7 @@ describe("content module", () => {
     const content = contentWith({
       "content/site.yaml": validSettings,
       "content/home.yaml": validHome,
+      "content/not-found.yaml": validNotFound,
     });
 
     assert.doesNotThrow(() => content.validate());
@@ -210,17 +229,17 @@ describe("content module", () => {
 
     test("is shown as written and dialled with its country code", () => {
       assert.deepEqual(phone("813.555.0100"), {
-        text: "813.555.0100",
+        display: "813.555.0100",
         dial: "+18135550100",
       });
       assert.deepEqual(phone("+1 813 555 0100"), {
-        text: "+1 813 555 0100",
+        display: "+1 813 555 0100",
         dial: "+18135550100",
       });
     });
 
     test("cannot be dialled while it is a placeholder", () => {
-      assert.deepEqual(phone("[PHONE]"), { text: "[PHONE]", dial: null });
+      assert.deepEqual(phone("[PHONE]"), { display: "[PHONE]", dial: null });
     });
 
     test("must include its area code", () => {
@@ -228,6 +247,11 @@ describe("content module", () => {
         message:
           /site\.yaml: "phone" must be a phone number with its area code, like \(813\) 555-0100, or a placeholder such as \[PHONE\]/,
       });
+    });
+
+    test("cannot have an area code starting with 0 or 1", () => {
+      assert.throws(() => phone("(113) 555-0100"), { message: /"phone" must be/ });
+      assert.throws(() => phone("(013) 555-0100"), { message: /"phone" must be/ });
     });
   });
 

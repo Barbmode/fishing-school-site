@@ -25,19 +25,21 @@ const emailOrPlaceholder = text.refine(
  */
 const phone = text
   .transform((value) => ({
-    text: value,
-    dial: isPlaceholder(value) ? null : dialable(value),
+    display: value,
+    dial: isPlaceholder(value) ? null : toDialNumber(value),
   }))
-  .refine((value) => isPlaceholder(value.text) || value.dial !== null, {
+  .refine((value) => isPlaceholder(value.display) || value.dial !== null, {
     error:
       "must be a phone number with its area code, like (813) 555-0100, or a placeholder such as [PHONE]",
   });
 
-function dialable(value: string) {
+/** The number to dial, or null if this isn't a US number with a real area code. */
+function toDialNumber(value: string) {
   const digits = value.replace(/\D/g, "");
-  if (digits.length === 10) return `+1${digits}`;
-  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
-  return null;
+  const national =
+    digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  // US area codes never start with 0 or 1.
+  return /^[2-9]\d{9}$/.test(national) ? `+1${national}` : null;
 }
 
 const aspectRatio = z
@@ -91,6 +93,14 @@ export const homePageSchema = (context: SchemaContext) =>
     hero: photo(context),
   });
 
+/** The words on the page shown for an unknown address. */
+export const notFoundPageSchema = z.strictObject({
+  title: text,
+  heading: text,
+  message: text,
+});
+
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
+export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type HomePage = z.infer<ReturnType<typeof homePageSchema>>;
 export type Photo = z.infer<ReturnType<typeof photo>>;

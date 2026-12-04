@@ -36,6 +36,7 @@ it and hands the page a typed object.
   sign-up switches). The phone number needs its area code so the footer can
   offer "Call" and "Text" links.
 - `content/home.yaml`: the home page headline, supporting line and hero photo.
+- `content/not-found.yaml`: the words on the page shown for an unknown address.
 
 Each file explains its own fields in comments at the top.
 
@@ -58,8 +59,9 @@ content/home.yaml: "hero.aspectRatio" must be written like "4:3".
 ```
 
 **Pages in the menu.** The header menu and the footer list the pages in
-`src/navigation.ts`. A page is added there when it is built, so no link on
-the site leads to "page not found".
+`src/navigation.ts`. A page is added there when it is built, so the menu and
+footer never link to "page not found". (The not-found page itself links to
+the classes list, which a later ticket builds.)
 
 **Design tokens.** Colours, type sizes, spacing, widths and corner radii are
 defined once, named by role, at the top of `src/app/globals.css`. Components

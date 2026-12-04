@@ -1,7 +1,8 @@
 import Link from "next/link";
 
+import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
-import { SeeAllDates } from "@/components/see-all-dates";
+import { solidButton } from "@/components/link-styles";
 import { SiteNav } from "@/components/site-nav";
 import { content } from "@/content";
 import { pages } from "@/navigation";
@@ -26,14 +27,16 @@ export function SiteHeader() {
             <li key={href}>
               <Link
                 href={href}
-                className="flex min-h-touch items-center hover:underline"
+                className="flex min-h-touch min-w-touch items-center hover:underline"
               >
                 {label}
               </Link>
             </li>
           ))}
           <li>
-            <SeeAllDates signUpUrl={signUpUrl} />
+            <ContentLink value={signUpUrl} className={solidButton}>
+              See all dates
+            </ContentLink>
           </li>
         </ul>
       </SiteNav>

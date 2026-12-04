@@ -81,6 +81,33 @@ test.describe("menu on a phone", () => {
     await expect(mainMenu(page).getByRole("link", { name: "Home" })).toBeHidden();
   });
 
+  test("hands focus back to the Menu button when a page is chosen by keyboard", async ({
+    page,
+  }) => {
+    // Leaving the not-found page reloads the whole page, which resets focus
+    // anyway, so this starts on a real page.
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL("/");
+    await expect(menuButton(page)).toBeFocused();
+  });
+
+  test("is closed after going back to the previous page", async ({ page }) => {
+    await page.goto("/no-such-page");
+    await menuButton(page).click();
+    await mainMenu(page).getByRole("link", { name: "Home" }).click();
+    await expect(page).toHaveURL("/");
+
+    await menuButton(page).click();
+    await page.goBack();
+
+    await expect(page).toHaveURL("/no-such-page");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("passes the automated accessibility scan with the menu open", async ({
     page,
   }) => {
@@ -141,15 +168,13 @@ test.describe("footer", () => {
 
       await expect(footer.getByText("Fixture Fishing School")).toBeVisible();
       await expect(footer.getByText("Tampa Bay, Florida")).toBeVisible();
-      await expect(footer.getByRole("link", { name: /Call/ })).toHaveAttribute(
-        "href",
-        "tel:+18135550100",
-      );
-      await expect(footer.getByRole("link", { name: /Text/ })).toHaveAttribute(
-        "href",
-        "sms:+18135550100",
-      );
-      await expect(footer.getByText("(813) 555-0100")).toBeVisible();
+      await expect(footer.getByText("Text or call (813) 555-0100")).toBeVisible();
+      await expect(
+        footer.getByRole("link", { name: "Call (813) 555-0100" }),
+      ).toHaveAttribute("href", "tel:+18135550100");
+      await expect(
+        footer.getByRole("link", { name: "Text (813) 555-0100" }),
+      ).toHaveAttribute("href", "sms:+18135550100");
       await expect(
         footer.getByRole("link", { name: "hello@example.com" }),
       ).toHaveAttribute("href", "mailto:hello@example.com");
@@ -172,8 +197,12 @@ test.describe("not-found page", () => {
     const response = await page.goto("/no-such-page");
     expect(response?.status()).toBe(404);
 
+    await expect(page).toHaveTitle("Fixture page not found");
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(
+      "Fixture heading for a missing page",
+    );
+    await expect(main.getByText("Fixture message for a missing page.")).toBeVisible();
     await expect(main.getByRole("link", { name: /home page/i })).toHaveAttribute(
       "href",
       "/",
@@ -222,6 +251,32 @@ test.describe("landmarks, skip link and headings", () => {
       levels.forEach((level, index) => {
         if (index > 0) expect(level).toBeLessThanOrEqual(levels[index - 1] + 1);
       });
+    });
+  }
+});
+
+test.describe("touch targets", () => {
+  for (const url of everyPage) {
+    test(`every link and button on ${url} is at least 44px each way`, async ({
+      page,
+    }, testInfo) => {
+      await page.goto(url);
+      if (onPhone(testInfo.project.name)) await menuButton(page).click();
+
+      const tooSmall = await page
+        .locator("a, button")
+        .evaluateAll((targets) =>
+          targets
+            .map((target) => ({
+              name: target.textContent?.trim(),
+              box: target.getBoundingClientRect(),
+            }))
+            // Skip what isn't on screen, such as the skip link until it has focus.
+            .filter(({ box }) => box.width > 1 && box.height > 1)
+            .filter(({ box }) => box.width < 44 || box.height < 44)
+            .map(({ name, box }) => `${name} (${box.width}x${box.height})`),
+        );
+      expect(tooSmall).toEqual([]);
     });
   }
 });

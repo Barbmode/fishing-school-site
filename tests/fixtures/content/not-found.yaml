@@ -1,0 +1,4 @@
+# Fixture not-found page for the tests. Not the real site's content.
+title: Fixture page not found
+heading: Fixture heading for a missing page
+message: Fixture message for a missing page.
