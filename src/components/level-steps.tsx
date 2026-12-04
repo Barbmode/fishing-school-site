@@ -13,13 +13,14 @@ type LevelStepsProps = {
 
 /**
  * The levels as numbered steps, in order, each with its number and name.
- * Side by side in one row on desktop, one under another on a phone.
+ * On desktop they sit side by side, three to a row; on a phone, one under
+ * another.
  */
 export function LevelSteps({ levels, headingLevel, children }: LevelStepsProps) {
   const Heading = `h${headingLevel}` as const;
 
   return (
-    <ol className="grid gap-stack desktop:auto-cols-fr desktop:grid-flow-col desktop:gap-gutter">
+    <ol className="grid gap-stack desktop:grid-cols-3 desktop:gap-gutter">
       {levels.map((level) => (
         <li
           key={level.number}

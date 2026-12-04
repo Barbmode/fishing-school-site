@@ -244,36 +244,39 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       );
       if (instructors) problems.push(...unknown);
 
-      // Without its level the subject can't be shown; the problem is reported.
-      if (!levels) return [];
-      const level = findLevel(subject.level, levels, {
-        classFile: file,
-        levelsFile,
-      });
-      if ("problem" in level) {
-        problems.push(level.problem);
-        return [];
-      }
-      const withInstructors = { ...subject, level: level.level, instructors: found };
+      const level = levels
+        ? findLevel(subject.level, levels, { classFile: file, levelsFile })
+        : null;
+      if (level && "problem" in level) problems.push(level.problem);
 
-      if (takeNext === undefined) return [withInstructors];
-      const next = subjects.find(({ slug }) => slug === takeNext);
+      let next: SubjectLink | undefined;
       if (takeNext === subject.slug) {
         problems.push({
           file,
           field: "takeNext",
           message: "names this subject itself; suggest a different one",
         });
-      } else if (!slugs.includes(takeNext)) {
+      } else if (takeNext !== undefined && !slugs.includes(takeNext)) {
         problems.push({
           file,
           field: "takeNext",
           message: `names "${takeNext}", but there is no such subject. Use one from the "subjects" list in ${list}: ${orList(slugs.filter((slug) => slug !== subject.slug))}`,
         });
-      } else if (next) {
-        return [{ ...withInstructors, takeNext: linkTo(next) }];
+      } else {
+        const suggested = subjects.find(({ slug }) => slug === takeNext);
+        next = suggested && linkTo(suggested);
       }
-      return [withInstructors];
+
+      // Without its level the subject can't be shown; the problem is reported.
+      if (!level || "problem" in level) return [];
+      return [
+        {
+          ...subject,
+          level: level.level,
+          instructors: found,
+          ...(next && { takeNext: next }),
+        },
+      ];
     });
 
     if (problems.length > 0) throw new ContentError(problems);

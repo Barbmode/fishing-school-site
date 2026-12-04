@@ -124,6 +124,46 @@ describe("the level a class counts toward", () => {
     });
   });
 
+  test("must be written without brackets, which would make it a placeholder", () => {
+    for (const written of ['"[2]"', "[2]"]) {
+      const content = contentWith({
+        ...validFiles,
+        "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]).replace(
+          "level: 1\n",
+          `level: ${written}\n`,
+        ),
+      });
+      assert.throws(() => content.validate(), {
+        name: "ContentError",
+        message:
+          /subjects\/gear\.yaml: "level" has its number in brackets\. Write the number alone, like 2\./,
+      });
+    }
+  });
+
+  test("left empty, says so", () => {
+    assert.throws(() => gearAt("").validate(), {
+      name: "ContentError",
+      message:
+        /subjects\/gear\.yaml: "level" is empty\. Give the number of the level this class counts toward/,
+    });
+  });
+
+  test("a problem with it doesn't hide a problem with what to take next", () => {
+    const content = contentWith({
+      ...validFiles,
+      "content/subjects/gear.yaml": `${subjectFile("Gear", ["adults"], ["sam"], 4)}takeNext: knots\n`,
+    });
+    assert.throws(
+      () => content.validate(),
+      (error: Error) => {
+        assert.match(error.message, /subjects\/gear\.yaml: "level" is 4/);
+        assert.match(error.message, /subjects\/gear\.yaml: "takeNext" names "knots"/);
+        return true;
+      },
+    );
+  });
+
   test("isn't checked while the levels file has a problem of its own, which is reported instead", () => {
     const content = contentWith({
       ...validFiles,

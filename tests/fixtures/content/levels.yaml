@@ -7,7 +7,7 @@ intro: Fixture intro to how levels work.
 onHome:
   heading: Fixture levels
   intro: Fixture intro to the levels on the home page.
-link: Fixture how levels work
+link: Fixture see how levels work
 classesHeading: Fixture classes that count toward it
 levels:
   - name: Fixture level one

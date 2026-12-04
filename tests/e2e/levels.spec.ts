@@ -34,7 +34,7 @@ const classLevels = [
   { slug: "conservation", countsToward: "[LEVEL]" },
 ];
 
-const levelsLink = "Fixture how levels work";
+const levelsLink = "Fixture see how levels work";
 const scanTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 const onPhone = (projectName: string) => projectName === "phone";
@@ -208,10 +208,7 @@ test.describe("the levels page", () => {
     await expectLaidOut(main(page), testInfo.project.name);
   });
 
-  test("fits a phone's screen with no sideways scrolling", async ({
-    page,
-  }, testInfo) => {
-    test.skip(!onPhone(testInfo.project.name), "phone layout");
+  test("fits the screen with no sideways scrolling", async ({ page }) => {
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );

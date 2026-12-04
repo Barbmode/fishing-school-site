@@ -302,6 +302,15 @@ const levelHint =
  * undecided. Whether a level has that number is checked against the levels.
  */
 const levelReference = z.unknown().transform((value, context) => {
+  const bracketed = bracketedNumber(value);
+  if (bracketed !== undefined) {
+    context.addIssue({
+      code: "custom",
+      input: value,
+      message: `has its number in brackets. Write the number alone, like ${bracketed}`,
+    });
+    return z.NEVER;
+  }
   if (typeof value === "string" && isPlaceholder(value.trim())) {
     return { placeholder: value.trim() };
   }
@@ -319,12 +328,26 @@ const levelReference = z.unknown().transform((value, context) => {
     message:
       value === undefined
         ? `is missing. Give ${levelHint}`
-        : value === null
+        : value === null || (typeof value === "string" && value.trim() === "")
           ? `is empty. Give ${levelHint}`
           : `must be ${levelHint}`,
   });
   return z.NEVER;
 });
+
+/**
+ * The number in a level written in brackets, such as "[2]", which would
+ * otherwise pass for a placeholder. Without quotes, YAML reads [2] as a
+ * list holding 2.
+ */
+function bracketedNumber(value: unknown) {
+  if (Array.isArray(value) && value.length === 1 && Number.isInteger(value[0])) {
+    return value[0] as number;
+  }
+  const match =
+    typeof value === "string" ? /^\[\s*(\d+)\s*\]$/.exec(value.trim()) : null;
+  return match ? Number(match[1]) : undefined;
+}
 
 /** A subject the school teaches, with the ways to take its class. Its file name is its slug. */
 export const subjectSchema = (context: SchemaContext) =>

@@ -26,8 +26,8 @@ classesHeading: Classes that count toward it
 # The levels, in order. The first is Level 1, the next Level 2, and so on;
 # the site numbers them. Each class's file says which level it counts toward
 # by this number, such as "level: 2", so moving a level changes its number.
-#   name: the level's name. The site shows it after its number, as
-#     "Level 1: <name>".
+#   name: the level's name. The home page and the levels page show it under
+#     its number ("Level 1"); class pages say "Counts toward Level 1: <name>".
 #   canDo: what a student can do after this level.
 # Not decided yet: the level names, and what a student can do after each.
 levels:

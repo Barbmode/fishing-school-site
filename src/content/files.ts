@@ -87,7 +87,9 @@ function unquotedPlaceholders(
       node.flow && node.range && node.items.length === 1
         ? source.slice(node.range[0], node.range[1]).trim()
         : "";
-    if (isPlaceholder(written)) {
+    // A number in brackets, such as a level's [2], is no placeholder: it is
+    // read as a list, and the field's own check says to drop the brackets.
+    if (isPlaceholder(written) && !/^\[\d+\]$/.test(written)) {
       return [{ field: field.join("."), placeholder: written }];
     }
     return node.items.flatMap((item, index) =>
