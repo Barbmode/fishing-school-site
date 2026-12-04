@@ -180,6 +180,13 @@ async function sitemapAddresses(request: APIRequestContext, site = "") {
   );
 }
 
+/** The lines of the robots file, each without spaces around it. */
+async function robotsLines(request: APIRequestContext, site = "") {
+  const response = await request.get(`${site}/robots.txt`);
+  expect(response.status()).toBe(200);
+  return (await response.text()).split("\n").map((line) => line.trim());
+}
+
 test.describe("the sitemap", () => {
   test("lists every page once, by its address in full, and no other", async ({
     request,
@@ -205,11 +212,7 @@ test.describe("while the site settings hide the site from search", () => {
   test("the robots file asks every search engine not to crawl any page", async ({
     request,
   }) => {
-    const response = await request.get("/robots.txt");
-    expect(response.status()).toBe(200);
-    const lines = (await response.text())
-      .split("\n")
-      .map((line) => line.trim());
+    const lines = await robotsLines(request);
 
     expect(lines).toContain("User-Agent: *");
     expect(lines).toContain("Disallow: /");
@@ -218,11 +221,10 @@ test.describe("while the site settings hide the site from search", () => {
 });
 
 test.describe("once the site settings show the site to search engines", () => {
-  // That build may not have the fixture report dated today; see
-  // serve-switches-flipped.ts.
-  const routes = everyRoute.filter(
-    (route) => route !== `/fishing-reports/${freshReport.slug}`,
-  );
+  // That build may not have the fixture report dated today, or may have one
+  // from an earlier run; see serve-switches-flipped.ts. So it is left out.
+  const freshRoute = `/fishing-reports/${freshReport.slug}`;
+  const routes = everyRoute.filter((route) => route !== freshRoute);
 
   for (const route of routes) {
     test(`${route} may be listed`, async ({ page }) => {
@@ -236,11 +238,7 @@ test.describe("once the site settings show the site to search engines", () => {
   test("the robots file lets every search engine crawl every page, and names the sitemap", async ({
     request,
   }) => {
-    const response = await request.get(`${shownToSearchSite}/robots.txt`);
-    expect(response.status()).toBe(200);
-    const lines = (await response.text())
-      .split("\n")
-      .map((line) => line.trim());
+    const lines = await robotsLines(request, shownToSearchSite);
 
     expect(lines).toContain("User-Agent: *");
     expect(lines).toContain("Allow: /");
@@ -248,9 +246,11 @@ test.describe("once the site settings show the site to search engines", () => {
     expect(lines).toContain(`Sitemap: ${inFull("/sitemap.xml")}`);
   });
 
-  test("the sitemap lists the same pages", async ({ request }) => {
+  test("the sitemap lists every page the same way", async ({ request }) => {
     const listed = await sitemapAddresses(request, shownToSearchSite);
 
-    expect(listed).toEqual(expect.arrayContaining(routes.map(inFull)));
+    expect(
+      listed.filter((address) => address !== inFull(freshRoute)).toSorted(),
+    ).toEqual(routes.map(inFull).toSorted());
   });
 });

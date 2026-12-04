@@ -196,7 +196,7 @@ test.describe("not-found page", () => {
   test("an unknown URL says so, with a link home and a link to the classes", async ({
     page,
   }) => {
-    const response = await page.goto("/no-such-page");
+    const response = await page.goto(unknownRoute);
     expect(response?.status()).toBe(404);
 
     await expect(page).toHaveTitle(
@@ -218,7 +218,7 @@ test.describe("not-found page", () => {
   });
 
   test("passes the automated accessibility scan", async ({ page }) => {
-    await page.goto("/no-such-page");
+    await page.goto(unknownRoute);
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();

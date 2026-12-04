@@ -400,8 +400,10 @@ Add each new one to `.env.example` and to this section.
   previews included, to the site's main address: its own domain once one is
   added, its netlify.app address until then. Don't set it on Netlify. Where
   it isn't set, such as on your own computer, it is `http://localhost:3000`.
-  The build writes it into the site, so it changes with the next deploy. The
-  browser tests set it to `https://fixture-school.example.com`.
+  The build writes it into the site, as `SITE_ADDRESS` (see
+  `next.config.ts`), so it changes with the next deploy; never set
+  `SITE_ADDRESS` yourself. The browser tests set `URL` to
+  `https://fixture-school.example.com`.
 - `EMAIL_SIGNUP_URL` (optional): where email sign-ups go, a web address
   starting with `https://` that takes a POST with the JSON body
   `{"email": "..."}` (see **Email sign-ups**). Set it on Netlify, in the
