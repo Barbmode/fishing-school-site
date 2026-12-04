@@ -16,6 +16,14 @@ photo:
   description: A student at the wheel of a boat
   aspectRatio: "4:3"
 
+# The level this class counts toward: its number in content/levels.yaml,
+# such as 1. Not decided yet, so it is a placeholder for now.
+level: "[LEVEL]"
+
+# Where this class meets: the id of a place in content/locations.yaml.
+# Not decided yet, so it is a placeholder for now.
+location: "[LOCATION]"
+
 # Who teaches this class: one or more instructors, each on a line starting
 # with "- ", by their id in content/instructors.yaml. The class page shows
 # them in this order.

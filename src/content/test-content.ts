@@ -124,7 +124,8 @@ takeNext:
  * A subject file with one class version for each audience given. Each runs
  * 3 hours from $95, and signs up at its own address on the sign-up platform.
  * Its class is taught by the instructors given, by id; by default Sam, the
- * first instructor in validInstructors.
+ * first instructor in validInstructors. It counts toward level 1 of
+ * validLevels, and meets at the ramp in validLocations.
  */
 export function subjectFile(
   name: string,
@@ -138,6 +139,8 @@ summary: One line about ${name}.
 photo:
   description: A photo of ${name}
   aspectRatio: "4:3"
+level: 1
+location: ramp
 instructors:
 ${instructors.map((id) => `  - ${id}`).join("\n")}
 versions:
@@ -218,6 +221,80 @@ topics:
         class: fishing
 `;
 
+/** Three levels, numbered 1 to 3. */
+export const validLevels = `
+title: How levels work
+intro: Classes build on each other.
+classesLabel: Classes that count toward it
+home:
+  heading: Levels
+  intro: Start at Level 1 and move up as you learn.
+  link: How levels work
+classPage:
+  countsToward: Counts toward
+  link: How levels work
+levels:
+  - number: 1
+    name: Deckhand
+    canDoAfter: Cast, tie a knot and land a fish.
+  - number: 2
+    name: First mate
+    canDoAfter: Plan a trip and handle the boat at the dock.
+  - number: 3
+    name: Captain
+    canDoAfter: Take a boat out on your own.
+`;
+
+/** Two places: the ramp, then the park. */
+export const validLocations = `
+title: Where we meet
+intro: Classes meet at these places.
+parkingLabel: Parking
+mapLink: Open in maps
+home:
+  heading: Where we meet
+  photo:
+    description: A map of the places where classes meet
+    aspectRatio: "3:2"
+  link: Directions and parking
+classPage:
+  heading: Where it meets
+  link: Directions and parking
+locations:
+  - id: ramp
+    name: Picnic Island boat ramp
+    address: 7409 Picnic Island Blvd, Tampa, FL 33616
+    parking: Free parking beside the ramp.
+  - id: park
+    name: Fort De Soto Park
+    address: 3500 Pinellas Bayway S, Tierra Verde, FL 33715
+    parking: Pay at the gate.
+`;
+
+/** The fishing reports' words. The content folder has no reports in it until a test adds some. */
+export const validFishingReportsWords = `
+title: Fishing reports
+intro: What we've seen on the water.
+noReports: No fishing reports yet.
+backLink: All fishing reports
+home:
+  heading: Fishing report
+  link: All fishing reports
+  showForDays: 45
+`;
+
+/** A fishing report file: its date, headline and photo, then its text. */
+export function reportFile(date: string, headline: string, body: string) {
+  return `---
+date: ${date}
+headline: ${headline}
+photo:
+  description: A photo for ${headline}
+  aspectRatio: "4:3"
+---
+${body}`;
+}
+
 /** A complete, valid content folder. */
 export const validFiles: Readonly<Record<string, string>> = {
   "content/site.yaml": validSettings,
@@ -229,6 +306,9 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/instructors.yaml": validInstructors,
   "content/about.yaml": validAbout,
   "content/questions.yaml": validQuestions,
+  "content/levels.yaml": validLevels,
+  "content/locations.yaml": validLocations,
+  "content/fishing-reports.yaml": validFishingReportsWords,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
     "families",

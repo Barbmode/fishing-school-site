@@ -1,0 +1,44 @@
+# Levels: how the classes build on each other. They show on the home page,
+# on the levels page (/levels), and on each class page as "Counts toward ...".
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+
+# The levels page: its title, a line or two under it, and the words above
+# each level's list of classes.
+title: Levels
+intro: Classes build on each other. Start at Level 1 and move up as you learn.
+classesLabel: Classes that count toward it
+
+# The home page's Levels section.
+#   heading: the line above it.
+#   intro: a short line under the heading.
+#   link: the words of the link to the levels page.
+home:
+  heading: Levels
+  intro: Classes build on each other. Start at Level 1 and move up as you learn.
+  link: How levels work
+
+# The line on each class page saying which level the class counts toward,
+# such as "Counts toward Level 1: [NAME]", then a link to the levels page.
+#   countsToward: the words before the level.
+#   link: the words of the link to the levels page.
+# Which level each class counts toward is in its file in content/subjects.
+classPage:
+  countsToward: Counts toward
+  link: How levels work
+
+# The levels, in order. Each has:
+#   number: 1 for the first level, 2 for the next, and so on, in order.
+#     A class's file names its level by this number.
+#   name: the level's name.
+#   canDoAfter: what a student can do after this level.
+# Not decided yet: how many levels, their names and what each one means.
+levels:
+  - number: 1
+    name: "[LEVEL 1 NAME]"
+    canDoAfter: "[WHAT A STUDENT CAN DO AFTER LEVEL 1]"
+  - number: 2
+    name: "[LEVEL 2 NAME]"
+    canDoAfter: "[WHAT A STUDENT CAN DO AFTER LEVEL 2]"
+  - number: 3
+    name: "[LEVEL 3 NAME]"
+    canDoAfter: "[WHAT A STUDENT CAN DO AFTER LEVEL 3]"
