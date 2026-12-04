@@ -12,24 +12,32 @@ import {
   type ContentProblem,
 } from "./errors.ts";
 import { readMarkdown, readYaml } from "./files.ts";
+import { credentialsToShow, findInstructors } from "./people.ts";
 import {
   placeholderList,
   placeholdersIn,
   type FoundPlaceholder,
 } from "./placeholders.ts";
+import { isPreviewBuild } from "./previews.ts";
 import {
+  aboutPageSchema,
   classPageSchema,
   classesPageSchema,
+  credentialsSchema,
   homePageSchema,
+  instructorsSchema,
   notFoundPageSchema,
   noticeSchema,
   siteSettingsSchema,
   subjectListSchema,
   subjectSchema,
+  type AboutPage,
   type ClassPage,
   type ClassesPage,
   type ClassesView,
+  type Credentials,
   type HomePage,
+  type Instructor,
   type NotFoundPage,
   type Notice,
   type SchemaContext,
@@ -39,6 +47,7 @@ import {
 
 export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
+export { forHowMany } from "./people.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
   isPlaceholder,
@@ -50,13 +59,18 @@ export {
 export {
   audiences,
   classesViews,
+  type AboutPage,
   type Audience,
   type ClassPage,
   type ClassesPage,
   type ClassesView,
   type ClassVersion,
+  type Credential,
+  type Credentials,
   type HomePage,
+  type Instructor,
   type NotFoundPage,
+  type OneOrSeveral,
   type Notice,
   type Photo,
   type SiteSettings,
@@ -72,6 +86,12 @@ export type ContentOptions = {
    * where photos can't be checked; they were checked when the site was built.
    */
   publicDir: string | null;
+  /**
+   * Whether the site is a preview, where credentials that are not confirmed
+   * yet show, highlighted, for the owner to check. The live site never shows
+   * them. See previews.ts.
+   */
+  preview: boolean;
 };
 
 /**
@@ -90,6 +110,7 @@ export function contentOptionsFrom(
     publicDir: isLiveServer(env)
       ? null
       : path.join(/* turbopackIgnore: true */ process.cwd(), "public"),
+    preview: isPreviewBuild(env.BUILD_CONTEXT),
   };
 }
 
@@ -109,7 +130,7 @@ function isLiveServer(env: Readonly<Record<string, string | undefined>>) {
 export type Content = ReturnType<typeof createContent>;
 
 /** Reads, validates and returns the site's content from one content folder. */
-export function createContent({ dir, publicDir }: ContentOptions) {
+export function createContent({ dir, publicDir, preview }: ContentOptions) {
   const context: SchemaContext = {
     photoExists: (src) =>
       publicDir === null || existsSync(path.join(publicDir, src)),
@@ -127,9 +148,15 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     return result.data;
   }
 
+  /** Everyone who teaches at the school, in content order. */
+  function loadInstructors(): Instructor[] {
+    return load("instructors.yaml", instructorsSchema(context)).instructors;
+  }
+
   /**
    * Every subject, in the order the classes list gives them. The list and the
-   * files in the subjects folder must match, so no subject is lost.
+   * files in the subjects folder must match, so no subject is lost. Each
+   * subject comes with the instructors its file names.
    */
   function loadSubjects(): Subject[] {
     const { subjects: slugs } = load("classes.yaml", subjectListSchema);
@@ -167,8 +194,30 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       }
     }
 
+    // Only once the instructors themselves load can a subject's be found.
+    let instructors: Instructor[] | null = null;
+    try {
+      instructors = loadInstructors();
+    } catch (error) {
+      if (!(error instanceof ContentError)) throw error;
+      problems.push(...error.problems);
+    }
+    const instructorsFile = displayPath(path.join(dir, "instructors.yaml"));
+    const withInstructors = subjects.map((subject) => {
+      const { found, problems: unknown } = findInstructors(
+        subject.instructors,
+        instructors ?? [],
+        {
+          classFile: displayPath(path.join(folder, `${subject.slug}.yaml`)),
+          instructorsFile,
+        },
+      );
+      if (instructors) problems.push(...unknown);
+      return { ...subject, instructors: found };
+    });
+
     if (problems.length > 0) throw new ContentError(problems);
-    return subjects;
+    return withInstructors;
   }
 
   /** One loader per kind of content. */
@@ -180,6 +229,20 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     classesPage: (): ClassesPage => load("classes.yaml", classesPageSchema),
     /** The words every class page shares. */
     classPage: (): ClassPage => load("class-page.yaml", classPageSchema),
+    aboutPage: (): AboutPage => load("about.yaml", aboutPageSchema),
+    instructors: loadInstructors,
+    /**
+     * The credentials to show, in content order: every confirmed one, and on
+     * a preview also those not confirmed yet, which show highlighted. The
+     * live site never gets one that is not confirmed.
+     */
+    credentials: (): Credentials => {
+      const { heading, credentials } = load(
+        "credentials.yaml",
+        credentialsSchema,
+      );
+      return { heading, credentials: credentialsToShow(credentials, { preview }) };
+    },
     /**
      * The subjects in one view of the classes list: every subject, or only
      * those with a class version for one audience.
@@ -308,4 +371,12 @@ function describeKey({ file, field, message }: ContentProblem) {
  * The site's content. Pages and components get content only through this
  * object; they never read content files themselves.
  */
-export const content: Content = createContent(contentOptionsFrom(process.env));
+export const content: Content = createContent(
+  contentOptionsFrom({
+    ...process.env,
+    // Written out in full so the build puts its own value here (see
+    // next.config.ts). A page the live server builds again on its own then
+    // shows the same credentials as the build did, whatever its environment.
+    BUILD_CONTEXT: process.env.BUILD_CONTEXT,
+  }),
+);

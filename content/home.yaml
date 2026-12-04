@@ -43,3 +43,21 @@ whosLearning:
 # is the "subjects" list in content/classes.yaml.
 whatWeTeach:
   heading: What we teach
+
+# "Who's teaching": a short block about who runs the school.
+#   heading: the line above it.
+#   text: two or three sentences about who runs the school.
+#   photo: the block's photo, such as the instructors on the water.
+#     description: what the photo shows, read aloud to people who can't see it.
+#     aspectRatio: the photo's shape, width:height, in quotes.
+#     src: the photo file in the public/photos folder, e.g. /photos/team.jpg.
+#          Leave it out until there is a photo; a labelled panel shows instead.
+#   aboutLink: the words of the link to the About us page.
+# The confirmed credentials from content/credentials.yaml show under the text.
+whosTeaching:
+  heading: Who's teaching
+  text: "[TWO OR THREE SENTENCES ABOUT WHO RUNS THE SCHOOL]"
+  photo:
+    description: "[INSTRUCTOR NAME] teaching a class on the water"
+    aspectRatio: "4:3"
+  aboutLink: More about us
