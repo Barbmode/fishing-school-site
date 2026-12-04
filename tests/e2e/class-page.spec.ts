@@ -183,8 +183,8 @@ function pickYourClass(page: Page) {
 
 /**
  * The sections below "Pick your class", in the spec's order, with their
- * fixture headings. Every class page has "Who teaches this class"; the
- * others only when the subject has them.
+ * fixture headings. Every class page has "Who teaches this class" and
+ * "Where it meets"; the others only when the subject has them.
  */
 const sections = {
   learn: "Fixture what you'll learn",
@@ -192,6 +192,7 @@ const sections = {
   provide: "Fixture what we provide",
   safety: "Fixture safety and weather",
   teaches: "Fixture who teaches this class",
+  where: "Fixture where it meets",
   questions: "Fixture questions about this class",
   next: "Fixture what to take next",
 } as const;
@@ -355,7 +356,7 @@ for (const { slug, name, versions, signUp: signUpBar, details } of subjects) {
     }) => {
       const tops = [(await box(pickYourClass(page))).y];
       for (const key of Object.keys(sections) as (keyof typeof sections)[]) {
-        if (key === "teaches" || details[key]) {
+        if (key === "teaches" || key === "where" || details[key]) {
           tops.push((await box(section(page, key))).y);
         }
       }

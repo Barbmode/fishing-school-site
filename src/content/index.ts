@@ -13,6 +13,7 @@ import {
 import { readMarkdown, readYaml } from "./files.ts";
 import { findLevel, levelsWithClasses } from "./levels.ts";
 import { findInstructors } from "./people.ts";
+import { findLocation } from "./places.ts";
 import {
   placeholderList,
   placeholdersIn,
@@ -25,6 +26,7 @@ import {
   homePageSchema,
   instructorsSchema,
   levelsSchema,
+  locationsSchema,
   notFoundPageSchema,
   noticeSchema,
   questionsSchema,
@@ -38,6 +40,8 @@ import {
   type HomePage,
   type Instructor,
   type LevelsPage,
+  type Location,
+  type LocationsPage,
   type NotFoundPage,
   type Notice,
   type Question,
@@ -74,6 +78,8 @@ export {
   type Instructor,
   type Level,
   type LevelsPage,
+  type Location,
+  type LocationsPage,
   type NotFoundPage,
   type OneOrSeveral,
   type Notice,
@@ -186,10 +192,16 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     return load("levels.yaml", levelsSchema);
   }
 
+  /** The places where classes meet, in order, and the words that go with them. */
+  function loadLocations() {
+    return load("locations.yaml", locationsSchema(context));
+  }
+
   /**
    * Every subject, in the order the classes list gives them. The list and the
    * files in the subjects folder must match, so no subject is lost. Each
-   * subject comes with the instructors its file names, and its level.
+   * subject comes with the instructors its file names, its level and where
+   * it meets.
    */
   function loadSubjects(): Subject[] {
     const { subjects: slugs } = load("classes.yaml", subjectListSchema);
@@ -224,12 +236,14 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       }
     }
 
-    // Only once the instructors and levels themselves load can a subject's
-    // be found.
+    // Only once the instructors, levels and places themselves load can a
+    // subject's be found.
     const instructors = loadOrNote(loadInstructors, problems);
     const levels = loadOrNote(loadLevels, problems)?.levels ?? null;
+    const locations = loadOrNote(loadLocations, problems)?.locations ?? null;
     const instructorsFile = displayPath(path.join(dir, "instructors.yaml"));
     const levelsFile = displayPath(path.join(dir, "levels.yaml"));
+    const locationsFile = displayPath(path.join(dir, "locations.yaml"));
     const linked = subjects.map(({ takeNext, ...subject }): Subject => {
       const file = displayPath(path.join(folder, `${subject.slug}.yaml`));
       const { found, problems: unknown } = findInstructors(
@@ -243,10 +257,16 @@ export function createContent({ dir, publicDir }: ContentOptions) {
         levelsFile,
       });
       if (levels) problems.push(...level.problems);
+      const location = findLocation(subject.location, locations ?? [], {
+        classFile: file,
+        locationsFile,
+      });
+      if (locations) problems.push(...location.problems);
       const withReferences = {
         ...subject,
         instructors: found,
         level: level.found,
+        location: location.found,
       };
 
       if (takeNext === undefined) return withReferences;
@@ -307,6 +327,14 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     },
     /** The levels in order, each with the classes that count toward it. */
     levels: () => levelsWithClasses(loadLevels().levels, loadSubjects()),
+    /** The words that go with the places on Where we meet, the home page and class pages. */
+    locationsPage: (): LocationsPage => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { locations, ...words } = loadLocations();
+      return words;
+    },
+    /** The places where classes meet, in order. */
+    locations: (): Location[] => loadLocations().locations,
     /**
      * The subjects in one view of the classes list: every subject, or only
      * those with a class version for one audience.

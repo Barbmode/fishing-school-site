@@ -68,7 +68,7 @@ it and hands the page a typed object.
   Below "Pick your class", the page shows the subject's lists, each under
   its own heading: `whatYoullLearn`, `whatToBring` and `whatWeProvide` (side
   by side on a computer screen) and `safetyAndWeather`. Then come the
-  instructors, then the questions about the class from
+  instructors, where the class meets, then the questions about the class from
   `content/questions.yaml`, and last `takeNext`, which names one other
   subject to suggest next, by its name in the `subjects` list, such as
   `running-a-boat`; the build fails if no subject has that name. A list or
@@ -79,6 +79,11 @@ it and hands the page a typed object.
   toward, from `level`: the level's number in `content/levels.yaml`, such as
   `1`, or a placeholder such as `"[LEVEL]"` until that is decided. A number
   with no level fails the build, and the message lists the levels there are.
+
+  Where it meets comes from `location`: the id of a place in
+  `content/locations.yaml`, or a placeholder such as `"[LOCATION]"` until
+  that is decided. An id that isn't there fails the build, and the message
+  lists the ids there are.
 - `content/class-page.yaml`: the words every class page shares: the "Pick
   your class" heading, and what each group's version is called ("Adult
   class", "Family day", "Kids' camp") with one line on who it is for. The
@@ -113,6 +118,17 @@ it and hands the page a typed object.
   words above each level's classes; the home page's Levels heading, intro and
   link words; and the class pages' "Counts toward" line and its link words.
   The levels page lists under each level the classes that count toward it.
+- `content/locations.yaml`: the places where classes meet, in the order the
+  Where we meet page (`/where-we-meet`) shows them. Each has an `id` (how the
+  subject files name it; it never shows on the site), a `name`, an `address`
+  and a `parking` note. The page links each place to the visitor's maps app
+  at its address (Google Maps' own link, which opens its app on a phone that
+  has it and its website elsewhere); there is no map on the page itself.
+  While any of an address is a placeholder, that place has no maps link yet.
+  The file also has the words that go with the places: the page's title,
+  intro, parking label and maps link words; the home page's "Where we meet"
+  heading, map or photo slot and link words; and the class pages' "Where it
+  meets" heading and link words.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last

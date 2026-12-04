@@ -125,7 +125,7 @@ takeNext:
  * 3 hours from $95, and signs up at its own address on the sign-up platform.
  * Its class is taught by the instructors given, by id; by default Sam, the
  * first instructor in validInstructors. It counts toward level 1 of
- * validLevels.
+ * validLevels, and meets at the ramp in validLocations.
  */
 export function subjectFile(
   name: string,
@@ -140,6 +140,7 @@ photo:
   description: A photo of ${name}
   aspectRatio: "4:3"
 level: 1
+location: ramp
 instructors:
 ${instructors.map((id) => `  - ${id}`).join("\n")}
 versions:
@@ -244,6 +245,32 @@ levels:
     canDoAfter: Take a boat out on your own.
 `;
 
+/** Two places: the ramp, then the park. */
+export const validLocations = `
+title: Where we meet
+intro: Classes meet at these places.
+parkingLabel: Parking
+mapLink: Open in maps
+home:
+  heading: Where we meet
+  photo:
+    description: A map of the places where classes meet
+    aspectRatio: "3:2"
+  link: Directions and parking
+classPage:
+  heading: Where it meets
+  link: Directions and parking
+locations:
+  - id: ramp
+    name: Picnic Island boat ramp
+    address: 7409 Picnic Island Blvd, Tampa, FL 33616
+    parking: Free parking beside the ramp.
+  - id: park
+    name: Fort De Soto Park
+    address: 3500 Pinellas Bayway S, Tierra Verde, FL 33715
+    parking: Pay at the gate.
+`;
+
 /** A complete, valid content folder. */
 export const validFiles: Readonly<Record<string, string>> = {
   "content/site.yaml": validSettings,
@@ -256,6 +283,7 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/about.yaml": validAbout,
   "content/questions.yaml": validQuestions,
   "content/levels.yaml": validLevels,
+  "content/locations.yaml": validLocations,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
     "families",

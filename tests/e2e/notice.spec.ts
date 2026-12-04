@@ -20,6 +20,7 @@ const everyPage = [
   "/about",
   "/questions",
   "/levels",
+  "/where-we-meet",
   "/no-such-page",
 ];
 

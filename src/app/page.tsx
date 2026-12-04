@@ -6,6 +6,7 @@ import { LevelsSection } from "@/components/levels-section";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
 import { SubjectTiles } from "@/components/subject-tiles";
+import { WhereWeMeetSection } from "@/components/where-we-meet-section";
 import { WhosTeaching } from "@/components/whos-teaching";
 import { content } from "@/content";
 
@@ -67,6 +68,8 @@ export default function Home() {
       <LevelsSection />
 
       <WhosTeaching />
+
+      <WhereWeMeetSection />
 
       <CommonQuestions />
     </>

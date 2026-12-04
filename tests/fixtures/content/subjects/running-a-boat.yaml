@@ -7,6 +7,7 @@ photo:
   description: Fixture photo for running a boat
   aspectRatio: "4:3"
 level: 2
+location: fixture-ramp
 instructors:
   - ana
 versions:

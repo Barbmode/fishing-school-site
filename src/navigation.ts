@@ -9,6 +9,9 @@ export const questionsHref = "/questions";
 /** The levels page: each level, and the classes that count toward it. */
 export const levelsHref = "/levels";
 
+/** The Where we meet page: each place classes meet, with directions and parking. */
+export const whereWeMeetHref = "/where-we-meet";
+
 /**
  * The site's pages, in menu order. The header menu and the footer both list
  * these. When a page is built, add it here; until then it stays out, so no
@@ -20,6 +23,7 @@ export const pages: readonly { href: string; label: string }[] = [
   { href: "/classes", label: "Classes" },
   { href: levelsHref, label: "Levels" },
   { href: aboutHref, label: "About us" },
+  { href: whereWeMeetHref, label: "Where we meet" },
   { href: questionsHref, label: "Questions" },
 ];
 
@@ -41,4 +45,26 @@ export function levelHref(number: number) {
 /** The id of one level on the levels page, the part after `#` in its link. */
 export function levelId(number: number) {
   return `level-${number}`;
+}
+
+/** Where one place is on the Where we meet page: `/where-we-meet#place-picnic-island`. */
+export function placeHref(id: string) {
+  return `${whereWeMeetHref}#${placeId(id)}`;
+}
+
+/**
+ * The id of one place on the Where we meet page, the part after `#` in its
+ * link. Prefixed, so a place's id can't clash with another on the page.
+ */
+export function placeId(id: string) {
+  return `place-${id}`;
+}
+
+/**
+ * A link that opens the visitor's maps app at an address: Google Maps' own
+ * link for searching a place, which opens its app on a phone that has it,
+ * and its website anywhere else.
+ */
+export function mapsHref(address: string) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }

@@ -1,0 +1,54 @@
+# Where we meet: the places where classes meet. They show on the Where we
+# meet page (/where-we-meet), on the home page, and on each class page as
+# "Where it meets".
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+
+# The Where we meet page: its title, a line or two under it, the word before
+# each place's parking note, and the words of each place's link that opens
+# the visitor's maps app at its address.
+title: Where we meet
+intro: Classes meet at these places. Each class page says which one.
+parkingLabel: Parking
+mapLink: Open in maps
+
+# The home page's "Where we meet" section.
+#   heading: the line above it.
+#   photo: a map or a photo of where classes meet.
+#     description: what it shows, read aloud to people who can't see it.
+#     aspectRatio: its shape, width:height, in quotes.
+#     src: the photo file in the public/photos folder, e.g. /photos/map.jpg.
+#          Leave it out until there is one; a labelled panel shows instead.
+#   link: the words of the link to the Where we meet page.
+home:
+  heading: Where we meet
+  photo:
+    description: A map of the ramps, parks and marinas where classes meet
+    aspectRatio: "3:2"
+  link: Directions and parking
+
+# "Where it meets" on each class page, then a link to the place on the Where
+# we meet page. Which place each class meets is in its file in
+# content/subjects.
+#   heading: the line above it.
+#   link: the words of the link.
+classPage:
+  heading: Where it meets
+  link: Directions and parking
+
+# The places, in the order the Where we meet page shows them. Each has:
+#   id: how a class's file names this place, in small letters, numbers and
+#     hyphens, such as picnic-island. It never shows on the site.
+#   name: the place's name, such as "Picnic Island boat ramp".
+#   address: its street address. The "Open in maps" link opens the visitor's
+#     maps app at this address, so write it as you would type it into one.
+#   parking: a line about where to park.
+# Not decided yet: where classes meet.
+locations:
+  - id: location-1
+    name: "[LOCATION 1]"
+    address: "[ADDRESS: LOCATION 1]"
+    parking: "[PARKING: LOCATION 1]"
+  - id: location-2
+    name: "[LOCATION 2]"
+    address: "[ADDRESS: LOCATION 2]"
+    parking: "[PARKING: LOCATION 2]"

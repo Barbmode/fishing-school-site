@@ -34,6 +34,12 @@ describe("subjects and class versions", () => {
         name: "Deckhand",
         canDoAfter: "Cast, tie a knot and land a fish.",
       },
+      location: {
+        id: "ramp",
+        name: "Picnic Island boat ramp",
+        address: "7409 Picnic Island Blvd, Tampa, FL 33616",
+        parking: "Free parking beside the ramp.",
+      },
       versions: [
         {
           audience: "adults",

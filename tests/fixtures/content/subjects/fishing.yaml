@@ -8,6 +8,7 @@ photo:
   description: Fixture photo for fishing
   aspectRatio: "4:3"
 level: 1
+location: fixture-ramp
 instructors:
   - ana
   - ben

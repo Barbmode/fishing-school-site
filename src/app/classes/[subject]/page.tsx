@@ -11,6 +11,7 @@ import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
 import { SignUpBox } from "@/components/sign-up-box";
 import { TakeNext } from "@/components/take-next";
+import { WhereItMeets } from "@/components/where-it-meets";
 import { WhoTeaches } from "@/components/who-teaches";
 import { content } from "@/content";
 import { classesViewHref } from "@/navigation";
@@ -49,6 +50,7 @@ export default async function ClassPage(props: ClassPageProps) {
     safetyAndWeather,
     instructors,
     level,
+    location,
     takeNext,
   } = await subjectFor(props);
   const words = content.classPage();
@@ -130,6 +132,7 @@ export default async function ClassPage(props: ClassPageProps) {
           className="mt-section"
         />
         <WhoTeaches instructors={instructors} />
+        <WhereItMeets location={location} />
         <ClassQuestions slug={slug} />
         {takeNext && (
           <TakeNext
