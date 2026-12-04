@@ -23,3 +23,23 @@ export const laterPort = 3101;
 export const laterNow = "3000-01-01T00:06:00-05:00";
 
 export const laterSite = `http://localhost:${laterPort}`;
+
+/**
+ * The site with email capture switched off: a build of a copy of the
+ * fixture content with only that changed (see serve-email-capture-off.ts).
+ * The fixture content switches it on.
+ */
+export const emailCaptureOffPort = 3102;
+export const emailCaptureOffSite = `http://localhost:${emailCaptureOffPort}`;
+
+/**
+ * Where the site sends email sign-ups in the tests, as EMAIL_SIGNUP_URL: a
+ * stub that keeps what it is sent (see stub-signup-destination.ts). The
+ * site as it is today and the site with email capture switched off are
+ * given it. The site on a later day isn't, so it has nowhere to send them.
+ */
+export const signupDestinationPort = 3103;
+export const signupDestination = `http://localhost:${signupDestinationPort}`;
+
+/** What the stub destination was sent, as GET /received lists it. */
+export type ReceivedSignup = { contentType: string; body: unknown };

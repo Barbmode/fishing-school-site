@@ -1,8 +1,14 @@
 import type { Nodes, Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
+import type { z } from "zod";
 
-import type { ContentProblem } from "./errors.ts";
+import {
+  ContentError,
+  problemsFromIssues,
+  type ContentProblem,
+} from "./errors.ts";
+import { readMarkdown } from "./files.ts";
 
 /**
  * Long text in content, such as a fishing report, is written in Markdown:
@@ -105,4 +111,55 @@ export function firstLines(tree: MarkdownText) {
   const first =
     tree.children.find(({ type }) => type === "paragraph") ?? tree.children[0];
   return first ? toString(first).replace(/\s+/g, " ").trim() : "";
+}
+
+/**
+ * A Markdown content file with front matter, such as a fishing report or a
+ * policy: its front matter, checked by `schema`, and its text, read for the
+ * site to draw. Null, with every problem found, when the file is missing,
+ * has no front matter, or its front matter or text is wrong or empty. The
+ * two messages say what to do about the last two, for this kind of file.
+ */
+export function readMarkdownFile<Schema extends z.ZodType>(
+  file: string,
+  shown: string,
+  {
+    schema,
+    noFrontMatter,
+    noText,
+  }: { schema: Schema; noFrontMatter: string; noText: string },
+): {
+  found: { frontMatter: z.output<Schema>; text: MarkdownText } | null;
+  problems: ContentProblem[];
+} {
+  let read;
+  try {
+    read = readMarkdown(file, shown);
+  } catch (error) {
+    if (!(error instanceof ContentError)) throw error;
+    return { found: null, problems: error.problems };
+  }
+  const { frontMatter, body, bodyLine } = read;
+
+  if (frontMatter === undefined) {
+    return { found: null, problems: [{ file: shown, message: noFrontMatter }] };
+  }
+
+  const problems: ContentProblem[] = [];
+  const result = schema.safeParse(frontMatter, { reportInput: true });
+  if (!result.success) {
+    problems.push(...problemsFromIssues(shown, result.error.issues));
+  }
+  const text = readMarkdownText(body, {
+    file: shown,
+    field: "body",
+    firstLine: bodyLine,
+  });
+  problems.push(...text.problems);
+  if (isEmpty(text.tree)) {
+    problems.push({ file: shown, field: "body", message: noText });
+  }
+
+  if (!result.success || problems.length > 0) return { found: null, problems };
+  return { found: { frontMatter: result.data, text: text.tree }, problems: [] };
 }

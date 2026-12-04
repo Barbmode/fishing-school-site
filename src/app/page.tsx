@@ -6,6 +6,7 @@ import { FishingReportTeaser } from "@/components/fishing-report-teaser";
 import { LevelsSection } from "@/components/levels-section";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
+import { PickADate } from "@/components/pick-a-date";
 import { SubjectTiles } from "@/components/subject-tiles";
 import { WhereWeMeetSection } from "@/components/where-we-meet-section";
 import { WhosTeaching } from "@/components/whos-teaching";
@@ -79,6 +80,8 @@ export default function Home() {
       <WhereWeMeetSection />
 
       <CommonQuestions />
+
+      <PickADate />
     </>
   );
 }

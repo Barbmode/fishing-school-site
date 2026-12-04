@@ -1,0 +1,21 @@
+# The contact page (/contact).
+# Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
+#
+# The phone number and email address are not here: they are in
+# content/site.yaml, so the footer shows the same ones. Once the phone number
+# is real, the page offers "Call" and "Text" buttons that open the visitor's
+# phone or messages app.
+
+# The big line at the top of the page, also the browser tab's title.
+title: Contact us
+
+# One line under the title.
+intro: Text, call or email us with any question about our classes.
+
+# The heading over the phone number.
+phone:
+  heading: Text or call
+
+# The heading over the email address.
+email:
+  heading: Email

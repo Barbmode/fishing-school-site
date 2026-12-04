@@ -1,0 +1,10 @@
+# Fixture email capture words for the tests. Not the real site's content.
+# The browser tests build the fixture site with it switched on (site.yaml),
+# and a copy with it switched off (tests/e2e/serve-email-capture-off.ts).
+heading: Fixture hear about new dates
+text: Fixture line about leaving an email when no date works.
+label: Fixture email address
+privacyLine: Fixture line about how we use your email and how to unsubscribe, from [ATTORNEY].
+privacyLink: Fixture privacy policy
+confirmation: Fixture thanks, we'll email you about new dates.
+failure: Fixture sorry, that didn't work. Please try again.

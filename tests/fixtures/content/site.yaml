@@ -7,4 +7,4 @@ email: hello@example.com
 signUpUrl: "https://signup.example.com/fixture-school"
 merchandiseLine: Fixture merchandise line about caps at sign-up.
 hideFromSearch: true
-emailCapture: false
+emailCapture: true

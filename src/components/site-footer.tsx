@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
 import { textLink } from "@/components/link-styles";
-import { content, type SiteSettings } from "@/content";
+import { PhoneLinks } from "@/components/phone-links";
+import { content } from "@/content";
 import { pages } from "@/navigation";
 
 export function SiteFooter() {
@@ -23,7 +24,14 @@ export function SiteFooter() {
         </div>
 
         <address className="flex flex-col gap-tight not-italic">
-          <PhoneNumber phone={phone} />
+          <p>
+            Text or call <ContentText value={phone.display} />
+          </p>
+          <PhoneLinks
+            phone={phone}
+            className="flex gap-gutter"
+            linkClassName={textLink}
+          />
           <p>
             <ContentLink
               value={email}
@@ -50,29 +58,5 @@ export function SiteFooter() {
         </p>
       </div>
     </footer>
-  );
-}
-
-/** "Text or call" and the number, with call and text links once the number is real. */
-function PhoneNumber({ phone }: { phone: SiteSettings["phone"] }) {
-  // Screen readers hear each link on its own, so its name carries the number.
-  const number = <span className="sr-only"> {phone.display}</span>;
-
-  return (
-    <>
-      <p>
-        Text or call <ContentText value={phone.display} />
-      </p>
-      {phone.dial && (
-        <p className="flex gap-gutter">
-          <a href={`tel:${phone.dial}`} className={textLink}>
-            Call{number}
-          </a>
-          <a href={`sms:${phone.dial}`} className={textLink}>
-            Text{number}
-          </a>
-        </p>
-      )}
-    </>
   );
 }

@@ -1,0 +1,32 @@
+# The "Email me new dates" form, beside "Pick a date" near the end of the home
+# page, for visitors who find no date that works.
+# Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
+#
+# It only shows while "emailCapture" is true in content/site.yaml, and it
+# only works once the site's EMAIL_SIGNUP_URL is set on Netlify (see the
+# README). It asks for an email address and nothing else. These words are
+# checked even while it is switched off, so switching it on can't break the
+# site.
+
+# The line above the form.
+heading: Hear about new dates
+
+# One line under the heading.
+text: No date that works? Leave your email and we'll let you know when new classes open.
+
+# The label on the email field.
+label: Email address
+
+# Under the form: how we use the email address and how to unsubscribe. The
+# wording comes from the attorney.
+privacyLine: "[EMAIL SIGN-UP LINE FROM THE ATTORNEY: HOW WE USE YOUR EMAIL, AND HOW TO UNSUBSCRIBE]"
+
+# The words of the link, after that line, to the privacy policy on the
+# policies page.
+privacyLink: Read our privacy policy
+
+# What the form says once the email address is sent.
+confirmation: Thanks. We'll email you when new dates open.
+
+# What the form says when the email address couldn't be sent.
+failure: Sorry, we couldn't sign you up just now. Please try again in a few minutes, or text or call us.

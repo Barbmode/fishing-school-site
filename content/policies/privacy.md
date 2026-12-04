@@ -1,0 +1,4 @@
+---
+title: Privacy
+---
+[PRIVACY POLICY WORDING FROM THE ATTORNEY]

@@ -1,13 +1,21 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { laterNow, laterPort, todayPort as port } from "./tests/e2e/servers";
+import {
+  emailCaptureOffPort,
+  laterNow,
+  laterPort,
+  signupDestination,
+  signupDestinationPort,
+  todayPort as port,
+} from "./tests/e2e/servers";
 
 const fixtureContent = "tests/fixtures/content";
 
 /**
  * Browser tests run against the built site, built from the fixture content in
  * tests/fixtures/content, at a phone size and a desktop size. A second server
- * serves the same build as it will be on a later day (see tests/e2e/servers.ts).
+ * serves the same build as it will be on a later day, and a third a build
+ * with email capture switched off (see tests/e2e/servers.ts).
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -28,14 +36,32 @@ export default defineConfig({
       },
     },
   ],
-  // Started in this order, each once the one before is ready: the second
-  // serves a copy of the build the first makes.
+  // Started in this order, each once the one before is ready. The site with
+  // email capture switched off is built before the main build, in the same
+  // .next folder, and serves a copy of it. The later day serves a copy of
+  // the main build.
   webServer: [
+    {
+      command: `node tests/e2e/stub-signup-destination.ts ${signupDestinationPort}`,
+      port: signupDestinationPort,
+      reuseExistingServer: false,
+      timeout: 10_000,
+    },
+    {
+      command: `node tests/e2e/serve-email-capture-off.ts ${emailCaptureOffPort}`,
+      env: { CONTENT_DIR: fixtureContent, EMAIL_SIGNUP_URL: signupDestination },
+      // Waits for the port, not a page, so no page is built before a test asks.
+      port: emailCaptureOffPort,
+      reuseExistingServer: false,
+      timeout: 300_000,
+      // Lets it remove its copy of the build.
+      gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
+    },
     {
       // First the fixture fishing report dated today (see
       // tests/e2e/fresh-report.ts), so the build has it.
       command: `node tests/e2e/write-fresh-report.ts && next build && next start --port ${port}`,
-      env: { CONTENT_DIR: fixtureContent },
+      env: { CONTENT_DIR: fixtureContent, EMAIL_SIGNUP_URL: signupDestination },
       url: `http://localhost:${port}`,
       reuseExistingServer: false,
       timeout: 300_000,

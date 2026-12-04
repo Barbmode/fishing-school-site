@@ -159,6 +159,8 @@ export const homePageSchema = (context: SchemaContext) =>
       }),
     }),
     whatWeTeach: z.strictObject({ heading: text }),
+    /** Near the end of the page: one line, then the "See all dates" button. */
+    pickADate: z.strictObject({ heading: text, text }),
     hero: photo(context),
     whosTeaching: z.strictObject({
       heading: text,
@@ -746,6 +748,42 @@ export const fishingReportsPageSchema = z.strictObject({
   }),
 });
 
+/**
+ * The contact page's words. The phone number and email address themselves
+ * are site settings, so the footer shows the same ones.
+ */
+export const contactPageSchema = z.strictObject({
+  title: text,
+  intro: text,
+  phone: z.strictObject({ heading: text }),
+  email: z.strictObject({ heading: text }),
+});
+
+/**
+ * The words of the "Email me new dates" form, which sits beside "Pick a date"
+ * on the home page while the emailCapture site setting switches it on. They
+ * are checked while it is off too, so switching it on can't break the site.
+ */
+export const emailCaptureSchema = z.strictObject({
+  heading: text,
+  text,
+  label: text,
+  /** How the email address is used and how to unsubscribe. */
+  privacyLine: text,
+  /** The words of the link to the privacy policy. */
+  privacyLink: text,
+  /** What the form says once the address is sent. */
+  confirmation: text,
+  /** What the form says when the address couldn't be sent. */
+  failure: text,
+});
+
+/** The policies page's words. The policies themselves are in content/policies. */
+export const policiesPageSchema = z.strictObject({ title: text, intro: text });
+
+/** A policy's front matter: its title. Its text is the rest of the file, in Markdown. */
+export const policySchema = z.strictObject({ title: text });
+
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type Notice = NonNullable<z.infer<typeof noticeSchema>>;
@@ -782,6 +820,9 @@ export type LocationsPage = Omit<
   "locations"
 >;
 export type FishingReportsPage = z.infer<typeof fishingReportsPageSchema>;
+export type ContactPage = z.infer<typeof contactPageSchema>;
+export type EmailCapture = z.infer<typeof emailCaptureSchema>;
+export type PoliciesPage = z.infer<typeof policiesPageSchema>;
 export type OneOrSeveral = z.infer<typeof oneOrSeveral>;
 export type Instructor = z.infer<ReturnType<typeof instructor>>;
 export type AboutPage = z.infer<typeof aboutPageSchema>;

@@ -55,6 +55,10 @@ describe("content module", () => {
         },
       },
       whatWeTeach: { heading: "What we teach" },
+      pickADate: {
+        heading: "Pick a date",
+        text: "See every class we have coming up, and sign up.",
+      },
       hero: {
         description: "Students casting from a dock at sunrise",
         aspectRatio: { width: 4, height: 3 },

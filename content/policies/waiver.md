@@ -1,0 +1,4 @@
+---
+title: Waiver
+---
+[WAIVER WORDING FROM THE ATTORNEY]

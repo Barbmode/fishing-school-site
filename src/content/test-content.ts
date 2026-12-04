@@ -51,6 +51,9 @@ whosLearning:
       ageRange: "[AGES]"
 whatWeTeach:
   heading: What we teach
+pickADate:
+  heading: Pick a date
+  text: See every class we have coming up, and sign up.
 hero:
   description: Students casting from a dock at sunrise
   aspectRatio: "4:3"
@@ -295,6 +298,40 @@ photo:
 ${body}`;
 }
 
+export const validContact = `
+title: Contact us
+intro: Ask us anything about our classes.
+phone:
+  heading: Text or call
+email:
+  heading: Email
+`;
+
+/** The email capture's words. The form is switched off in validSettings. */
+export const validEmailCapture = `
+heading: Hear about new dates
+text: No date that works? We'll email you when new classes open.
+label: Email address
+privacyLine: We only use your email to tell you about new dates. Unsubscribe any time.
+privacyLink: Our privacy policy
+confirmation: Thanks. We'll email you when new dates open.
+failure: Sorry, that didn't work. Please try again.
+`;
+
+/** The policies page's words. */
+export const validPoliciesWords = `
+title: Waiver and policies
+intro: What you agree to when you sign up.
+`;
+
+/** A policy file: its title, then its text. */
+export function policyFile(title: string, body: string) {
+  return `---
+title: ${title}
+---
+${body}`;
+}
+
 /** A complete, valid content folder. */
 export const validFiles: Readonly<Record<string, string>> = {
   "content/site.yaml": validSettings,
@@ -309,6 +346,21 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/levels.yaml": validLevels,
   "content/locations.yaml": validLocations,
   "content/fishing-reports.yaml": validFishingReportsWords,
+  "content/contact.yaml": validContact,
+  "content/email-capture.yaml": validEmailCapture,
+  "content/policies.yaml": validPoliciesWords,
+  "content/policies/waiver.md": policyFile(
+    "Waiver",
+    "You take part at your own risk.\n",
+  ),
+  "content/policies/privacy.md": policyFile(
+    "Privacy",
+    "We keep your details private.\n",
+  ),
+  "content/policies/photo-consent.md": policyFile(
+    "Photo consent",
+    "We ask before we share a photo of you.\n",
+  ),
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
     "families",
