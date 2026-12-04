@@ -182,7 +182,7 @@ export function createContent({ dir, publicDir }: ContentOptions) {
         problems.push({
           file,
           field: "takeNext",
-          message: `names "${takeNext}", but there is no such subject. Use one from the "subjects" list in ${list}: ${orList(slugs)}`,
+          message: `names "${takeNext}", but there is no such subject. Use one from the "subjects" list in ${list}: ${orList(slugs.filter((slug) => slug !== subject.slug))}`,
         });
       } else if (next) {
         const { slug, name, summary } = next;

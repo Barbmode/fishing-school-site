@@ -40,7 +40,20 @@ function readText(file: string, shown: string) {
 
 function parseYaml(text: string, shown: string): unknown {
   const document = parseDocument(text, { prettyErrors: true });
-  if (document.errors.length > 0) throw couldNotRead(shown, document.errors[0]);
+  const [error] = document.errors;
+  if (error) {
+    // YAML can't read `- [PRICE] per person`: it takes the placeholder for a
+    // list, then finds more on the line.
+    const line = text.split("\n")[(error.linePos?.[0].line ?? 0) - 1] ?? "";
+    const startsWithPlaceholder = /^\s*(?:-\s+|[^\s:#][^:#]*:\s+)\[[A-Z0-9]/.test(line);
+    throw couldNotRead(
+      shown,
+      error,
+      startsWithPlaceholder
+        ? 'A line that starts with a placeholder must be in quotes, like "[PRICE] per person"'
+        : undefined,
+    );
+  }
   const problems = unquotedPlaceholders(document.contents, text).map(
     ({ field, placeholder }): ContentProblem => ({
       file: shown,
@@ -49,14 +62,19 @@ function parseYaml(text: string, shown: string): unknown {
     }),
   );
   if (problems.length > 0) throw new ContentError(problems);
-  return document.toJS();
+  try {
+    return document.toJS();
+  } catch (error) {
+    // Such as `*name` with no `&name` before it to repeat.
+    throw couldNotRead(shown, error);
+  }
 }
 
 /**
  * Placeholders written without quotes. YAML reads `[SUNSCREEN]` that way as a
  * list holding SUNSCREEN, so it would show without its brackets or its
  * highlight, and the placeholder list would miss it. Content never needs a
- * list written in brackets, so one that reads as a placeholder is one.
+ * one-item list written in brackets, so one that reads as a placeholder is one.
  */
 function unquotedPlaceholders(
   node: unknown,
@@ -64,9 +82,11 @@ function unquotedPlaceholders(
   field: (string | number)[] = [],
 ): { field: string; placeholder: string }[] {
   if (isSeq(node)) {
-    const written = node.flow && node.range
-      ? source.slice(node.range[0], node.range[1]).trim()
-      : "";
+    // One item: `[SUNSCREEN, HAT]` is two, so it is a list after all.
+    const written =
+      node.flow && node.range && node.items.length === 1
+        ? source.slice(node.range[0], node.range[1]).trim()
+        : "";
     if (isPlaceholder(written)) {
       return [{ field: field.join("."), placeholder: written }];
     }
@@ -85,7 +105,8 @@ function unquotedPlaceholders(
   return [];
 }
 
-function couldNotRead(shown: string, error: unknown) {
+function couldNotRead(shown: string, error: unknown, hint?: string) {
   const reason = error instanceof YAMLError ? error.message : String(error);
-  return fileError(shown, `could not be read (${reason.split("\n")[0]})`);
+  const message = `could not be read (${reason.split("\n")[0]})`;
+  return fileError(shown, hint ? `${message}. ${hint}` : message);
 }

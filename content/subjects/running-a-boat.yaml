@@ -42,8 +42,8 @@ versions:
 
 # The details below "Pick your class" on this subject's page, in the order
 # they appear. Each list has one line per item, each starting "- ". Leave a
-# list out, or empty, to leave its section off the page. A placeholder that
-# is a whole line goes in quotes, like "[WEATHER PLAN]".
+# list out, or empty, to leave its section off the page. A line that is, or
+# starts with, a placeholder goes in quotes, like "[WEATHER PLAN]".
 #   whatYoullLearn: what a student can do by the end of the class.
 #   whatToBring and whatWeProvide: shown side by side on a computer screen.
 #     Never put prices, dates or open spots here.

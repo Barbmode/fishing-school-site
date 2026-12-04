@@ -76,6 +76,7 @@ function wrongKind(expected: string, input: unknown) {
     object: "a group of fields",
     boolean: "true or false",
     number: "a number",
+    array: 'a list, with each item on its own line starting "- "',
   };
   return `must be ${kinds[expected] ?? expected}`;
 }

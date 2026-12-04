@@ -275,8 +275,11 @@ export const subjectSchema = (context: SchemaContext) =>
     whatToBring: lines,
     whatWeProvide: lines,
     safetyAndWeather: lines,
-    /** The subject to suggest taking next, by its name in the subjects list. */
-    takeNext: text.optional(),
+    /**
+     * The subject to suggest taking next, by its name in the subjects list.
+     * Left out, or left empty, there is no suggestion.
+     */
+    takeNext: z.preprocess((value) => value ?? undefined, text.optional()),
   });
 
 /** What one group's way of taking a class is called, and who it is for. */

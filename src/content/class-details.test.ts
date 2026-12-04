@@ -69,6 +69,13 @@ safetyAndWeather:
     );
   });
 
+  test("a list written on one line says to put each item on its own line", () => {
+    assert.throws(() => gear("whatToBring: Sunscreen and a hat\n"), {
+      message:
+        /subjects\/gear\.yaml: "whatToBring" must be a list, with each item on its own line starting "- "\./,
+    });
+  });
+
   test("a list left out of the subject's file, or left with nothing in it, is empty, so its section is left out", () => {
     const subject = gear(`
 whatToBring:
@@ -95,15 +102,16 @@ describe('"what to take next"', () => {
     });
   });
 
-  test("can be left out, and then the page has no such section", () => {
+  test("can be left out, or left empty, and then the page has no such section", () => {
     assert.equal(gear("").takeNext, undefined);
+    assert.equal(gear("takeNext:\n").takeNext, undefined);
   });
 
   test("must name a subject in the subjects list", () => {
     assert.throws(() => gearWith("takeNext: knots\n").validate(), {
       name: "ContentError",
       message:
-        /subjects\/gear\.yaml: "takeNext" names "knots", but there is no such subject\. Use one from the "subjects" list in .*classes\.yaml: fishing, running-a-boat or gear\./,
+        /subjects\/gear\.yaml: "takeNext" names "knots", but there is no such subject\. Use one from the "subjects" list in .*classes\.yaml: fishing or running-a-boat\./,
     });
   });
 
@@ -138,9 +146,35 @@ describe("a placeholder written without quotes", () => {
     });
   });
 
+  test("at the start of a line, fails saying to put the line in quotes", () => {
+    assert.throws(
+      () => gear("safetyAndWeather:\n  - [STUDENTS] students per instructor\n"),
+      {
+        name: "ContentError",
+        message:
+          /subjects\/gear\.yaml: could not be read \(.*line \d+.*\)\. A line that starts with a placeholder must be in quotes, like "\[PRICE\] per person"\./,
+      },
+    );
+  });
+
+  test("isn't confused with a list of several things written in brackets", () => {
+    assert.deepEqual(gear("whatToBring: [SUNSCREEN, HAT]\n").whatToBring, [
+      "SUNSCREEN",
+      "HAT",
+    ]);
+  });
+
   test("is fine in quotes", () => {
     assert.deepEqual(gear('whatToBring: ["[SUNSCREEN]"]\n').whatToBring, [
       "[SUNSCREEN]",
     ]);
+  });
+});
+
+test("a reference to something the file never names fails with the file named", () => {
+  // In YAML, *name repeats a value named &name earlier in the file.
+  assert.throws(() => gear("takeNext: *fishing\n"), {
+    name: "ContentError",
+    message: /subjects\/gear\.yaml: could not be read \(.*alias/i,
   });
 });

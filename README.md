@@ -82,9 +82,10 @@ Each file explains its own fields in comments at the top.
 **Placeholders.** A fact that is not decided yet is written in square
 brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. Placeholders
 show with a yellow highlight on the page so nobody mistakes them for real
-content. A placeholder that is a whole value or a whole line of a list goes
-in quotes, like `phone: "[PHONE]"`: without them YAML reads the brackets as
-a list, so the build stops and says to add them.
+content. A value or a line of a list that is, or starts with, a
+placeholder goes in quotes, like `phone: "[PHONE]"` or
+`- "[PRICE] per person"`: without them YAML reads the brackets as a list,
+so the build stops and says to add them.
 
 - `npm run content:placeholders` lists every placeholder left: its file, its
   field and the placeholder, then the total. That is the list of facts the
