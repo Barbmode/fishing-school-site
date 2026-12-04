@@ -63,6 +63,20 @@ it and hands the page a typed object.
   class", "Family day", "Kids' camp") with one line on who it is for. The
   kids' camp also shows the age range from the "My kid" door in
   `content/home.yaml`.
+- `content/questions.yaml`: the questions and answers, grouped by topic, and
+  the words around them (the questions page's title, the headings on the home
+  page and the class pages, and the "See all questions" link). The questions
+  page (`/questions`) shows every topic in file order. Each question has:
+  - `question` and `answer`: the answer is plain text, with no links or
+    formatting. Start it with `|` and leave a blank line between paragraphs
+    to write more than one.
+  - `featured` (optional): `true` to show it on the home page too. The home
+    page shows at most four, and a fifth fails the build with a message
+    saying how many are featured.
+  - `class` (optional): the subject it is about, by its name in the
+    `subjects` list in `content/classes.yaml`, such as `fishing`. It shows on
+    that class page too. A name that isn't in the list fails the build, and
+    the message lists the names that are.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last

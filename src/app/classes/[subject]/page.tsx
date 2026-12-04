@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ClassQuestions } from "@/components/class-questions";
 import { ClassVersionList } from "@/components/class-version-list";
 import { ContentText } from "@/components/content-text";
 import { textLink } from "@/components/link-styles";
@@ -32,7 +33,7 @@ export async function generateMetadata(props: ClassPageProps): Promise<Metadata>
 const pickYourClassId = "pick-your-class";
 
 export default async function ClassPage(props: ClassPageProps) {
-  const { name, summary, photo, versions } = await subjectFor(props);
+  const { slug, name, summary, photo, versions } = await subjectFor(props);
   const { pickYourClass } = content.classPage();
   const { ageRange } = content.homePage().whosLearning.doors.kids;
 
@@ -78,6 +79,8 @@ export default async function ClassPage(props: ClassPageProps) {
             kidsAgeRange={ageRange}
           />
         </section>
+
+        <ClassQuestions slug={slug} />
       </div>
 
       <SignUpBox versions={versions} pickYourClassId={pickYourClassId} />

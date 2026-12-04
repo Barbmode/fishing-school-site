@@ -1,3 +1,4 @@
+import { CommonQuestions } from "@/components/common-questions";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
 import { DoorList } from "@/components/door-list";
@@ -60,6 +61,8 @@ export default function Home() {
           <SubjectTiles subjects={content.subjects()} headingLevel={3} />
         </div>
       </section>
+
+      <CommonQuestions />
     </>
   );
 }
