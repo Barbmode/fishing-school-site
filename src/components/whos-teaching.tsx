@@ -40,7 +40,7 @@ export function WhosTeaching() {
               <h3 className="font-bold">
                 <ContentText value={credentials.heading} />
               </h3>
-              <CredentialList credentials={credentials.credentials} />
+              <CredentialList credentials={credentials} />
             </div>
           )}
           <Link href={aboutHref} className={textLink}>

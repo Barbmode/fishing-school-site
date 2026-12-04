@@ -162,6 +162,7 @@ instructors:
 /** Three credentials: the second is not confirmed. */
 export const validCredentials = `
 heading: Credentials
+notConfirmed: (not confirmed yet)
 credentials:
   - credential: US Coast Guard licensed captain
     confirmed: true

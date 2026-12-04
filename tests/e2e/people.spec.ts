@@ -33,7 +33,7 @@ const confirmed = [
 const unconfirmed = "Fixture unconfirmed credential";
 const credentialsShown = [
   "Fixture confirmed credential one",
-  "Fixture unconfirmed credential (not confirmed yet)",
+  "Fixture unconfirmed credential (fixture not confirmed yet)",
   "Fixture confirmed credential two",
 ];
 
@@ -78,7 +78,7 @@ async function expectCredentials(list: Locator) {
 
   const marked = list.locator("mark", { hasText: unconfirmed });
   await expect(marked).toHaveCount(1);
-  await expect(marked).toHaveText(`${unconfirmed} (not confirmed yet)`);
+  await expect(marked).toHaveText(`${unconfirmed} (fixture not confirmed yet)`);
   expect(await isHighlighted(marked)).toBe(true);
   for (const credential of confirmed) {
     await expect(list.locator("mark", { hasText: credential })).toHaveCount(0);
@@ -116,11 +116,16 @@ test.describe("the home page's Who's teaching block", () => {
       ),
     ).toBeVisible();
     await expect(
-      block(page).getByRole("heading", { name: "Fixture credentials", level: 3 }),
+      block(page).getByRole("heading", {
+        name: "Fixture credentials",
+        level: 3,
+      }),
     ).toBeVisible();
     await expectCredentials(block(page).getByRole("list"));
 
-    const about = block(page).getByRole("link", { name: "Fixture more about us" });
+    const about = block(page).getByRole("link", {
+      name: "Fixture more about us",
+    });
     await expect(about).toHaveAttribute("href", "/about");
     await about.click();
     await expect(page).toHaveURL("/about");
@@ -198,11 +203,15 @@ test.describe("the About us page", () => {
     await expect(cards).toHaveCount(2);
     for (const [index, { about, photo }] of [ana, ben].entries()) {
       await expect(cards.nth(index)).toContainText(about);
-      await expect(cards.nth(index).getByRole("img", { name: photo })).toBeVisible();
+      await expect(
+        cards.nth(index).getByRole("img", { name: photo }),
+      ).toBeVisible();
     }
     // A placeholder in an instructor's line is highlighted.
     expect(
-      await isHighlighted(instructors(page).locator("mark", { hasText: "[YEAR]" })),
+      await isHighlighted(
+        instructors(page).locator("mark", { hasText: "[YEAR]" }),
+      ),
     ).toBe(true);
   });
 
@@ -309,7 +318,9 @@ for (const { slug, name, instructors, aboutLink } of classPages) {
       for (const [index, instructor] of instructors.entries()) {
         const row = section(page).getByRole("listitem").nth(index);
         const photo = await box(row.getByRole("img"));
-        const heading = await box(row.getByRole("heading", { name: instructor.name }));
+        const heading = await box(
+          row.getByRole("heading", { name: instructor.name }),
+        );
         expect(heading.x).toBeGreaterThanOrEqual(photo.x + photo.width);
         expect(heading.y).toBeLessThan(photo.y + photo.height);
       }
@@ -347,8 +358,12 @@ test.describe("a page the server builds again on its own, after the build", () =
       // The notice has ended on the later server's day, so this page was
       // built again by the server, not served as the build made it.
       await expect(page.getByRole("region", { name: "Notice" })).toHaveCount(0);
-      const marked = page.getByRole("main").locator("mark", { hasText: unconfirmed });
-      await expect(marked).toHaveText(`${unconfirmed} (not confirmed yet)`);
+      const marked = page
+        .getByRole("main")
+        .locator("mark", { hasText: unconfirmed });
+      await expect(marked).toHaveText(
+        `${unconfirmed} (fixture not confirmed yet)`,
+      );
       expect(await isHighlighted(marked)).toBe(true);
     });
   }

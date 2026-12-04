@@ -75,8 +75,9 @@ it and hands the page a typed object.
   shows on the site), a `name`, an `about` line and a photo. There can be one
   instructor or several.
 - `content/credentials.yaml`: the school's credentials, such as a licence or
-  insurance, each with a `confirmed` switch (true or false), and the heading
-  shown over them. See "Previews and the live site" below.
+  insurance, each with a `confirmed` switch (true or false), the heading
+  shown over them, and the words shown after one that is not confirmed yet
+  (on previews only). See "Previews and the live site" below.
 - `content/about.yaml`: the About us page (`/about`): its title, the
   school's story (one or more paragraphs) and the safety summary (a heading
   and a list). Its instructors and credentials come from the two files above.

@@ -64,10 +64,11 @@ describe("instructors", () => {
 
   test("each class comes with the instructors its file names, in its order", () => {
     const content = withFiles({
-      "content/subjects/fishing.yaml": subjectFile("Fishing", ["adults"], [
-        "alex",
-        "sam",
-      ]),
+      "content/subjects/fishing.yaml": subjectFile(
+        "Fishing",
+        ["adults"],
+        ["alex", "sam"],
+      ),
     });
 
     assert.deepEqual(
@@ -83,10 +84,11 @@ describe("instructors", () => {
   describe("bad instructors fail with a plain message naming the file and the field", () => {
     test("a class naming an instructor who doesn't exist, listing the ones who do", () => {
       const content = withFiles({
-        "content/subjects/gear.yaml": subjectFile("Gear", ["adults"], [
-          "sam",
-          "jordan",
-        ]),
+        "content/subjects/gear.yaml": subjectFile(
+          "Gear",
+          ["adults"],
+          ["sam", "jordan"],
+        ),
       });
 
       assert.throws(() => content.validate(), {
@@ -121,10 +123,11 @@ describe("instructors", () => {
 
     test("a class naming the same instructor twice", () => {
       const content = withFiles({
-        "content/subjects/gear.yaml": subjectFile("Gear", ["adults"], [
-          "sam",
-          "sam",
-        ]),
+        "content/subjects/gear.yaml": subjectFile(
+          "Gear",
+          ["adults"],
+          ["sam", "sam"],
+        ),
       });
 
       assert.throws(() => content.validate(), {
@@ -162,10 +165,13 @@ describe("instructors", () => {
     });
 
     test("no instructors at all", () => {
-      const content = withFiles({ "content/instructors.yaml": "instructors: []\n" });
+      const content = withFiles({
+        "content/instructors.yaml": "instructors: []\n",
+      });
 
       assert.throws(() => content.validate(), {
-        message: /instructors\.yaml: "instructors" needs at least one instructor\./,
+        message:
+          /instructors\.yaml: "instructors" needs at least one instructor\./,
       });
     });
 
@@ -176,14 +182,17 @@ describe("instructors", () => {
           .replace("description: Sam at the helm", 'description: ""'),
       });
 
-      assert.throws(() => content.validate(), (error: Error) => {
-        assert.match(error.message, /"instructors\.1\.name" is missing\./);
-        assert.match(
-          error.message,
-          /"instructors\.0\.photo\.description" is empty\./,
-        );
-        return true;
-      });
+      assert.throws(
+        () => content.validate(),
+        (error: Error) => {
+          assert.match(error.message, /"instructors\.1\.name" is missing\./);
+          assert.match(
+            error.message,
+            /"instructors\.0\.photo\.description" is empty\./,
+          );
+          return true;
+        },
+      );
     });
 
     test("a broken instructors file is reported once, without blaming every class", () => {
@@ -194,12 +203,15 @@ describe("instructors", () => {
         ),
       });
 
-      assert.throws(() => content.validate(), (error: ContentError) => {
-        assert.equal(error.problems.length, 1);
-        assert.match(error.problems[0].file, /instructors\.yaml$/);
-        assert.equal(error.problems[0].field, "instructors.1.about");
-        return true;
-      });
+      assert.throws(
+        () => content.validate(),
+        (error: ContentError) => {
+          assert.equal(error.problems.length, 1);
+          assert.match(error.problems[0].file, /instructors\.yaml$/);
+          assert.equal(error.problems[0].field, "instructors.1.about");
+          return true;
+        },
+      );
     });
   });
 });
@@ -208,6 +220,7 @@ describe("credentials", () => {
   test("on the live site, only the confirmed ones show, in content order", () => {
     assert.deepEqual(contentWith(validFiles).credentials(), {
       heading: "Credentials",
+      notConfirmed: "(not confirmed yet)",
       credentials: [
         { credential: "US Coast Guard licensed captain", confirmed: true },
         { credential: "Insured for every class", confirmed: true },
@@ -218,6 +231,7 @@ describe("credentials", () => {
   test("on a preview, those not confirmed yet show too, marked so they can be highlighted", () => {
     assert.deepEqual(contentWith(validFiles, { preview: true }).credentials(), {
       heading: "Credentials",
+      notConfirmed: "(not confirmed yet)",
       credentials: [
         { credential: "US Coast Guard licensed captain", confirmed: true },
         {
@@ -243,7 +257,7 @@ describe("credentials", () => {
   test("can be an empty list, written either way", () => {
     for (const list of ["credentials: []", "credentials:"]) {
       const content = withFiles({
-        "content/credentials.yaml": `heading: Credentials\n${list}\n`,
+        "content/credentials.yaml": `heading: Credentials\nnotConfirmed: (not confirmed yet)\n${list}\n`,
       });
       assert.deepEqual(content.credentials().credentials, [], list);
     }
@@ -252,8 +266,14 @@ describe("credentials", () => {
   describe("each must say whether it is confirmed, as true or false", () => {
     for (const [written, message] of [
       ["", /"credentials\.0\.confirmed" is missing\./],
-      ["    confirmed: yes\n", /"credentials\.0\.confirmed" must be true or false\./],
-      ['    confirmed: "true"\n', /"credentials\.0\.confirmed" must be true or false\./],
+      [
+        "    confirmed: yes\n",
+        /"credentials\.0\.confirmed" must be true or false\./,
+      ],
+      [
+        '    confirmed: "true"\n',
+        /"credentials\.0\.confirmed" must be true or false\./,
+      ],
     ] as const) {
       test(JSON.stringify(written.trim() || "left out"), () => {
         const content = withFiles({
@@ -298,7 +318,9 @@ describe("telling the live site from a preview", () => {
     assert.equal(options.preview, false);
 
     const live = contentWith(validFiles, { preview: options.preview });
-    assert.ok(live.credentials().credentials.every(({ confirmed }) => confirmed));
+    assert.ok(
+      live.credentials().credentials.every(({ confirmed }) => confirmed),
+    );
     assert.doesNotMatch(
       JSON.stringify(live.credentials()),
       /Background screened/,
@@ -368,17 +390,21 @@ describe("words that depend on how many instructors there are", () => {
     );
     const gear = content.subject("gear")!;
     assert.equal(
-      forHowMany(content.classPage().whoTeaches.aboutLink, gear.instructors.length),
+      forHowMany(
+        content.classPage().whoTeaches.aboutLink,
+        gear.instructors.length,
+      ),
       "More about your instructor",
     );
   });
 
   test("read correctly on About us and class pages with several instructors", () => {
     const content = withFiles({
-      "content/subjects/gear.yaml": subjectFile("Gear", ["adults"], [
-        "sam",
-        "alex",
-      ]),
+      "content/subjects/gear.yaml": subjectFile(
+        "Gear",
+        ["adults"],
+        ["sam", "alex"],
+      ),
     });
     const count = content.instructors().length;
 
@@ -388,14 +414,20 @@ describe("words that depend on how many instructors there are", () => {
     );
     const gear = content.subject("gear")!;
     assert.equal(
-      forHowMany(content.classPage().whoTeaches.aboutLink, gear.instructors.length),
+      forHowMany(
+        content.classPage().whoTeaches.aboutLink,
+        gear.instructors.length,
+      ),
       "More about your instructors",
     );
   });
 
   test("must come in both forms", () => {
     const content = withFiles({
-      "content/about.yaml": validAbout.replace("    several: Your instructors\n", ""),
+      "content/about.yaml": validAbout.replace(
+        "    several: Your instructors\n",
+        "",
+      ),
     });
 
     assert.throws(() => content.validate(), {
@@ -446,7 +478,9 @@ test("no component or layout names an instructor: names come only from instructo
       readFileSync(path.join(dir, "instructors.yaml"), "utf8"),
     ) as { instructors: { name: string }[] };
     // A placeholder such as [INSTRUCTOR NAME] is not anyone's name.
-    return instructors.map(({ name }) => name).filter((name) => !isPlaceholder(name));
+    return instructors
+      .map(({ name }) => name)
+      .filter((name) => !isPlaceholder(name));
   });
   assert.ok(names.length > 0);
 

@@ -399,6 +399,7 @@ export const instructorsSchema = (context: SchemaContext) =>
  */
 export const credentialsSchema = z.strictObject({
   heading: text,
+  notConfirmed: text,
   credentials: z
     .array(z.strictObject({ credential: text, confirmed: z.boolean() }))
     .nullable()

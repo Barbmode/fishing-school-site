@@ -237,11 +237,14 @@ export function createContent({ dir, publicDir, preview }: ContentOptions) {
      * live site never gets one that is not confirmed.
      */
     credentials: (): Credentials => {
-      const { heading, credentials } = load(
+      const { credentials, ...words } = load(
         "credentials.yaml",
         credentialsSchema,
       );
-      return { heading, credentials: credentialsToShow(credentials, { preview }) };
+      return {
+        ...words,
+        credentials: credentialsToShow(credentials, { preview }),
+      };
     },
     /**
      * The subjects in one view of the classes list: every subject, or only

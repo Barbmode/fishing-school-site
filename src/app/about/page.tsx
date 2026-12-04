@@ -15,8 +15,12 @@ export function generateMetadata(): Metadata {
  * live site before any is confirmed, that section is left out.
  */
 export default function AboutPage() {
-  const { title, story, instructors: instructorWords, safety } =
-    content.aboutPage();
+  const {
+    title,
+    story,
+    instructors: instructorWords,
+    safety,
+  } = content.aboutPage();
   const instructors = content.instructors();
   const credentials = content.credentials();
 
@@ -33,8 +37,8 @@ export default function AboutPage() {
         ))}
       </div>
 
-      <section aria-labelledby="instructors">
-        <h2 id="instructors" className="mb-stack text-heading font-bold">
+      <section aria-labelledby="about-instructors">
+        <h2 id="about-instructors" className="mb-stack text-heading font-bold">
           <ContentText
             value={forHowMany(instructorWords.heading, instructors.length)}
           />
@@ -43,16 +47,19 @@ export default function AboutPage() {
       </section>
 
       {credentials.credentials.length > 0 && (
-        <section aria-labelledby="credentials">
-          <h2 id="credentials" className="mb-stack text-heading font-bold">
+        <section aria-labelledby="about-credentials">
+          <h2
+            id="about-credentials"
+            className="mb-stack text-heading font-bold"
+          >
             <ContentText value={credentials.heading} />
           </h2>
-          <CredentialList credentials={credentials.credentials} />
+          <CredentialList credentials={credentials} />
         </section>
       )}
 
-      <section aria-labelledby="safety" className="max-w-measure">
-        <h2 id="safety" className="mb-stack text-heading font-bold">
+      <section aria-labelledby="about-safety" className="max-w-measure">
+        <h2 id="about-safety" className="mb-stack text-heading font-bold">
           <ContentText value={safety.heading} />
         </h2>
         <ul className="flex list-disc flex-col gap-tight pl-gutter">
