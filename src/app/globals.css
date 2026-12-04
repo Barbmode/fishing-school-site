@@ -68,6 +68,8 @@
   --container-aside: 20rem;
   /* A person's photo beside their name, such as an instructor on a class page */
   --container-portrait: 10rem;
+  /* A small photo beside a few lines on a phone, such as a fishing report's in a list */
+  --container-thumbnail: 6rem;
 
   /* Page layouts: a main column with a box beside it on desktop */
   --grid-template-columns-main-and-aside: minmax(0, 1fr) var(--container-aside);

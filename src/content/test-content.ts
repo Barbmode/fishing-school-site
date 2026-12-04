@@ -271,6 +271,30 @@ locations:
     parking: Pay at the gate.
 `;
 
+/** The fishing reports' words. The content folder has no reports in it until a test adds some. */
+export const validFishingReportsWords = `
+title: Fishing reports
+intro: What we've seen on the water.
+noReports: No fishing reports yet.
+backLink: All fishing reports
+home:
+  heading: Fishing report
+  link: All fishing reports
+  showForDays: 45
+`;
+
+/** A fishing report file: its date, headline and photo, then its text. */
+export function reportFile(date: string, headline: string, body: string) {
+  return `---
+date: ${date}
+headline: ${headline}
+photo:
+  description: A photo for ${headline}
+  aspectRatio: "4:3"
+---
+${body}`;
+}
+
 /** A complete, valid content folder. */
 export const validFiles: Readonly<Record<string, string>> = {
   "content/site.yaml": validSettings,
@@ -284,6 +308,7 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/questions.yaml": validQuestions,
   "content/levels.yaml": validLevels,
   "content/locations.yaml": validLocations,
+  "content/fishing-reports.yaml": validFishingReportsWords,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
     "families",

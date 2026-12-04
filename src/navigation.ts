@@ -9,6 +9,9 @@ export const questionsHref = "/questions";
 /** The levels page: each level, and the classes that count toward it. */
 export const levelsHref = "/levels";
 
+/** The fishing reports page: every report, newest first. */
+export const fishingReportsHref = "/fishing-reports";
+
 /** The Where we meet page: each place classes meet, with directions and parking. */
 export const whereWeMeetHref = "/where-we-meet";
 
@@ -22,6 +25,7 @@ export const pages: readonly { href: string; label: string }[] = [
   { href: "/", label: "Home" },
   { href: "/classes", label: "Classes" },
   { href: levelsHref, label: "Levels" },
+  { href: fishingReportsHref, label: "Fishing reports" },
   { href: aboutHref, label: "About us" },
   { href: whereWeMeetHref, label: "Where we meet" },
   { href: questionsHref, label: "Questions" },
@@ -35,6 +39,11 @@ export function classesViewHref(view: ClassesView) {
 /** Where a subject's page lives, from its slug: `/classes/fishing`. */
 export function subjectHref(slug: string) {
   return `/classes/${slug}`;
+}
+
+/** Where a fishing report's page lives, from its slug: `/fishing-reports/redfish-on-the-flats`. */
+export function fishingReportHref(slug: string) {
+  return `${fishingReportsHref}/${slug}`;
 }
 
 /** Where one level is on the levels page: `/levels#level-2`. */

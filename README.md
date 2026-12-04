@@ -129,6 +129,22 @@ it and hands the page a typed object.
   intro, parking label and maps link words; the home page's "Where we meet"
   heading, map or photo slot and link words; and the class pages' "Where it
   meets" heading and link words.
+- `content/fishing-reports/<name>.md`: one Markdown file per fishing report.
+  Its name is its web address (`/fishing-reports/<name>`), in small letters,
+  numbers and hyphens. Between two `---` lines at its top it has a `date`
+  (written like `2026-06-30`), a `headline` and a `photo`; below them is the
+  report, in plain sentences with a blank line between paragraphs. It can
+  have **bold** and *italic* words, lists, headings and links; pictures, HTML
+  and code fail the build, with the line to change. Its first paragraph is
+  its first lines in lists. `content/fishing-reports.yaml` has an example.
+- `content/fishing-reports.yaml`: the words that go with the reports: the
+  fishing reports page's (`/fishing-reports`) title, intro, what it says
+  while there are none, and the back link on each report's page; and the
+  home page's heading and link words. Its `home.showForDays` (45) is how many
+  days after its date the newest report shows on the home page. After that
+  the home page leaves the section out, so an old report never looks like
+  the latest, and "Who's teaching" takes the whole row. The site checks this
+  each midnight, Tampa Bay time, with no new deploy.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last
@@ -214,6 +230,9 @@ use only those tokens, so the brand can be swapped in there later.
 - A second test server serves a copy of the same build with its clock set to
   a later day (`tests/e2e/servers.ts`), to check that what depends on the
   date, such as the notice, changes on the live site without a new build.
+- One fixture fishing report is dated the day the browser tests run, so the
+  home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
+  build, and it isn't committed. The other is dated long ago.
 
 ## Rules for this repo
 

@@ -73,3 +73,32 @@ export function isCalendarDate(value: string) {
     date.getUTCDate() === day
   );
 }
+
+/** A calendar date as a moment: midnight UTC that day, for counting days. */
+function calendarDay(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return Date.UTC(year, month - 1, day);
+}
+
+const dayLength = 24 * 60 * 60 * 1000;
+
+/**
+ * How many days old something dated on a calendar day is at a moment, on
+ * Tampa Bay's calendar: 0 on the day itself, 1 the day after. Negative for a
+ * day still to come.
+ */
+export function daysOld(date: string, moment: Date) {
+  return Math.round(
+    (calendarDay(schoolDate(moment)) - calendarDay(date)) / dayLength,
+  );
+}
+
+const longDateFormat = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+
+/** A calendar date as people read it, like "June 30, 2026". */
+export function longDate(date: string) {
+  return longDateFormat.format(new Date(calendarDay(date)));
+}

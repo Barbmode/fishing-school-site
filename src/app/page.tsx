@@ -2,6 +2,7 @@ import { CommonQuestions } from "@/components/common-questions";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
 import { DoorList } from "@/components/door-list";
+import { FishingReportTeaser } from "@/components/fishing-report-teaser";
 import { LevelsSection } from "@/components/levels-section";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
@@ -67,7 +68,13 @@ export default function Home() {
 
       <LevelsSection />
 
-      <WhosTeaching />
+      {/* On desktop, "Who's teaching" and the fishing report share a row. */}
+      <div className="bg-band-tint">
+        <div className="mx-auto grid max-w-page gap-section px-gutter py-section desktop:grid-cols-2">
+          <WhosTeaching />
+          <FishingReportTeaser />
+        </div>
+      </div>
 
       <WhereWeMeetSection />
 

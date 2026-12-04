@@ -19,6 +19,9 @@ const everyPage = [
   "/questions",
   "/levels",
   "/where-we-meet",
+  "/fishing-reports",
+  "/fishing-reports/fixture-old-report",
+  "/fishing-reports/fixture-fresh-report",
   "/no-such-page",
 ];
 

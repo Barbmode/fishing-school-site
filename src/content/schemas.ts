@@ -646,6 +646,51 @@ export const locationsSchema = (context: SchemaContext) =>
       ),
   });
 
+/**
+ * The name of a fishing report's file, which is also its web address:
+ * `redfish-on-the-flats.md` is `/fishing-reports/redfish-on-the-flats`.
+ */
+export const fishingReportSlugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * A fishing report's front matter: the day it was written, its headline and
+ * its photo. Its text is the rest of the file, in Markdown.
+ */
+export const fishingReportSchema = (context: SchemaContext) =>
+  z.strictObject({
+    date: z
+      .unknown()
+      .refine((value) => value !== undefined, {
+        error:
+          "is missing. Give the day the report was written, like 2026-06-30, so the newest report comes first",
+        abort: true,
+      })
+      .pipe(calendarDate),
+    headline: text,
+    photo: photo(context),
+  });
+
+/**
+ * The words on the fishing reports page, each report's page and the home
+ * page, and how long the newest report shows on the home page.
+ */
+export const fishingReportsPageSchema = z.strictObject({
+  title: text,
+  intro: text,
+  noReports: text,
+  backLink: text,
+  home: z.strictObject({
+    heading: text,
+    link: text,
+    showForDays: z
+      .number()
+      .refine(
+        (days) => Number.isInteger(days) && days >= 0,
+        "must be a whole number of days, such as 45",
+      ),
+  }),
+});
+
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type Notice = NonNullable<z.infer<typeof noticeSchema>>;
@@ -681,6 +726,7 @@ export type LocationsPage = Omit<
   z.infer<ReturnType<typeof locationsSchema>>,
   "locations"
 >;
+export type FishingReportsPage = z.infer<typeof fishingReportsPageSchema>;
 export type OneOrSeveral = z.infer<typeof oneOrSeveral>;
 export type Instructor = z.infer<ReturnType<typeof instructor>>;
 export type AboutPage = z.infer<typeof aboutPageSchema>;

@@ -1,12 +1,8 @@
 import { cacheLife } from "next/cache";
 
 import { ContentText } from "@/components/content-text";
-import {
-  content,
-  noticeShowing,
-  startOfNextSchoolDay,
-  type Notice,
-} from "@/content";
+import { untilNextSchoolDay } from "@/components/until-next-school-day";
+import { content, noticeShowing, type Notice } from "@/content";
 
 /** The notice at the top of every page, while one is showing. */
 export function SiteNotice() {
@@ -28,19 +24,7 @@ async function NoticeToday({ posted }: { posted: Notice | null }) {
   "use cache";
   // The time the page is built or rebuilt.
   const now = new Date();
-  const untilNextDay = Math.ceil(
-    (startOfNextSchoolDay(now).getTime() - now.getTime()) / 1000,
-  );
-  // Build the page again from the next midnight. A visit within five minutes
-  // of it may still get the old page while the new one is built; after that,
-  // a visit waits for the new page. (Next.js needs the five minutes, and at
-  // least a minute's wait, to keep the page static.)
-  //
-  // The CDN keeps its copy for the same time, counted from when the page was
-  // built: Netlify's Next.js runtime dates each response by then, not by the
-  // visit, so a copy the CDN stores late in the day still ends at midnight.
-  const revalidate = Math.max(untilNextDay, 60);
-  cacheLife({ stale: 300, revalidate, expire: revalidate + 300 });
+  cacheLife(untilNextSchoolDay(now));
 
   const notice = noticeShowing(posted, now);
   if (!notice) return null;

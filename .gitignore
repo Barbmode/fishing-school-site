@@ -46,3 +46,7 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# The fixture fishing report dated the day the browser tests run, written by
+# tests/e2e/write-fresh-report.ts.
+/tests/fixtures/content/fishing-reports/fixture-fresh-report.md

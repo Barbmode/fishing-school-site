@@ -32,7 +32,9 @@ export default defineConfig({
   // serves a copy of the build the first makes.
   webServer: [
     {
-      command: `next build && next start --port ${port}`,
+      // First the fixture fishing report dated today (see
+      // tests/e2e/fresh-report.ts), so the build has it.
+      command: `node tests/e2e/write-fresh-report.ts && next build && next start --port ${port}`,
       env: { CONTENT_DIR: fixtureContent },
       url: `http://localhost:${port}`,
       reuseExistingServer: false,

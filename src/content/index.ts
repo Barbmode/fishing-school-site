@@ -11,6 +11,7 @@ import {
   type ContentProblem,
 } from "./errors.ts";
 import { readMarkdown, readYaml } from "./files.ts";
+import { readFishingReports, type FishingReport } from "./fishing-reports.ts";
 import { findLevel, levelsWithClasses } from "./levels.ts";
 import { findInstructors } from "./people.ts";
 import { findLocation } from "./places.ts";
@@ -23,6 +24,7 @@ import {
   aboutPageSchema,
   classPageSchema,
   classesPageSchema,
+  fishingReportsPageSchema,
   homePageSchema,
   instructorsSchema,
   levelsSchema,
@@ -37,6 +39,7 @@ import {
   type ClassPage,
   type ClassesPage,
   type ClassesView,
+  type FishingReportsPage,
   type HomePage,
   type Instructor,
   type LevelsPage,
@@ -51,8 +54,15 @@ import {
   type Subject,
 } from "./schemas.ts";
 
-export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
+export { longDate, schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
+export {
+  fishingReportShowing,
+  fishingReportSummary,
+  type FishingReport,
+  type FishingReportSummary,
+} from "./fishing-reports.ts";
+export type { MarkdownText } from "./markdown.ts";
 export { noticeShowing } from "./notice.ts";
 export type { ClassTowardLevel } from "./levels.ts";
 export { forHowMany } from "./people.ts";
@@ -74,6 +84,7 @@ export {
   type ClassesPage,
   type ClassesView,
   type ClassVersion,
+  type FishingReportsPage,
   type HomePage,
   type Instructor,
   type Level,
@@ -353,6 +364,17 @@ export function createContent({ dir, publicDir }: ContentOptions) {
      * file has none. `noticeShowing` says whether it shows at a moment.
      */
     postedNotice: (): Notice | null => load("notice.yaml", noticeSchema),
+    /**
+     * The words on the fishing reports page, each report's page and the home
+     * page, and how many days the newest report shows on the home page.
+     */
+    fishingReportsPage: (): FishingReportsPage =>
+      load("fishing-reports.yaml", fishingReportsPageSchema),
+    /** Every fishing report, newest first. */
+    fishingReports: (): FishingReport[] =>
+      readFishingReports(path.join(dir, "fishing-reports"), context, {
+        wordsFile: displayPath(path.join(dir, "fishing-reports.yaml")),
+      }),
   };
 
   /** Every question, in the order of the questions file. */
@@ -414,6 +436,11 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     /** The subject with this slug, for its page, or undefined if there is none. */
     subject(slug: string): Subject | undefined {
       return loadSubjects().find((subject) => subject.slug === slug);
+    },
+
+    /** The fishing report with this slug, for its page, or undefined if there is none. */
+    fishingReport(slug: string): FishingReport | undefined {
+      return loaders.fishingReports().find((report) => report.slug === slug);
     },
 
     /** The featured questions, for the home page, in the order of the questions file. */
