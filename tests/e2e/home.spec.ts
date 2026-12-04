@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator } from "@playwright/test";
 
 // These tests run against the fixture content in tests/fixtures/content.
-const heroPhoto = /Fixture photo of a fishing class at sunrise/;
+const heroPhoto = /Fixture photo of a fishing class/;
 
 async function box(locator: Locator) {
   const found = await locator.boundingBox();
@@ -29,7 +29,7 @@ test("shows a labelled panel in the hero photo slot until there is a photo", asy
   const slot = page.getByRole("img", { name: heroPhoto });
   await expect(slot).toBeVisible();
   await expect(slot).toHaveAccessibleName(
-    "Photo to come: Fixture photo of a fishing class at sunrise",
+    "Photo to come: Fixture photo of a fishing class at [LOCATION 1]",
   );
   await expect(slot).toContainText("Photo to come");
 
@@ -38,20 +38,40 @@ test("shows a labelled panel in the hero photo slot until there is a photo", asy
   expect(width / height).toBeCloseTo(1.5, 1);
 });
 
-test("highlights placeholders so nobody mistakes them for real content", async ({
+for (const placeholder of ["[SCHOOL NAME]", "[LOCATION 1]"]) {
+  test(`highlights the placeholder ${placeholder} so nobody mistakes it for real content`, async ({
+    page,
+  }) => {
+    const shown = page.getByText(placeholder, { exact: true });
+    await expect(shown).toBeVisible();
+
+    const [placeholderBackground, surroundingBackground] = await shown.evaluate(
+      (element) => [
+        getComputedStyle(element).backgroundColor,
+        getComputedStyle(element.parentElement!).backgroundColor,
+      ],
+    );
+    expect(placeholderBackground).not.toBe("rgba(0, 0, 0, 0)");
+    expect(placeholderBackground).not.toBe(surroundingBackground);
+  });
+}
+
+test("takes its link-preview description from the site settings", async ({
   page,
 }) => {
-  const placeholder = page.getByText("[SCHOOL NAME]", { exact: true });
-  await expect(placeholder).toBeVisible();
-
-  const [placeholderBackground, pageBackground] = await placeholder.evaluate(
-    (element) => [
-      getComputedStyle(element).backgroundColor,
-      getComputedStyle(document.body).backgroundColor,
-    ],
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Fixture description of the school for link previews.",
   );
-  expect(placeholderBackground).not.toBe("rgba(0, 0, 0, 0)");
-  expect(placeholderBackground).not.toBe(pageBackground);
+});
+
+test("is marked do not index while the site settings hide it from search", async ({
+  page,
+}) => {
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
 });
 
 test("puts the headline beside the photo on desktop", async ({ page }, testInfo) => {

@@ -38,7 +38,7 @@ it and hands the page a typed object.
 Each file explains its own fields in comments at the top.
 
 **Placeholders.** A fact that is not decided yet is written in square
-brackets and capitals, such as `[PRICE]` or `[SCHOOL NAME]`. Placeholders
+brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. Placeholders
 show with a yellow highlight on the page so nobody mistakes them for real
 content.
 

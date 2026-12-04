@@ -5,6 +5,9 @@
 # The school's name, as it should appear on the site.
 schoolName: "[SCHOOL NAME]"
 
+# One line about the school, shown in search results and link previews.
+description: Fishing and boating classes on Tampa Bay for adults, families and kids.
+
 # The school's phone number and email address.
 phone: "[PHONE]"
 email: "[EMAIL]"

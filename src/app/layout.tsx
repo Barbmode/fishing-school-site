@@ -15,10 +15,12 @@ const standIn = Inter({
 });
 
 export function generateMetadata(): Metadata {
-  const { schoolName } = content.siteSettings();
+  const { schoolName, description, hideFromSearch } = content.siteSettings();
   return {
     title: schoolName,
-    description: "Fishing and boating classes on Tampa Bay.",
+    description,
+    // Until launch, every page asks search engines not to list it.
+    robots: hideFromSearch ? { index: false, follow: false } : undefined,
   };
 }
 

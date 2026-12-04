@@ -1,12 +1,12 @@
 import path from "node:path";
 import type { z } from "zod";
 
-/** One thing wrong with one field of one content file. */
+/** One thing wrong with one content file. */
 export type ContentProblem = {
   /** The file, relative to the project folder. */
   file: string;
-  /** The field, with nested fields joined by dots, e.g. `hero.aspectRatio`. Empty for the whole file. */
-  field: string;
+  /** The field, with nested fields joined by dots, e.g. `hero.aspectRatio`. Absent when the problem is with the whole file. */
+  field?: string;
   message: string;
 };
 
@@ -26,6 +26,11 @@ export class ContentError extends Error {
   }
 }
 
+/** A ContentError for a problem with a whole file, such as it being missing. */
+export function fileError(file: string, message: string) {
+  return new ContentError([{ file, message }]);
+}
+
 function describe({ file, field, message }: ContentProblem) {
   return field ? `  ${file}: "${field}" ${message}.` : `  ${file}: ${message}.`;
 }
@@ -36,7 +41,11 @@ export function displayPath(file: string) {
   return relative.startsWith("..") ? file : relative;
 }
 
-/** Turns schema validation issues into problems the owner can act on. */
+/**
+ * Turns schema validation issues into problems the owner can act on. The
+ * issues must carry their input (parse with `reportInput: true`), so a
+ * missing field can be told apart from one with the wrong kind of value.
+ */
 export function problemsFromIssues(file: string, issues: z.core.$ZodIssue[]) {
   return issues.flatMap((issue): ContentProblem[] => {
     const field = issue.path.join(".");
@@ -47,22 +56,21 @@ export function problemsFromIssues(file: string, issues: z.core.$ZodIssue[]) {
         message: "is not a field this file can have (check the spelling)",
       }));
     }
-    if (issue.code === "invalid_type" && issue.input === undefined) {
-      return [{ file, field, message: "is missing" }];
-    }
-    if (issue.code === "invalid_type" && issue.message.startsWith("Invalid input")) {
-      return [{ file, field, message: `must be ${article(issue.expected)}` }];
+    if (issue.code === "invalid_type") {
+      return [{ file, field, message: wrongKind(issue.expected, issue.input) }];
     }
     return [{ file, field, message: issue.message }];
   });
 }
 
-function article(expected: string) {
-  const names: Record<string, string> = {
+function wrongKind(expected: string, input: unknown) {
+  if (input === undefined) return "is missing";
+  if (input === null) return "is empty";
+  const kinds: Record<string, string> = {
     string: "text",
     object: "a group of fields",
     boolean: "true or false",
     number: "a number",
   };
-  return names[expected] ?? expected;
+  return `must be ${kinds[expected] ?? expected}`;
 }

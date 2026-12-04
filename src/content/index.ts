@@ -3,7 +3,12 @@ import path from "node:path";
 import { parse, YAMLError } from "yaml";
 import type { z } from "zod";
 
-import { ContentError, displayPath, problemsFromIssues } from "./errors.ts";
+import {
+  ContentError,
+  displayPath,
+  fileError,
+  problemsFromIssues,
+} from "./errors.ts";
 import {
   homePageSchema,
   siteSettingsSchema,
@@ -51,21 +56,27 @@ export function createContent({ dir, publicDir }: ContentOptions) {
   function load<T extends z.ZodType>(name: string, schema: T): z.output<T> {
     const file = path.join(dir, name);
     const shown = displayPath(file);
-    const result = schema.safeParse(readYaml(file, shown));
+    const result = schema.safeParse(readYaml(file, shown), {
+      reportInput: true,
+    });
     if (!result.success) {
       throw new ContentError(problemsFromIssues(shown, result.error.issues));
     }
     return result.data;
   }
 
-  const content = {
+  /** One loader per content file. */
+  const loaders = {
     siteSettings: (): SiteSettings => load("site.yaml", siteSettingsSchema),
     homePage: (): HomePage => load("home.yaml", homePageSchema(context)),
+  };
+
+  return {
+    ...loaders,
 
     /** Loads every content file and throws one ContentError listing every problem found. */
     validate(): void {
-      const loaders = [content.siteSettings, content.homePage];
-      const problems = loaders.flatMap((loadOne) => {
+      const problems = Object.values(loaders).flatMap((loadOne) => {
         try {
           loadOne();
           return [];
@@ -77,26 +88,17 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       if (problems.length > 0) throw new ContentError(problems);
     },
   };
-  return content;
 }
 
 function readYaml(file: string, shown: string): unknown {
   if (!existsSync(file)) {
-    throw new ContentError([
-      { file: shown, field: "", message: "this file is missing" },
-    ]);
+    throw fileError(shown, "this file is missing");
   }
   try {
     return parse(readFileSync(file, "utf8"), { prettyErrors: true });
   } catch (error) {
     const reason = error instanceof YAMLError ? error.message : String(error);
-    throw new ContentError([
-      {
-        file: shown,
-        field: "",
-        message: `could not be read (${reason.split("\n")[0]})`,
-      },
-    ]);
+    throw fileError(shown, `could not be read (${reason.split("\n")[0]})`);
   }
 }
 

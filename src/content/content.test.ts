@@ -13,6 +13,7 @@ import {
 
 const validSettings = `
 schoolName: "[SCHOOL NAME]"
+description: Fishing and boating classes on Tampa Bay.
 phone: "[PHONE]"
 email: "[EMAIL]"
 signUpUrl: "https://signup.example.com/school"
@@ -29,7 +30,7 @@ hero:
 `;
 
 /** Makes a content folder (and an empty public folder) holding the given files. */
-function contentFolder(files: Record<string, string>) {
+function contentWith(files: Record<string, string>) {
   const root = mkdtempSync(path.join(tmpdir(), "content-test-"));
   const dir = path.join(root, "content");
   const publicDir = path.join(root, "public");
@@ -45,13 +46,14 @@ function contentFolder(files: Record<string, string>) {
 
 describe("content module", () => {
   test("loads site settings and home page content as typed objects", () => {
-    const content = contentFolder({
+    const content = contentWith({
       "content/site.yaml": validSettings,
       "content/home.yaml": validHome,
     });
 
     assert.deepEqual(content.siteSettings(), {
       schoolName: "[SCHOOL NAME]",
+      description: "Fishing and boating classes on Tampa Bay.",
       phone: "[PHONE]",
       email: "[EMAIL]",
       signUpUrl: "https://signup.example.com/school",
@@ -71,7 +73,7 @@ describe("content module", () => {
 
   describe("bad content fails with a plain message naming the file and the field", () => {
     test("a missing required field", () => {
-      const content = contentFolder({
+      const content = contentWith({
         "content/site.yaml": validSettings,
         "content/home.yaml": validHome.replace(/^headline:.*$/m, ""),
       });
@@ -82,7 +84,7 @@ describe("content module", () => {
     });
 
     test("a bad value", () => {
-      const content = contentFolder({
+      const content = contentWith({
         "content/site.yaml": validSettings,
         "content/home.yaml": validHome.replace('"4:3"', "wide"),
       });
@@ -92,8 +94,26 @@ describe("content module", () => {
       });
     });
 
+    test("a value of the wrong kind", () => {
+      const content = contentWith({
+        "content/site.yaml": validSettings.replace(
+          "hideFromSearch: true",
+          "hideFromSearch: yes please",
+        ),
+        "content/home.yaml": validHome.replace(
+          /^headline:.*$/m,
+          "headline: 42",
+        ),
+      });
+
+      assert.throws(() => content.validate(), {
+        message:
+          /site\.yaml: "hideFromSearch" must be true or false\.\n.*home\.yaml: "headline" must be text\./,
+      });
+    });
+
     test("a misspelled field", () => {
-      const content = contentFolder({
+      const content = contentWith({
         "content/site.yaml": validSettings.replace("phone:", "phoen:"),
         "content/home.yaml": validHome,
       });
@@ -104,7 +124,7 @@ describe("content module", () => {
     });
 
     test("a missing file", () => {
-      const content = contentFolder({ "content/site.yaml": validSettings });
+      const content = contentWith({ "content/site.yaml": validSettings });
 
       assert.throws(() => content.homePage(), {
         message: /home\.yaml: this file is missing/,
@@ -112,7 +132,7 @@ describe("content module", () => {
     });
 
     test("a file that is not valid YAML", () => {
-      const content = contentFolder({
+      const content = contentWith({
         "content/site.yaml": validSettings,
         "content/home.yaml": 'headline: "Learn to fish\nhero: [',
       });
@@ -123,7 +143,7 @@ describe("content module", () => {
     });
 
     test("a photo that does not exist", () => {
-      const content = contentFolder({
+      const content = contentWith({
         "content/site.yaml": validSettings,
         "content/home.yaml": `${validHome}  src: /photos/missing.jpg\n`,
       });
@@ -136,7 +156,7 @@ describe("content module", () => {
   });
 
   test("validating reports the problems in every file at once", () => {
-    const content = contentFolder({
+    const content = contentWith({
       "content/site.yaml": validSettings.replace(/^email:.*$/m, ""),
       "content/home.yaml": validHome.replace(/^supportingLine:.*$/m, ""),
     });
@@ -155,7 +175,7 @@ describe("content module", () => {
   });
 
   test("valid content passes validation", () => {
-    const content = contentFolder({
+    const content = contentWith({
       "content/site.yaml": validSettings,
       "content/home.yaml": validHome,
     });
@@ -164,7 +184,7 @@ describe("content module", () => {
   });
 
   test("a photo that exists is returned with its address", () => {
-    const content = contentFolder({
+    const content = contentWith({
       "content/site.yaml": validSettings,
       "content/home.yaml": `${validHome}  src: /photos/hero.jpg\n`,
       "public/photos/hero.jpg": "not really a photo",
@@ -217,6 +237,16 @@ describe("content module", () => {
     test("text with no placeholders is one plain part", () => {
       assert.deepEqual(splitPlaceholders("Learn to fish"), [
         { text: "Learn to fish", placeholder: false },
+      ]);
+    });
+
+    test("placeholders can hold a colon, a question mark or brackets", () => {
+      assert.deepEqual(splitPlaceholders("[TIME: TBC] [PRICE?] [AGE (KIDS)]"), [
+        { text: "[TIME: TBC]", placeholder: true },
+        { text: " ", placeholder: false },
+        { text: "[PRICE?]", placeholder: true },
+        { text: " ", placeholder: false },
+        { text: "[AGE (KIDS)]", placeholder: true },
       ]);
     });
 

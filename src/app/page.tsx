@@ -13,6 +13,8 @@ export default function Home() {
       >
         <PhotoSlot
           photo={home.hero}
+          // Half the page width on desktop, full width on a phone. Keep in
+          // step with --breakpoint-desktop and --container-page in globals.css.
           sizes="(min-width: 60rem) 36rem, 100vw"
           preload
         />

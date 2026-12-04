@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { ContentText } from "@/components/content-text";
 import type { Photo } from "@/content";
 
 type PhotoSlotProps = {
@@ -16,14 +17,16 @@ type PhotoSlotProps = {
  */
 export function PhotoSlot({ photo, sizes, preload = false }: PhotoSlotProps) {
   const { description, aspectRatio, src } = photo;
-  const shape = { aspectRatio: `${aspectRatio.width} / ${aspectRatio.height}` };
 
-  if (src) {
-    return (
-      <div
-        className="relative overflow-hidden rounded-panel bg-photo-tint"
-        style={shape}
-      >
+  return (
+    <div
+      className="relative overflow-hidden rounded-panel bg-photo-tint"
+      style={{ aspectRatio: `${aspectRatio.width} / ${aspectRatio.height}` }}
+      {...(src
+        ? {}
+        : { role: "img", "aria-label": `Photo to come: ${description}` })}
+    >
+      {src ? (
         <Image
           src={src}
           alt={description}
@@ -32,19 +35,14 @@ export function PhotoSlot({ photo, sizes, preload = false }: PhotoSlotProps) {
           preload={preload}
           className="object-cover"
         />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      role="img"
-      aria-label={`Photo to come: ${description}`}
-      className="flex flex-col items-center justify-center gap-snug rounded-panel bg-photo-tint p-gutter text-center"
-      style={shape}
-    >
-      <span className="text-label font-bold uppercase">Photo to come</span>
-      <span className="text-label">{description}</span>
+      ) : (
+        <div className="flex h-full flex-col items-center justify-center gap-snug p-gutter text-center">
+          <span className="text-label font-bold uppercase">Photo to come</span>
+          <span className="text-label">
+            <ContentText value={description} />
+          </span>
+        </div>
+      )}
     </div>
   );
 }

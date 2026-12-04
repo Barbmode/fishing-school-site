@@ -16,7 +16,11 @@
 @theme {
   --*: initial;
 
-  /* Screen sizes. Styles are written for phones first; `desktop:` adds to them. */
+  /*
+   * Screen sizes. Styles are written for phones first; `desktop:` adds to them.
+   * Photo `sizes` in the pages repeat this breakpoint and the page width; change
+   * them together.
+   */
   --breakpoint-desktop: 60rem;
 
   /* Colour */
@@ -56,6 +60,10 @@
   /* Corner radius */
   --radius-mark: 0.2rem;
   --radius-panel: 0.5rem;
+
+  /* The keyboard focus mark */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
 }
 
 /* The one typeface, loaded in the root layout. A stand-in until the brand is chosen. */
@@ -73,7 +81,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ink);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--color-ink);
+    outline-offset: var(--focus-ring-offset);
   }
 }

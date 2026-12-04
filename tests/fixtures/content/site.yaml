@@ -1,5 +1,6 @@
 # Fixture site settings for the tests. Not the real site's content.
 schoolName: "[SCHOOL NAME]"
+description: Fixture description of the school for link previews.
 phone: "[PHONE]"
 email: "[EMAIL]"
 signUpUrl: "https://signup.example.com/fixture-school"

@@ -9,7 +9,6 @@ import { isPlaceholder } from "./placeholders.ts";
 
 const text = z.string().trim().min(1, "is empty");
 
-
 const urlOrPlaceholder = text.refine(
   (value) => isPlaceholder(value) || /^https:\/\/\S+$/.test(value),
   'must be a web address starting with "https://", or a placeholder such as [SIGN-UP URL]',
@@ -21,7 +20,7 @@ const emailOrPlaceholder = text.refine(
 );
 
 const aspectRatio = z
-  .string({ error: "must be written like \"4:3\", in quotes" })
+  .string()
   .regex(/^[1-9]\d*:[1-9]\d*$/, 'must be written like "4:3"')
   .transform((value) => {
     const [width, height] = value.split(":").map(Number);
@@ -54,11 +53,12 @@ const photo = ({ photoExists }: SchemaContext) =>
 
 export const siteSettingsSchema = z.strictObject({
   schoolName: text,
+  description: text,
   phone: text,
   email: emailOrPlaceholder,
   signUpUrl: urlOrPlaceholder,
-  hideFromSearch: z.boolean({ error: "must be true or false" }),
-  emailCapture: z.boolean({ error: "must be true or false" }),
+  hideFromSearch: z.boolean(),
+  emailCapture: z.boolean(),
 });
 
 export const homePageSchema = (context: SchemaContext) =>
