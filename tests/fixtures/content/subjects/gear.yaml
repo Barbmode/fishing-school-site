@@ -1,5 +1,6 @@
 # Fixture subject for the tests. Not the real site's content.
-# Its class version's facts are all still placeholders.
+# Its class version's facts are all still placeholders, and so are some of
+# its lists. It says what we provide but not what to bring.
 name: Gear
 summary: Fixture line about gear.
 photo:
@@ -10,3 +11,8 @@ versions:
     length: "[LENGTH]"
     startingPrice: "[PRICE]"
     signUpUrl: "[SIGN-UP URL: GEAR]"
+whatYoullLearn:
+  - "[SKILL]"
+  - Fixture skill for gear
+whatWeProvide:
+  - "[GEAR WE PROVIDE]"

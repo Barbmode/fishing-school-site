@@ -15,3 +15,18 @@ versions:
     length: Fixture length of 2 mornings
     startingPrice: 60
     signUpUrl: "https://signup.example.com/fixture-school/fishing-kids"
+whatYoullLearn:
+  - Fixture skill one for fishing
+  - Fixture skill two for fishing
+  - Fixture skill three for fishing
+whatToBring:
+  - Fixture thing to bring one for fishing
+  - Fixture thing to bring two for fishing
+whatWeProvide:
+  - Fixture thing we provide one for fishing
+  - Fixture thing we provide two for fishing
+safetyAndWeather:
+  - Fixture safety line one for fishing
+  - Fixture safety line two for fishing
+  - Fixture safety line three for fishing
+takeNext: running-a-boat

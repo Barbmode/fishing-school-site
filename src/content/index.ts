@@ -62,6 +62,7 @@ export {
   type SiteSettings,
   type StartingPrice,
   type Subject,
+  type SubjectLink,
 } from "./schemas.ts";
 
 export type ContentOptions = {
@@ -167,8 +168,31 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       }
     }
 
+    const linked = subjects.map(({ takeNext, ...subject }): Subject => {
+      if (takeNext === undefined) return subject;
+      const file = displayPath(path.join(folder, `${subject.slug}.yaml`));
+      const next = subjects.find(({ slug }) => slug === takeNext);
+      if (takeNext === subject.slug) {
+        problems.push({
+          file,
+          field: "takeNext",
+          message: "names this subject itself; suggest a different one",
+        });
+      } else if (!slugs.includes(takeNext)) {
+        problems.push({
+          file,
+          field: "takeNext",
+          message: `names "${takeNext}", but there is no such subject. Use one from the "subjects" list in ${list}: ${orList(slugs)}`,
+        });
+      } else if (next) {
+        const { slug, name, summary } = next;
+        return { ...subject, takeNext: { slug, name, summary } };
+      }
+      return subject;
+    });
+
     if (problems.length > 0) throw new ContentError(problems);
-    return subjects;
+    return linked;
   }
 
   /** One loader per kind of content. */
@@ -298,6 +322,13 @@ export function createContent({ dir, publicDir }: ContentOptions) {
           };
     },
   };
+}
+
+/** "fishing, running-a-boat or gear". */
+function orList(words: readonly string[]) {
+  return words.length < 2
+    ? words.join("")
+    : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
 }
 
 function describeKey({ file, field, message }: ContentProblem) {

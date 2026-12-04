@@ -58,11 +58,19 @@ it and hands the page a typed object.
     shown as "From $95". The sign-up bar shows the lowest of these.
   - `signUpUrl`: that version's dates on the sign-up platform. The site uses
     it as written and never builds a sign-up address itself.
+
+  Below "Pick your class", the page shows the subject's lists, each under
+  its own heading: `whatYoullLearn`, `whatToBring` and `whatWeProvide`
+  (side by side on a computer screen) and `safetyAndWeather`. Then
+  `takeNext` names one other subject to suggest next, by its name in the
+  `subjects` list, such as `running-a-boat`; the build fails if no subject
+  has that name. A list or suggestion that is left out, or left empty,
+  leaves its section off the page.
 - `content/class-page.yaml`: the words every class page shares: the "Pick
   your class" heading, and what each group's version is called ("Adult
   class", "Family day", "Kids' camp") with one line on who it is for. The
   kids' camp also shows the age range from the "My kid" door in
-  `content/home.yaml`.
+  `content/home.yaml`. Then the heading of each section below it.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last
@@ -74,7 +82,9 @@ Each file explains its own fields in comments at the top.
 **Placeholders.** A fact that is not decided yet is written in square
 brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. Placeholders
 show with a yellow highlight on the page so nobody mistakes them for real
-content.
+content. A placeholder that is a whole value or a whole line of a list goes
+in quotes, like `phone: "[PHONE]"`: without them YAML reads the brackets as
+a list, so the build stops and says to add them.
 
 - `npm run content:placeholders` lists every placeholder left: its file, its
   field and the placeholder, then the total. That is the list of facts the

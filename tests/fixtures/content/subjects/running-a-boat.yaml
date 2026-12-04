@@ -1,5 +1,6 @@
 # Fixture subject for the tests. Not the real site's content.
 # One class version, so "See dates and sign up" goes straight to its sign-up URL.
+# It says what to bring but not what we provide, so that section is left out.
 name: Running a boat
 summary: Fixture line about running a boat.
 photo:
@@ -10,3 +11,11 @@ versions:
     length: Fixture length of 4 hours
     startingPrice: "$1,200"
     signUpUrl: "https://signup.example.com/fixture-school/running-a-boat-adults"
+whatYoullLearn:
+  - Fixture skill one for running a boat
+  - Fixture skill two for running a boat
+whatToBring:
+  - Fixture thing to bring for running a boat
+safetyAndWeather:
+  - Fixture safety line for running a boat
+takeNext: fishing

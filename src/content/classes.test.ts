@@ -43,6 +43,10 @@ describe("subjects and class versions", () => {
           signUpUrl: "https://signup.example.com/running-a-boat/families",
         },
       ],
+      whatYoullLearn: [],
+      whatToBring: [],
+      whatWeProvide: [],
+      safetyAndWeather: [],
     });
   });
 
@@ -473,22 +477,20 @@ describe("the classes list", () => {
 
 describe("the words every class page shares", () => {
   test('name each group\'s class version under "Pick your class" and say who it is for', () => {
-    assert.deepEqual(contentWith(validFiles).classPage(), {
-      pickYourClass: {
-        heading: "Pick your class",
-        versions: {
-          adults: {
-            name: "Adult class",
-            whoFor: "For adults learning on their own.",
-          },
-          families: {
-            name: "Family day",
-            whoFor: "For parents and kids learning together.",
-          },
-          kids: {
-            name: "Kids' camp",
-            whoFor: "For kids learning with other kids.",
-          },
+    assert.deepEqual(contentWith(validFiles).classPage().pickYourClass, {
+      heading: "Pick your class",
+      versions: {
+        adults: {
+          name: "Adult class",
+          whoFor: "For adults learning on their own.",
+        },
+        families: {
+          name: "Family day",
+          whoFor: "For parents and kids learning together.",
+        },
+        kids: {
+          name: "Kids' camp",
+          whoFor: "For kids learning with other kids.",
         },
       },
     });

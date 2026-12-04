@@ -96,6 +96,16 @@ pickYourClass:
     kids:
       name: Kids' camp
       whoFor: For kids learning with other kids.
+whatYoullLearn:
+  heading: What you'll learn
+whatToBring:
+  heading: What to bring
+whatWeProvide:
+  heading: What we provide
+safetyAndWeather:
+  heading: Safety and weather
+takeNext:
+  heading: What to take next
 `;
 
 /**

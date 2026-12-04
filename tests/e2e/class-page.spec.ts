@@ -38,11 +38,29 @@ type Version = {
   signUpUrl: string | { placeholder: string };
 };
 
+/**
+ * The details below "Pick your class", in the order they appear. A detail a
+ * subject doesn't have is left out of its page.
+ */
+type Details = {
+  /** "What you'll learn". */
+  learn?: string[];
+  /** "What to bring". */
+  bring?: string[];
+  /** "What we provide". */
+  provide?: string[];
+  /** "Safety and weather". */
+  safety?: string[];
+  /** "What to take next": the suggested subject. */
+  next?: { slug: string; name: string };
+};
+
 const subjects: {
   slug: string;
   name: string;
   versions: Version[];
   signUp: SignUp;
+  details: Details;
 }[] = [
   {
     slug: "fishing",
@@ -63,6 +81,27 @@ const subjects: {
     ],
     // Two versions, so the button scrolls to them; the kids' camp is cheaper.
     signUp: { price: "From $60", goesTo: "#pick-your-class" },
+    details: {
+      learn: [
+        "Fixture skill one for fishing",
+        "Fixture skill two for fishing",
+        "Fixture skill three for fishing",
+      ],
+      bring: [
+        "Fixture thing to bring one for fishing",
+        "Fixture thing to bring two for fishing",
+      ],
+      provide: [
+        "Fixture thing we provide one for fishing",
+        "Fixture thing we provide two for fishing",
+      ],
+      safety: [
+        "Fixture safety line one for fishing",
+        "Fixture safety line two for fishing",
+        "Fixture safety line three for fishing",
+      ],
+      next: { slug: "running-a-boat", name: "Running a boat" },
+    },
   },
   {
     slug: "running-a-boat",
@@ -76,6 +115,16 @@ const subjects: {
       },
     ],
     signUp: { price: "From $1,200", goesTo: `${signUp}/running-a-boat-adults` },
+    // What to bring, but not what we provide.
+    details: {
+      learn: [
+        "Fixture skill one for running a boat",
+        "Fixture skill two for running a boat",
+      ],
+      bring: ["Fixture thing to bring for running a boat"],
+      safety: ["Fixture safety line for running a boat"],
+      next: { slug: "fishing", name: "Fishing" },
+    },
   },
   {
     slug: "conservation",
@@ -88,6 +137,8 @@ const subjects: {
       },
     ],
     signUp: { goesTo: `${signUp}/conservation-kids` },
+    // No details at all, so every section below "Pick your class" is left out.
+    details: {},
   },
   {
     slug: "gear",
@@ -103,6 +154,11 @@ const subjects: {
     signUp: {
       price: "From [PRICE]",
       goesTo: { placeholder: "[SIGN-UP URL: GEAR]" },
+    },
+    // What we provide, but not what to bring; some lines are placeholders.
+    details: {
+      learn: ["[SKILL]", "Fixture skill for gear"],
+      provide: ["[GEAR WE PROVIDE]"],
     },
   },
 ];
@@ -121,13 +177,29 @@ function pickYourClass(page: Page) {
   return main(page).getByRole("region", { name: "Fixture pick your class" });
 }
 
+/** The sections below "Pick your class", with their fixture headings. */
+const sections = {
+  learn: "Fixture what you'll learn",
+  bring: "Fixture what to bring",
+  provide: "Fixture what we provide",
+  safety: "Fixture safety and weather",
+  next: "Fixture what to take next",
+} as const;
+
+/** The sections that are lists. */
+const lists = ["learn", "bring", "provide", "safety"] as const;
+
+function section(page: Page, key: keyof typeof sections) {
+  return main(page).getByRole("region", { name: sections[key] });
+}
+
 function signUpBox(page: Page) {
   return main(page).getByRole("region", { name: "Sign up" });
 }
 
 const onPhone = (projectName: string) => projectName === "phone";
 
-for (const { slug, name, versions, signUp: signUpBar } of subjects) {
+for (const { slug, name, versions, signUp: signUpBar, details } of subjects) {
   test.describe(`the ${name.toLowerCase()} class page`, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(`/classes/${slug}`);
@@ -229,6 +301,55 @@ for (const { slug, name, versions, signUp: signUpBar } of subjects) {
       }
     });
 
+    test("shows each detail from content as a list under its heading, and leaves out a detail it doesn't have", async ({
+      page,
+    }) => {
+      for (const key of lists) {
+        const items = details[key];
+        if (items) {
+          await expect(
+            section(page, key).getByRole("heading", { level: 2 }),
+          ).toHaveText(sections[key]);
+          await expect(section(page, key).getByRole("listitem")).toHaveText(
+            items,
+          );
+        } else {
+          await expect(section(page, key)).toHaveCount(0);
+          await expect(main(page)).not.toContainText(sections[key]);
+        }
+      }
+    });
+
+    test('"What to take next" names the suggested subject, with its one line, linking to its page, or is left out', async ({
+      page,
+    }) => {
+      const { next } = details;
+      if (!next) {
+        await expect(section(page, "next")).toHaveCount(0);
+        await expect(main(page)).not.toContainText(sections.next);
+        return;
+      }
+      await expect(
+        section(page, "next").getByRole("heading", { level: 2 }),
+      ).toHaveText(sections.next);
+      await expect(
+        section(page, "next").getByRole("link", { name: next.name }),
+      ).toHaveAttribute("href", `/classes/${next.slug}`);
+      await expect(section(page, "next")).toContainText(
+        `Fixture line about ${next.name.toLowerCase()}.`,
+      );
+    });
+
+    test('the details come after "Pick your class", in the spec\'s order', async ({
+      page,
+    }) => {
+      const tops = [(await box(pickYourClass(page))).y];
+      for (const key of Object.keys(sections) as (keyof typeof sections)[]) {
+        if (details[key]) tops.push((await box(section(page, key))).y);
+      }
+      expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    });
+
     test("passes the automated accessibility scan", async ({ page }) => {
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -305,6 +426,28 @@ test.describe("on a phone, the sign-up bar", () => {
     const footer = await box(page.getByRole("contentinfo"));
     expect(bar.y + bar.height).toBeLessThanOrEqual(footer.y);
   });
+});
+
+test('a placeholder in a detail\'s list is highlighted', async ({ page }) => {
+  await page.goto("/classes/gear");
+  await expect(
+    section(page, "learn").locator("mark", { hasText: "[SKILL]" }),
+  ).toBeVisible();
+});
+
+test('"What to bring" and "What we provide" sit side by side on desktop, one under the other on a phone', async ({
+  page,
+}, testInfo) => {
+  await page.goto("/classes/fishing");
+  const bring = await box(section(page, "bring"));
+  const provide = await box(section(page, "provide"));
+
+  if (onPhone(testInfo.project.name)) {
+    expect(provide.y).toBeGreaterThanOrEqual(bring.y + bring.height);
+  } else {
+    expect(provide.y).toBeCloseTo(bring.y, 0);
+    expect(provide.x).toBeGreaterThanOrEqual(bring.x + bring.width);
+  }
 });
 
 test.describe("on desktop, the sign-up box", () => {
