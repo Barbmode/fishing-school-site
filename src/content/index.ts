@@ -3,6 +3,7 @@ import path from "node:path";
 import { parse, YAMLError } from "yaml";
 import type { z } from "zod";
 
+import { schoolDate } from "./dates.ts";
 import {
   ContentError,
   displayPath,
@@ -14,6 +15,7 @@ import {
   classesPageSchema,
   homePageSchema,
   notFoundPageSchema,
+  noticeSchema,
   siteSettingsSchema,
   subjectListSchema,
   subjectSchema,
@@ -21,11 +23,13 @@ import {
   type ClassesView,
   type HomePage,
   type NotFoundPage,
+  type Notice,
   type SchemaContext,
   type SiteSettings,
   type Subject,
 } from "./schemas.ts";
 
+export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
 export {
   isPlaceholder,
@@ -41,6 +45,7 @@ export {
   type ClassVersion,
   type HomePage,
   type NotFoundPage,
+  type Notice,
   type Photo,
   type SiteSettings,
   type Subject,
@@ -49,8 +54,11 @@ export {
 export type ContentOptions = {
   /** The content folder. */
   dir: string;
-  /** The folder photos are served from. */
-  publicDir: string;
+  /**
+   * The folder photos are served from, to check each photo exists. Null
+   * where photos can't be checked; they were checked when the site was built.
+   */
+  publicDir: string | null;
 };
 
 /**
@@ -66,8 +74,23 @@ export function contentOptionsFrom(
       ? path.resolve(/* turbopackIgnore: true */ env.CONTENT_DIR)
       : path.join(process.cwd(), "content"),
     // Only checked for photo files, which are served from here, not bundled.
-    publicDir: path.join(/* turbopackIgnore: true */ process.cwd(), "public"),
+    publicDir: isLiveServer(env)
+      ? null
+      : path.join(/* turbopackIgnore: true */ process.cwd(), "public"),
   };
+}
+
+/**
+ * Whether this is the live site's server, rebuilding a page on its own (as
+ * it does when a new day starts, for the notice). The host serves photos
+ * separately, so the server can't see them; they were checked by the build.
+ * `next build` also runs in production mode, but says it is building.
+ */
+function isLiveServer(env: Readonly<Record<string, string | undefined>>) {
+  return (
+    env.NODE_ENV === "production" &&
+    env.NEXT_PHASE !== "phase-production-build"
+  );
 }
 
 export type Content = ReturnType<typeof createContent>;
@@ -75,7 +98,8 @@ export type Content = ReturnType<typeof createContent>;
 /** Reads, validates and returns the site's content from one content folder. */
 export function createContent({ dir, publicDir }: ContentOptions) {
   const context: SchemaContext = {
-    photoExists: (src) => existsSync(path.join(publicDir, src)),
+    photoExists: (src) =>
+      publicDir === null || existsSync(path.join(publicDir, src)),
   };
 
   function load<T extends z.ZodType>(name: string, schema: T): z.output<T> {
@@ -153,12 +177,25 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       ),
   };
 
+  /** The notice in its file, whatever its date. */
+  const noticeFile = () => load("notice.yaml", noticeSchema);
+
   return {
     ...loaders,
 
+    /**
+     * The notice, if one is showing at a moment: from when it is posted to
+     * the end of its "showUntil" day on Tampa Bay. Otherwise null.
+     */
+    notice(moment: Date): Notice | null {
+      const notice = noticeFile();
+      return notice && schoolDate(moment) <= notice.showUntil ? notice : null;
+    },
+
     /** Loads every content file and throws one ContentError listing every problem found. */
     validate(): void {
-      const problems = Object.values(loaders).flatMap((loadOne) => {
+      const checks = [...Object.values(loaders), noticeFile];
+      const problems = checks.flatMap((loadOne) => {
         try {
           loadOne();
           return [];

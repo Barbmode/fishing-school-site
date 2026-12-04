@@ -1,10 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 3100;
+import { laterNow, laterPort, todayPort as port } from "./tests/e2e/servers";
+
+const fixtureContent = "tests/fixtures/content";
 
 /**
  * Browser tests run against the built site, built from the fixture content in
- * tests/fixtures/content, at a phone size and a desktop size.
+ * tests/fixtures/content, at a phone size and a desktop size. A second server
+ * serves the same build as it will be on a later day (see tests/e2e/servers.ts).
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -25,11 +28,23 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: `next build && next start --port ${port}`,
-    env: { CONTENT_DIR: "tests/fixtures/content" },
-    url: `http://localhost:${port}`,
-    reuseExistingServer: false,
-    timeout: 300_000,
-  },
+  // Started in this order, each once the one before is ready: the second
+  // serves a copy of the build the first makes.
+  webServer: [
+    {
+      command: `next build && next start --port ${port}`,
+      env: { CONTENT_DIR: fixtureContent },
+      url: `http://localhost:${port}`,
+      reuseExistingServer: false,
+      timeout: 300_000,
+    },
+    {
+      command: `node tests/e2e/serve-later.ts ${laterPort}`,
+      env: { CONTENT_DIR: fixtureContent, FAKE_NOW: laterNow },
+      // Waits for the port, not a page, so no page is built before a test asks.
+      port: laterPort,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ],
 });

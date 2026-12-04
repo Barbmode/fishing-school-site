@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SiteNotice } from "@/components/site-notice";
 import { content } from "@/content";
 import "./globals.css";
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SiteHeader />
         <main id="main" tabIndex={-1} className="focus:outline-hidden">
+          <SiteNotice />
           {children}
         </main>
         <SiteFooter />
