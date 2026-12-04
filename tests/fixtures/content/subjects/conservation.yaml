@@ -1,0 +1,8 @@
+# Fixture subject for the tests. Not the real site's content.
+name: Conservation
+summary: Fixture line about conservation.
+photo:
+  description: Fixture photo for conservation
+  aspectRatio: "4:3"
+versions:
+  - audience: kids

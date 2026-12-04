@@ -86,11 +86,126 @@ export const siteSettingsSchema = z.strictObject({
   emailCapture: z.boolean(),
 });
 
+/** The groups of people a class version can be for. Each has a door on the home page and a view of the classes list. */
+export const audiences = ["adults", "families", "kids"] as const;
+export type Audience = (typeof audiences)[number];
+
+/** The views of the classes list: every subject, or one audience's. */
+export const classesViews = ["everyone", ...audiences] as const;
+export type ClassesView = (typeof classesViews)[number];
+
+/** A door on the home page, leading to one audience's view of the classes list. */
+const door = z.strictObject({ title: text, description: text });
+
+/**
+ * The kids' ages, shown as "Ages <range>". A bare number such as 12 counts as
+ * text, and a leading "Ages" is dropped so the page doesn't say it twice.
+ */
+const ageRange = z
+  .preprocess(
+    (value) => (typeof value === "number" ? String(value) : value),
+    text,
+  )
+  .transform((value) => value.replace(/^ages\s+/i, ""));
+
 export const homePageSchema = (context: SchemaContext) =>
   z.strictObject({
     headline: text,
     supportingLine: text,
+    whosLearning: z.strictObject({
+      heading: text,
+      doors: z.strictObject({
+        adults: door,
+        families: door,
+        kids: z.strictObject({ ...door.shape, ageRange }),
+      }),
+    }),
+    whatWeTeach: z.strictObject({ heading: text }),
     hero: photo(context),
+  });
+
+/**
+ * A subject's name in the "subjects" list, which is also its file name and
+ * its web address: `running-a-boat` is `content/subjects/running-a-boat.yaml`
+ * and `/classes/running-a-boat`.
+ */
+const subjectSlug = z
+  .string()
+  .regex(
+    /^[a-z0-9]+(-[a-z0-9]+)*$/,
+    'must be written in small letters, numbers and hyphens, like "running-a-boat"',
+  )
+  .refine((slug) => !(audiences as readonly string[]).includes(slug), {
+    error: ({ input }) =>
+      `can't be "${String(input)}", because /classes/${String(input)} is the classes list for ${String(input)}`,
+  });
+
+const classesView = z.strictObject({ label: text, title: text });
+
+/** The order of the subjects across the site, as the classes list gives it. */
+const subjectList = z
+  .array(subjectSlug)
+  .min(1, "must list at least one subject")
+  .superRefine((slugs, context) => {
+    slugs.forEach((slug, index) => {
+      if (slugs.indexOf(slug) < index) {
+        context.addIssue({
+          code: "custom",
+          path: [index],
+          input: slug,
+          message: `repeats "${slug}"; list each subject once`,
+        });
+      }
+    });
+  });
+
+/**
+ * Just the subject list from the classes list's file, so a mistake elsewhere
+ * in that file doesn't hide problems in the subjects' own files.
+ */
+export const subjectListSchema = z.object({ subjects: subjectList });
+
+/** The classes list's words, and the order of the subjects across the site. */
+export const classesPageSchema = z.strictObject({
+  subjects: subjectList,
+  views: z.strictObject({
+    everyone: classesView,
+    adults: classesView,
+    families: classesView,
+    kids: classesView,
+  }),
+  noClasses: text,
+});
+
+/** One way to take a subject's class, such as the kids' camp. */
+const classVersion = z.strictObject({
+  audience: z.enum(audiences, {
+    error: "must be adults, families or kids",
+  }),
+});
+
+/** A subject the school teaches, with the ways to take its class. Its file name is its slug. */
+export const subjectSchema = (context: SchemaContext) =>
+  z.strictObject({
+    name: text,
+    summary: text,
+    photo: photo(context),
+    versions: z
+      .array(classVersion)
+      .min(1, "needs at least one class version")
+      .superRefine((versions, context) => {
+        const groups = versions.map(({ audience }) => audience);
+        groups.forEach((audience, index) => {
+          if (groups.indexOf(audience) < index) {
+            context.addIssue({
+              code: "custom",
+              path: [index, "audience"],
+              input: audience,
+              message: `repeats "${audience}"; a subject has one class version for each group`,
+            });
+          }
+        });
+      }),
   });
 
 /** The words on the page shown for an unknown address. */
@@ -104,3 +219,9 @@ export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type HomePage = z.infer<ReturnType<typeof homePageSchema>>;
 export type Photo = z.infer<ReturnType<typeof photo>>;
+export type ClassesPage = z.infer<typeof classesPageSchema>;
+export type ClassVersion = z.infer<typeof classVersion>;
+export type Subject = z.infer<ReturnType<typeof subjectSchema>> & {
+  /** The subject's file name, and its web address under /classes. */
+  slug: string;
+};

@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, test } from "node:test";
 
@@ -10,55 +8,17 @@ import {
   createContent,
   splitPlaceholders,
 } from "./index.ts";
-
-const validSettings = `
-schoolName: "[SCHOOL NAME]"
-description: Fishing and boating classes on Tampa Bay.
-area: Tampa Bay, Florida
-phone: "(813) 555-0100"
-email: "[EMAIL]"
-signUpUrl: "https://signup.example.com/school"
-merchandiseLine: Add a school cap when you sign up.
-hideFromSearch: true
-emailCapture: false
-`;
-
-const validNotFound = `
-title: Page not found
-heading: We can't find that page
-message: The link may be out of date.
-`;
-
-const validHome = `
-headline: Learn to fish and run a boat on Tampa Bay
-supportingLine: Classes for adults, families and kids, taught by [SCHOOL NAME].
-hero:
-  description: Students casting from a dock at sunrise
-  aspectRatio: "4:3"
-`;
-
-/** Makes a content folder (and an empty public folder) holding the given files. */
-function contentWith(files: Record<string, string>) {
-  const root = mkdtempSync(path.join(tmpdir(), "content-test-"));
-  const dir = path.join(root, "content");
-  const publicDir = path.join(root, "public");
-  mkdirSync(dir);
-  mkdirSync(publicDir);
-  for (const [name, text] of Object.entries(files)) {
-    const file = path.join(root, name);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, text);
-  }
-  return createContent({ dir, publicDir });
-}
+import {
+  contentWith,
+  validFiles,
+  validHome,
+  validNotFound,
+  validSettings,
+} from "./test-content.ts";
 
 describe("content module", () => {
   test("loads site settings and home page content as typed objects", () => {
-    const content = contentWith({
-      "content/site.yaml": validSettings,
-      "content/home.yaml": validHome,
-      "content/not-found.yaml": validNotFound,
-    });
+    const content = contentWith(validFiles);
 
     assert.deepEqual(content.siteSettings(), {
       schoolName: "[SCHOOL NAME]",
@@ -75,6 +35,25 @@ describe("content module", () => {
       headline: "Learn to fish and run a boat on Tampa Bay",
       supportingLine:
         "Classes for adults, families and kids, taught by [SCHOOL NAME].",
+      whosLearning: {
+        heading: "Who's learning?",
+        doors: {
+          adults: {
+            title: "Just me",
+            description: "Classes for grown-ups learning on their own.",
+          },
+          families: {
+            title: "My family",
+            description: "Classes you take together.",
+          },
+          kids: {
+            title: "My kid",
+            description: "Camps where kids learn with other kids.",
+            ageRange: "[AGES]",
+          },
+        },
+      },
+      whatWeTeach: { heading: "What we teach" },
       hero: {
         description: "Students casting from a dock at sunrise",
         aspectRatio: { width: 4, height: 3 },
@@ -178,9 +157,9 @@ describe("content module", () => {
 
   test("validating reports the problems in every file at once", () => {
     const content = contentWith({
+      ...validFiles,
       "content/site.yaml": validSettings.replace(/^email:.*$/m, ""),
       "content/home.yaml": validHome.replace(/^supportingLine:.*$/m, ""),
-      "content/not-found.yaml": validNotFound,
     });
 
     assert.throws(() => content.validate(), (error: unknown) => {
@@ -197,11 +176,7 @@ describe("content module", () => {
   });
 
   test("valid content passes validation", () => {
-    const content = contentWith({
-      "content/site.yaml": validSettings,
-      "content/home.yaml": validHome,
-      "content/not-found.yaml": validNotFound,
-    });
+    const content = contentWith(validFiles);
 
     assert.doesNotThrow(() => content.validate());
   });
