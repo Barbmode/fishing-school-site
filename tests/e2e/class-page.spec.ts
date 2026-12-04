@@ -43,7 +43,10 @@ type Version = {
  * subject doesn't have is left out of its page.
  */
 type Details = {
-  /** "What you'll learn". */
+  /**
+   * "What you'll learn". The section is on every class page, since it says
+   * which level the class counts toward; without these, it has no list.
+   */
   learn?: string[];
   /** "What to bring". */
   bring?: string[];
@@ -183,8 +186,8 @@ function pickYourClass(page: Page) {
 
 /**
  * The sections below "Pick your class", in the spec's order, with their
- * fixture headings. Every class page has "Who teaches this class"; the
- * others only when the subject has them.
+ * fixture headings. Every class page has "What you'll learn" and "Who teaches
+ * this class"; the others only when the subject has them.
  */
 const sections = {
   learn: "Fixture what you'll learn",
@@ -198,6 +201,9 @@ const sections = {
 
 /** The sections that are lists. */
 const lists = ["learn", "bring", "provide", "safety"] as const;
+
+/** The sections on every class page. */
+const onEveryPage: readonly (keyof typeof sections)[] = ["learn", "teaches"];
 
 function section(page: Page, key: keyof typeof sections) {
   return main(page).getByRole("region", { name: sections[key] });
@@ -323,6 +329,8 @@ for (const { slug, name, versions, signUp: signUpBar, details } of subjects) {
           await expect(section(page, key).getByRole("listitem")).toHaveText(
             items,
           );
+        } else if (onEveryPage.includes(key)) {
+          await expect(section(page, key).getByRole("list")).toHaveCount(0);
         } else {
           await expect(section(page, key)).toHaveCount(0);
           await expect(main(page)).not.toContainText(sections[key]);
@@ -355,7 +363,7 @@ for (const { slug, name, versions, signUp: signUpBar, details } of subjects) {
     }) => {
       const tops = [(await box(pickYourClass(page))).y];
       for (const key of Object.keys(sections) as (keyof typeof sections)[]) {
-        if (key === "teaches" || details[key]) {
+        if (onEveryPage.includes(key) || (key !== "teaches" && details[key])) {
           tops.push((await box(section(page, key))).y);
         }
       }

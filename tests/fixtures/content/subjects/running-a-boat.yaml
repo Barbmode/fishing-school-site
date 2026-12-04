@@ -3,6 +3,7 @@
 # It says what to bring but not what we provide, so that section is left out.
 name: Running a boat
 summary: Fixture line about running a boat.
+level: 2
 photo:
   description: Fixture photo for running a boat
   aspectRatio: "4:3"

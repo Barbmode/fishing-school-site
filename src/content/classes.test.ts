@@ -25,6 +25,11 @@ describe("subjects and class versions", () => {
       slug: "running-a-boat",
       name: "Running a boat",
       summary: "One line about Running a boat.",
+      level: {
+        number: 1,
+        name: "Deckhand",
+        canDo: "Cast and land a fish from the dock.",
+      },
       photo: {
         description: "A photo of Running a boat",
         aspectRatio: { width: 4, height: 3 },

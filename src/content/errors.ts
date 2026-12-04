@@ -36,6 +36,13 @@ export function describe({ file, field, message }: ContentProblem) {
   return field ? `  ${file}: "${field}" ${message}.` : `  ${file}: ${message}.`;
 }
 
+/** Choices as a message lists them: "fishing, running-a-boat or gear". */
+export function orList(words: readonly string[]) {
+  return words.length < 2
+    ? words.join("")
+    : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+}
+
 /** The path to show the owner: relative to the project folder when inside it. */
 export function displayPath(file: string) {
   const relative = path.relative(process.cwd(), file);

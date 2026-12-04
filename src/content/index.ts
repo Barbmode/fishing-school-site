@@ -7,10 +7,12 @@ import {
   describe,
   displayPath,
   fileError,
+  orList,
   problemsFromIssues,
   type ContentProblem,
 } from "./errors.ts";
 import { readMarkdown, readYaml } from "./files.ts";
+import { findLevel, numbered } from "./levels.ts";
 import { findInstructors } from "./people.ts";
 import {
   placeholderList,
@@ -23,6 +25,8 @@ import {
   classesPageSchema,
   homePageSchema,
   instructorsSchema,
+  levelListSchema,
+  levelsSchema,
   notFoundPageSchema,
   noticeSchema,
   questionsSchema,
@@ -35,6 +39,8 @@ import {
   type ClassesView,
   type HomePage,
   type Instructor,
+  type Level,
+  type Levels,
   type NotFoundPage,
   type Notice,
   type Question,
@@ -42,6 +48,7 @@ import {
   type SchemaContext,
   type SiteSettings,
   type Subject,
+  type SubjectLink,
 } from "./schemas.ts";
 
 export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
@@ -68,6 +75,8 @@ export {
   type ClassVersion,
   type HomePage,
   type Instructor,
+  type Level,
+  type Levels,
   type NotFoundPage,
   type OneOrSeveral,
   type Notice,
@@ -160,10 +169,15 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     return load("instructors.yaml", instructorsSchema(context)).instructors;
   }
 
+  /** The levels, numbered in order, without the words around them. */
+  function loadLevelList(): Level[] {
+    return numbered(load("levels.yaml", levelListSchema).levels);
+  }
+
   /**
    * Every subject, in the order the classes list gives them. The list and the
    * files in the subjects folder must match, so no subject is lost. Each
-   * subject comes with the instructors its file names.
+   * subject comes with its level and the instructors its file names.
    */
   function loadSubjects(): Subject[] {
     const { subjects: slugs } = load("classes.yaml", subjectListSchema);
@@ -210,7 +224,18 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       problems.push(...error.problems);
     }
     const instructorsFile = displayPath(path.join(dir, "instructors.yaml"));
-    const linked = subjects.map(({ takeNext, ...subject }): Subject => {
+
+    // Likewise a class's level, once the levels load.
+    let levels: Level[] | null = null;
+    try {
+      levels = loadLevelList();
+    } catch (error) {
+      if (!(error instanceof ContentError)) throw error;
+      problems.push(...error.problems);
+    }
+    const levelsFile = displayPath(path.join(dir, "levels.yaml"));
+
+    const linked = subjects.flatMap(({ takeNext, ...subject }): Subject[] => {
       const file = displayPath(path.join(folder, `${subject.slug}.yaml`));
       const { found, problems: unknown } = findInstructors(
         subject.instructors,
@@ -218,9 +243,20 @@ export function createContent({ dir, publicDir }: ContentOptions) {
         { classFile: file, instructorsFile },
       );
       if (instructors) problems.push(...unknown);
-      const withInstructors = { ...subject, instructors: found };
 
-      if (takeNext === undefined) return withInstructors;
+      // Without its level the subject can't be shown; the problem is reported.
+      if (!levels) return [];
+      const level = findLevel(subject.level, levels, {
+        classFile: file,
+        levelsFile,
+      });
+      if ("problem" in level) {
+        problems.push(level.problem);
+        return [];
+      }
+      const withInstructors = { ...subject, level: level.level, instructors: found };
+
+      if (takeNext === undefined) return [withInstructors];
       const next = subjects.find(({ slug }) => slug === takeNext);
       if (takeNext === subject.slug) {
         problems.push({
@@ -235,10 +271,9 @@ export function createContent({ dir, publicDir }: ContentOptions) {
           message: `names "${takeNext}", but there is no such subject. Use one from the "subjects" list in ${list}: ${orList(slugs.filter((slug) => slug !== subject.slug))}`,
         });
       } else if (next) {
-        const { slug, name, summary } = next;
-        return { ...withInstructors, takeNext: { slug, name, summary } };
+        return [{ ...withInstructors, takeNext: linkTo(next) }];
       }
-      return withInstructors;
+      return [withInstructors];
     });
 
     if (problems.length > 0) throw new ContentError(problems);
@@ -280,6 +315,11 @@ export function createContent({ dir, publicDir }: ContentOptions) {
           view === "everyone" ||
           versions.some(({ audience }) => audience === view),
       ),
+    /** The levels, numbered in order, and the words around them. */
+    levels: (): Levels => {
+      const file = load("levels.yaml", levelsSchema);
+      return { ...file, levels: numbered(file.levels) };
+    },
     /** Every question and answer, grouped by topic, and the words around them. */
     questions: (): Questions =>
       load("questions.yaml", questionsSchema({ subjects: subjectNames() })),
@@ -356,6 +396,16 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       return allQuestions().filter(({ featured }) => featured);
     },
 
+    /**
+     * The classes that count toward a level, by its number, in the subjects'
+     * order. A class whose level is still a placeholder counts toward none.
+     */
+    classesToward(number: number): SubjectLink[] {
+      return loadSubjects()
+        .filter(({ level }) => "number" in level && level.number === number)
+        .map(linkTo);
+    },
+
     /** The questions about one subject's class, for its page, in the order of the questions file. */
     questionsAbout(slug: string): Question[] {
       return allQuestions().filter((question) => question.class === slug);
@@ -399,11 +449,9 @@ export function createContent({ dir, publicDir }: ContentOptions) {
   };
 }
 
-/** "fishing, running-a-boat or gear". */
-function orList(words: readonly string[]) {
-  return words.length < 2
-    ? words.join("")
-    : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+/** A subject as another page links to it: its name and one line. */
+function linkTo({ slug, name, summary }: SubjectLink): SubjectLink {
+  return { slug, name, summary };
 }
 
 function describeKey({ file, field, message }: ContentProblem) {

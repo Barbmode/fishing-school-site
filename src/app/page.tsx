@@ -2,6 +2,7 @@ import { CommonQuestions } from "@/components/common-questions";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
 import { DoorList } from "@/components/door-list";
+import { HomeLevels } from "@/components/home-levels";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
 import { SubjectTiles } from "@/components/subject-tiles";
@@ -62,6 +63,8 @@ export default function Home() {
           <SubjectTiles subjects={content.subjects()} headingLevel={3} />
         </div>
       </section>
+
+      <HomeLevels />
 
       <WhosTeaching />
 

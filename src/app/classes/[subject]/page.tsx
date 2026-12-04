@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ClassDetail } from "@/components/class-detail";
 import { ClassQuestions } from "@/components/class-questions";
 import { ClassVersionList } from "@/components/class-version-list";
+import { CountsToward } from "@/components/counts-toward";
 import { ContentText } from "@/components/content-text";
 import { textLink } from "@/components/link-styles";
 import { PhotoSlot } from "@/components/photo-slot";
@@ -41,6 +42,7 @@ export default async function ClassPage(props: ClassPageProps) {
     name,
     summary,
     photo,
+    level,
     versions,
     whatYoullLearn,
     whatToBring,
@@ -101,7 +103,9 @@ export default async function ClassPage(props: ClassPageProps) {
           heading={words.whatYoullLearn.heading}
           items={whatYoullLearn}
           className="mt-section"
-        />
+        >
+          <CountsToward level={level} />
+        </ClassDetail>
         {(whatToBring.length > 0 || whatWeProvide.length > 0) && (
           // Side by side on desktop, one under the other on a phone.
           <div className="mt-section grid gap-section desktop:grid-cols-2 desktop:gap-gutter">

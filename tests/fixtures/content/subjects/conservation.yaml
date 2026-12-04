@@ -1,8 +1,11 @@
 # Fixture subject for the tests. Not the real site's content.
 # Its one class version has no starting price. It has none of the lists
-# below "Pick your class", so their sections are all left out.
+# below "Pick your class", so their sections are all left out, except "What
+# you'll learn", which still says which level it counts toward. That level is
+# a placeholder.
 name: Conservation
 summary: Fixture line about conservation.
+level: "[LEVEL]"
 photo:
   description: Fixture photo for conservation
   aspectRatio: "4:3"

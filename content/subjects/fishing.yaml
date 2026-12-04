@@ -7,6 +7,12 @@ name: Fishing
 # One line about the subject, shown under its name.
 summary: Cast, tie knots, read the water and bring in your catch.
 
+# The level this class counts toward: its number in content/levels.yaml,
+# where the first level is 1. The class page shows "Counts toward" the level,
+# and the levels page lists this class under it.
+# Not decided yet, so it is a placeholder, in quotes.
+level: "[LEVEL]"
+
 # The subject's photo.
 #   description: what the photo shows, read aloud to people who can't see it.
 #   aspectRatio: the photo's shape, width:height, in quotes.

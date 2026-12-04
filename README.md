@@ -65,6 +65,13 @@ it and hands the page a typed object.
   by their ids in `content/instructors.yaml`. An id that isn't there fails
   the build, and the message lists the ids there are.
 
+  Its `level` is the level the class counts toward, by its number in
+  `content/levels.yaml`, such as `2`. The class page says "Counts toward"
+  that level under "What you'll learn", and the levels page lists the class
+  under it. It is required: leave a placeholder such as `"[LEVEL]"` while it
+  is undecided. A number with no level fails the build, and the message says
+  which numbers there are.
+
   Below "Pick your class", the page shows the subject's lists, each under
   its own heading: `whatYoullLearn`, `whatToBring` and `whatWeProvide` (side
   by side on a computer screen) and `safetyAndWeather`. Then come the
@@ -101,6 +108,14 @@ it and hands the page a typed object.
     `subjects` list in `content/classes.yaml`, such as `fishing`. It shows on
     that class page too. A name that isn't in the list fails the build, and
     the message lists the names that are.
+- `content/levels.yaml`: the levels, in order, each with a `name` and
+  `canDo` (what a student can do after it). The site numbers them: the
+  first is Level 1. The home page shows them as numbered steps after "What
+  we teach", and the levels page (`/levels`) explains each one, with the
+  classes that count toward it. The file also has the words around them: the
+  levels page's title and intro, the home page's heading and intro, the
+  words of the links to the levels page, and the heading over each level's
+  classes.
 - `content/not-found.yaml`: the words on the page shown for an unknown address.
 - `content/notice.yaml`: the notice, one line at the top of every page for a
   time-sensitive change of plan. It needs `text` and `showUntil`, the last

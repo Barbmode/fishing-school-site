@@ -292,11 +292,46 @@ const classVersion = z.strictObject({
  */
 const lines = z.preprocess((value) => value ?? [], z.array(text));
 
+/** How a class's file names its level: as the owner would write it, for messages. */
+const levelHint =
+  "the number of the level this class counts toward, from content/levels.yaml, like 1, or a placeholder such as [LEVEL]";
+
+/**
+ * The level a class counts toward: its number in content/levels.yaml (the
+ * first level is 1), or a placeholder such as [LEVEL] while that is
+ * undecided. Whether a level has that number is checked against the levels.
+ */
+const levelReference = z.unknown().transform((value, context) => {
+  if (typeof value === "string" && isPlaceholder(value.trim())) {
+    return { placeholder: value.trim() };
+  }
+  // A number in quotes, such as "2", is still the number.
+  const number =
+    typeof value === "string" && /^\d+$/.test(value.trim())
+      ? Number(value.trim())
+      : value;
+  if (typeof number === "number" && Number.isInteger(number) && number >= 1) {
+    return { number };
+  }
+  context.addIssue({
+    code: "custom",
+    input: value,
+    message:
+      value === undefined
+        ? `is missing. Give ${levelHint}`
+        : value === null
+          ? `is empty. Give ${levelHint}`
+          : `must be ${levelHint}`,
+  });
+  return z.NEVER;
+});
+
 /** A subject the school teaches, with the ways to take its class. Its file name is its slug. */
 export const subjectSchema = (context: SchemaContext) =>
   z.strictObject({
     name: text,
     summary: text,
+    level: levelReference,
     photo: photo(context),
     versions: z
       .array(classVersion)
@@ -427,6 +462,34 @@ export const aboutPageSchema = z.strictObject({
   }),
 });
 
+/** One level, as its file has it. Its number is its place in the list. */
+const level = z.strictObject({
+  name: text,
+  /** What a student can do after this level. */
+  canDo: text,
+});
+
+const levelList = z.array(level).min(1, "needs at least one level");
+
+/**
+ * Just the levels from the levels file, so a mistake elsewhere in that file
+ * doesn't stop the classes' levels being checked.
+ */
+export const levelListSchema = z.object({ levels: levelList });
+
+/**
+ * The levels, in order, and the words around them: on the levels page, on
+ * the home page, and in the links to the levels page.
+ */
+export const levelsSchema = z.strictObject({
+  title: text,
+  intro: text,
+  onHome: z.strictObject({ heading: text, intro: text }),
+  link: text,
+  classesHeading: text,
+  levels: levelList,
+});
+
 /**
  * The name of other content, such as a subject's file name, checked against
  * the names that exist: an unknown one fails and lists the known ones, so a
@@ -520,10 +583,12 @@ export type StartingPrice = NonNullable<ClassVersion["startingPrice"]>;
 export type SubjectLink = Pick<Subject, "slug" | "name" | "summary">;
 export type Subject = Omit<
   z.infer<ReturnType<typeof subjectSchema>>,
-  "instructors" | "takeNext"
+  "instructors" | "takeNext" | "level"
 > & {
   /** The subject's file name, and its web address under /classes. */
   slug: string;
+  /** The level the class counts toward, or the placeholder written while that is undecided. */
+  level: Level | { placeholder: string };
   /** Who teaches the class, in the order its file lists them. */
   instructors: Instructor[];
   /** The subject a class page suggests taking next, if it suggests one. */
@@ -533,4 +598,9 @@ export type OneOrSeveral = z.infer<typeof oneOrSeveral>;
 export type Instructor = z.infer<ReturnType<typeof instructor>>;
 export type AboutPage = z.infer<typeof aboutPageSchema>;
 export type Questions = z.infer<ReturnType<typeof questionsSchema>>;
+/** One level, with its number: 1 for the first in the levels file. */
+export type Level = z.infer<typeof level> & { number: number };
+export type Levels = Omit<z.infer<typeof levelsSchema>, "levels"> & {
+  levels: Level[];
+};
 export type Question = Questions["topics"][number]["questions"][number];

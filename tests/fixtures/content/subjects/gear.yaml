@@ -3,6 +3,7 @@
 # its lists. It says what we provide but not what to bring.
 name: Gear
 summary: Fixture line about gear.
+level: 1
 photo:
   description: Fixture photo for gear
   aspectRatio: "4:3"

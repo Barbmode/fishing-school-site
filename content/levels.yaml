@@ -1,0 +1,39 @@
+# The levels: how the classes build on each other. The levels page (/levels)
+# explains each one, the home page shows them in order, and each class page
+# says which level its class counts toward.
+# Anything in [BRACKETS] is a placeholder for a fact that is not decided yet.
+
+# The levels page's title, also the browser tab's title.
+title: How levels work
+
+# One or two sentences under the title, on how levels work.
+intro: Every class counts toward a level. Start at the level that fits what you can do now, and work up from there.
+
+# The home page's "Levels" section.
+#   heading: the line above the levels.
+#   intro: one line under the heading.
+onHome:
+  heading: Levels
+  intro: Our classes build on each other, one level at a time.
+
+# The words of the links to the levels page, on the home page and under
+# "What you'll learn" on each class page.
+link: How levels work
+
+# On the levels page, the line above the classes that count toward a level.
+classesHeading: Classes that count toward it
+
+# The levels, in order. The first is Level 1, the next Level 2, and so on;
+# the site numbers them. Each class's file says which level it counts toward
+# by this number, such as "level: 2", so moving a level changes its number.
+#   name: the level's name. The site shows it after its number, as
+#     "Level 1: <name>".
+#   canDo: what a student can do after this level.
+# Not decided yet: the level names, and what a student can do after each.
+levels:
+  - name: "[LEVEL 1 NAME]"
+    canDo: "[WHAT A STUDENT CAN DO AFTER LEVEL 1]"
+  - name: "[LEVEL 2 NAME]"
+    canDo: "[WHAT A STUDENT CAN DO AFTER LEVEL 2]"
+  - name: "[LEVEL 3 NAME]"
+    canDo: "[WHAT A STUDENT CAN DO AFTER LEVEL 3]"

@@ -4,6 +4,7 @@
 # Taught by both fixture instructors; the other subjects by one each.
 name: Fishing
 summary: Fixture line about fishing.
+level: 1
 photo:
   description: Fixture photo for fishing
   aspectRatio: "4:3"

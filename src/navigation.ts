@@ -3,6 +3,9 @@ import type { ClassesView } from "@/content";
 /** The About us page: the school's story and every instructor. */
 export const aboutHref = "/about";
 
+/** The levels page: how levels work, which the home page and the class pages link to. */
+export const levelsHref = "/levels";
+
 /** The questions page, which the home page and the class pages link to. */
 export const questionsHref = "/questions";
 
@@ -15,6 +18,7 @@ export const questionsHref = "/questions";
 export const pages: readonly { href: string; label: string }[] = [
   { href: "/", label: "Home" },
   { href: "/classes", label: "Classes" },
+  { href: levelsHref, label: "Levels" },
   { href: aboutHref, label: "About us" },
   { href: questionsHref, label: "Questions" },
 ];

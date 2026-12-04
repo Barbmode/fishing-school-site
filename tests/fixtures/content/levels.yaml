@@ -1,0 +1,18 @@
+# Fixture levels for the tests. Not the real site's content.
+# Fishing and gear count toward level 1 and running a boat toward level 2.
+# Conservation's level is a placeholder, so level 3 has no classes. Level 3's
+# name is a placeholder too.
+title: Fixture how levels work
+intro: Fixture intro to how levels work.
+onHome:
+  heading: Fixture levels
+  intro: Fixture intro to the levels on the home page.
+link: Fixture how levels work
+classesHeading: Fixture classes that count toward it
+levels:
+  - name: Fixture level one
+    canDo: Fixture line for what you can do after level one.
+  - name: Fixture level two
+    canDo: Fixture line for what you can do after level two.
+  - name: "[LEVEL 3 NAME]"
+    canDo: Fixture line for what you can do after level three.
