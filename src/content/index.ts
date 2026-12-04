@@ -112,11 +112,20 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     const folder = path.join(dir, "subjects");
     const list = displayPath(path.join(dir, "classes.yaml"));
     const files = existsSync(folder) ? readdirSync(folder) : [];
-    for (const file of files.filter((name) => name.endsWith(".yaml"))) {
-      if (!slugs.includes(file.slice(0, -".yaml".length))) {
+    for (const file of files) {
+      const shown = displayPath(path.join(folder, file));
+      if (file.endsWith(".yaml")) {
+        if (!slugs.includes(file.slice(0, -".yaml".length))) {
+          problems.push({
+            file: shown,
+            message: `is not in the "subjects" list in ${list}, so it would not show on the site. Add it to the list, or remove the file`,
+          });
+        }
+      } else if (/\.ya?ml$/i.test(file)) {
+        // Otherwise it would never be read, and nothing would say why.
         problems.push({
-          file: displayPath(path.join(folder, file)),
-          message: `is not in the "subjects" list in ${list}, so it would not show on the site. Add it to the list, or remove the file`,
+          file: shown,
+          message: 'must end in ".yaml", like fishing.yaml',
         });
       }
     }

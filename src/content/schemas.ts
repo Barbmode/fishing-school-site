@@ -97,6 +97,17 @@ export type ClassesView = (typeof classesViews)[number];
 /** A door on the home page, leading to one audience's view of the classes list. */
 const door = z.strictObject({ title: text, description: text });
 
+/**
+ * The kids' ages, shown as "Ages <range>". A bare number such as 12 counts as
+ * text, and a leading "Ages" is dropped so the page doesn't say it twice.
+ */
+const ageRange = z
+  .preprocess(
+    (value) => (typeof value === "number" ? String(value) : value),
+    text,
+  )
+  .transform((value) => value.replace(/^ages\s+/i, ""));
+
 export const homePageSchema = (context: SchemaContext) =>
   z.strictObject({
     headline: text,
@@ -106,7 +117,7 @@ export const homePageSchema = (context: SchemaContext) =>
       doors: z.strictObject({
         adults: door,
         families: door,
-        kids: z.strictObject({ ...door.shape, ageRange: text }),
+        kids: z.strictObject({ ...door.shape, ageRange }),
       }),
     }),
     whatWeTeach: z.strictObject({ heading: text }),
@@ -179,7 +190,22 @@ export const subjectSchema = (context: SchemaContext) =>
     name: text,
     summary: text,
     photo: photo(context),
-    versions: z.array(classVersion).min(1, "needs at least one class version"),
+    versions: z
+      .array(classVersion)
+      .min(1, "needs at least one class version")
+      .superRefine((versions, context) => {
+        const groups = versions.map(({ audience }) => audience);
+        groups.forEach((audience, index) => {
+          if (groups.indexOf(audience) < index) {
+            context.addIssue({
+              code: "custom",
+              path: [index, "audience"],
+              input: audience,
+              message: `repeats "${audience}"; a subject has one class version for each group`,
+            });
+          }
+        });
+      }),
   });
 
 /** The words on the page shown for an unknown address. */

@@ -1,5 +1,6 @@
 # Fixture classes list for the tests. Not the real site's content.
 # The order is deliberately not alphabetical, so tests can tell content order apart.
+# No subject has a class version for families, so the families view is empty.
 subjects:
   - fishing
   - running-a-boat

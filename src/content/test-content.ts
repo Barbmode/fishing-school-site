@@ -1,8 +1,9 @@
 // Content for the content module's tests: a folder of valid files that each
 // test can change one thing in. Not the real site's content.
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { after } from "node:test";
 
 import { createContent } from "./index.ts";
 
@@ -100,9 +101,16 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/subjects/gear.yaml": subjectFile("Gear", ["adults"]),
 };
 
+/** The folders contentWith made, removed when the test file has run. */
+const made: string[] = [];
+after(() => {
+  for (const root of made) rmSync(root, { recursive: true, force: true });
+});
+
 /** Makes a content folder (and an empty public folder) holding the given files. */
 export function contentWith(files: Readonly<Record<string, string>>) {
   const root = mkdtempSync(path.join(tmpdir(), "content-test-"));
+  made.push(root);
   const dir = path.join(root, "content");
   const publicDir = path.join(root, "public");
   mkdirSync(dir);

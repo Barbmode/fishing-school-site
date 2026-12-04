@@ -114,7 +114,8 @@ test.describe("who's learning", () => {
       description: "Fixture line for the families' door.",
       path: "/classes/families",
       view: "Fixture classes for families",
-      subjects: ["Fishing", "Running a boat", "Conservation"],
+      // No fixture subject is for families.
+      subjects: [],
     },
     {
       title: "My kid",
@@ -215,6 +216,18 @@ test.describe("what we teach", () => {
         }),
       ).toBeVisible();
     }
+  });
+
+  test("tapping a subject's photo opens its page too", async ({ page }) => {
+    const photo = section(page).getByRole("img", {
+      name: "Photo to come: Fixture photo for gear",
+    });
+    await photo.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await box(photo);
+
+    // A real tap on the photo, not on the link: the link is stretched over it.
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await expect(page).toHaveURL("/classes/gear");
   });
 
   test("comes after the doors", async ({ page }) => {

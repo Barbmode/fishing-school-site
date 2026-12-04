@@ -6,5 +6,4 @@ photo:
   aspectRatio: "4:3"
 versions:
   - audience: adults
-  - audience: families
   - audience: kids

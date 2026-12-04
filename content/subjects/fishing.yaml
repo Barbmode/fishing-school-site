@@ -18,6 +18,8 @@ photo:
 
 # The ways to take this class: one for each group it is offered to.
 #   audience: who it is for: adults, families or kids.
+# Not decided yet: which groups this class is offered to. All three are
+# listed until the school decides; remove any it won't run.
 versions:
   - audience: adults
   - audience: families

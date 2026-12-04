@@ -85,6 +85,45 @@ describe("subjects and class versions", () => {
       });
     });
 
+    test("a subject file that doesn't end in .yaml", () => {
+      const content = contentWith({
+        ...validFiles,
+        "content/subjects/knots.yml": subjectFile("Knots", ["adults"]),
+      });
+
+      assert.throws(() => content.subjects(), {
+        message:
+          /content\/subjects\/knots\.yml: must end in "\.yaml", like fishing\.yaml\./,
+      });
+    });
+
+    test("a class version with an empty audience", () => {
+      const content = contentWith({
+        ...validFiles,
+        "content/subjects/gear.yaml": subjectFile("Gear", [""]),
+      });
+
+      assert.throws(() => content.subjects(), {
+        message: /gear\.yaml: "versions\.0\.audience" is empty\./,
+      });
+    });
+
+    test("two class versions for the same audience", () => {
+      const content = contentWith({
+        ...validFiles,
+        "content/subjects/gear.yaml": subjectFile("Gear", [
+          "adults",
+          "kids",
+          "adults",
+        ]),
+      });
+
+      assert.throws(() => content.subjects(), {
+        message:
+          /gear\.yaml: "versions\.2\.audience" repeats "adults"; a subject has one class version for each group\./,
+      });
+    });
+
     test("a class version for an unknown audience", () => {
       const content = contentWith({
         ...validFiles,
@@ -240,6 +279,20 @@ describe("the home page's doors", () => {
     assert.throws(() => content.homePage(), {
       message: /home\.yaml: "whosLearning\.doors\.kids\.ageRange" is missing\./,
     });
+  });
+
+  test('the age range can be written as a number, or with "Ages" in front', () => {
+    function ageRange(value: string) {
+      return contentWith({
+        ...validFiles,
+        "content/home.yaml": validHome.replace('"[AGES]"', value),
+      }).homePage().whosLearning.doors.kids.ageRange;
+    }
+
+    assert.equal(ageRange("12"), "12");
+    assert.equal(ageRange("Ages 8 to 12"), "8 to 12");
+    assert.equal(ageRange("ages 8-12"), "8-12");
+    assert.equal(ageRange('"[AGES]"'), "[AGES]");
   });
 
   test("only the kids' door has an age range", () => {

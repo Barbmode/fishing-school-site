@@ -3,8 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // These tests run against the fixture content in tests/fixtures/content,
 // whose subjects are, in content order:
-//   Fishing (adults, families, kids), Running a boat (adults, families),
-//   Conservation (families, kids) and Gear (adults).
+//   Fishing (adults, kids), Running a boat (adults), Conservation (kids) and
+//   Gear (adults). No subject is for families, so that view is empty.
 const views = [
   {
     path: "/classes",
@@ -22,7 +22,7 @@ const views = [
     path: "/classes/families",
     label: "Families",
     title: "Fixture classes for families",
-    subjects: ["Fishing", "Running a boat", "Conservation"],
+    subjects: [],
   },
   {
     path: "/classes/kids",
@@ -31,6 +31,8 @@ const views = [
     subjects: ["Fishing", "Conservation"],
   },
 ];
+
+const noClasses = "Fixture line for a group with no classes.";
 
 const subjectPages: Record<string, string> = {
   Fishing: "/classes/fishing",
@@ -65,6 +67,10 @@ for (const view of views) {
       );
       await expect(main.getByRole("heading", { level: 2 })).toHaveText(
         view.subjects,
+      );
+      // A view with no subjects says so instead.
+      await expect(main.getByText(noClasses)).toHaveCount(
+        view.subjects.length === 0 ? 1 : 0,
       );
 
       for (const name of view.subjects) {
