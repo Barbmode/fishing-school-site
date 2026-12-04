@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { startOfNextSchoolDay } from "../../src/content/dates.ts";
-import { laterSite } from "./servers";
+import { schoolDate, startOfNextSchoolDay } from "../../src/content/dates.ts";
+import { beforeBuild, laterSite } from "./servers";
 
 // The fixture notice in tests/fixtures/content/notice.yaml. Its last day is
 // 31 December 2999: still to come on the main server, and over on the server
@@ -81,15 +81,23 @@ test.describe("pages are checked again without a new build", () => {
       const cacheControl = response.headers()["cache-control"] ?? "";
       const keepFor = Number(/s-maxage=(\d+)/.exec(cacheControl)?.[1]);
 
+      // The page was built some time between these two moments, however long
+      // ago, and is kept from then until the next midnight.
       const now = new Date();
-      const untilMidnight =
-        (startOfNextSchoolDay(now).getTime() - now.getTime()) / 1000;
-      expect(keepFor, cacheControl).toBeGreaterThan(0);
-      // Next.js counts from when it saved the page, a little after the notice
-      // was checked, so allow the five minutes' grace the notice gives it.
+      test.skip(
+        schoolDate(beforeBuild) !== schoolDate(now),
+        "The test run started before midnight on Tampa Bay and is still going after it.",
+      );
+      expect(keepFor, cacheControl).toBeGreaterThanOrEqual(
+        secondsUntilNextDay(now),
+      );
       expect(keepFor, cacheControl).toBeLessThanOrEqual(
-        Math.max(untilMidnight, 60) + 300,
+        Math.ceil(secondsUntilNextDay(beforeBuild)),
       );
     });
   }
 });
+
+function secondsUntilNextDay(moment: Date) {
+  return (startOfNextSchoolDay(moment).getTime() - moment.getTime()) / 1000;
+}

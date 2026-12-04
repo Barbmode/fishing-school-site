@@ -6,16 +6,19 @@
 //
 // Usage: FAKE_NOW=<ISO date and time> node tests/e2e/serve-later.ts <port>
 import { spawn } from "node:child_process";
-import { cpSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 const [port] = process.argv.slice(2);
 const project = path.resolve(".");
-const copy = path.join(tmpdir(), "fishing-school-site-later");
 
-rmSync(copy, { recursive: true, force: true });
-mkdirSync(copy);
+// A new folder for each run, so two runs never share a copy, removed again
+// when this process ends. Playwright stops it with a signal it can handle
+// (gracefulShutdown in playwright.config.ts), so that happens.
+const copy = mkdtempSync(path.join(tmpdir(), "fishing-school-site-later-"));
+process.on("exit", () => rmSync(copy, { recursive: true, force: true }));
+
 cpSync(path.join(project, ".next"), path.join(copy, ".next"), {
   recursive: true,
   // The build cache isn't needed to serve the site.
@@ -32,6 +35,13 @@ symlinkSync(
 );
 
 const fakeClock = path.join(import.meta.dirname, "fake-clock.ts");
+// Added to any Node.js options already set, quoted in case the path has a space.
+const nodeOptions = [
+  process.env.NODE_OPTIONS,
+  `--import ${JSON.stringify(fakeClock)}`,
+]
+  .filter(Boolean)
+  .join(" ");
 const server = spawn(
   process.execPath,
   [
@@ -43,7 +53,7 @@ const server = spawn(
   ],
   {
     stdio: "inherit",
-    env: { ...process.env, NODE_OPTIONS: `--import ${fakeClock}` },
+    env: { ...process.env, NODE_OPTIONS: nodeOptions },
   },
 );
 

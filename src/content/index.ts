@@ -2,7 +2,6 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
 
-import { schoolDate } from "./dates.ts";
 import {
   ContentError,
   describe,
@@ -47,6 +46,7 @@ import {
 
 export { schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
+export { noticeShowing } from "./notice.ts";
 export { forHowMany } from "./people.ts";
 export { lowestStartingPrice } from "./prices.ts";
 export {
@@ -89,32 +89,44 @@ export type ContentOptions = {
   publicDir: string | null;
 };
 
+type Env = Readonly<Record<string, string | undefined>>;
+
 /**
- * Where the content lives. `CONTENT_DIR` points the site at another content
- * folder, such as the test fixtures; paths are relative to the project folder.
+ * Where the content lives, for the content checks run from the project
+ * folder, such as `npm run content:check`. They always check photo files.
+ * `CONTENT_DIR` points them at another content folder, such as the test
+ * fixtures; paths are relative to the project folder.
  */
-export function contentOptionsFrom(
-  env: Readonly<Record<string, string | undefined>>,
-): ContentOptions {
+export function contentOptionsFrom(env: Env): ContentOptions {
   return {
     // The override is only for tests, so it is kept out of the server bundle.
     dir: env.CONTENT_DIR
       ? path.resolve(/* turbopackIgnore: true */ env.CONTENT_DIR)
       : path.join(process.cwd(), "content"),
     // Only checked for photo files, which are served from here, not bundled.
-    publicDir: isLiveServer(env)
-      ? null
-      : path.join(/* turbopackIgnore: true */ process.cwd(), "public"),
+    publicDir: path.join(/* turbopackIgnore: true */ process.cwd(), "public"),
   };
 }
 
 /**
- * Whether this is the live site's server, rebuilding a page on its own (as
- * it does when a new day starts, for the notice). The host serves photos
- * separately, so the server can't see them; they were checked by the build.
- * `next build` also runs in production mode, but says it is building.
+ * Where the site reads its content, under `next dev`, `next build` or the
+ * live server: as for the content checks, except that the live server
+ * doesn't check photo files.
  */
-function isLiveServer(env: Readonly<Record<string, string | undefined>>) {
+export function siteContentOptionsFrom(env: Env): ContentOptions {
+  const options = contentOptionsFrom(env);
+  return isLiveServer(env) ? { ...options, publicDir: null } : options;
+}
+
+/**
+ * Whether this Next.js process is the live site's server, rebuilding a page
+ * on its own (as it does when a new day starts, for the notice). The host
+ * serves photos separately, so the server can't see them; they were checked
+ * by the build. `next build` also runs in production mode, but says it is
+ * building. Only for the site's own content: a script run with NODE_ENV set
+ * to production would look the same.
+ */
+function isLiveServer(env: Env) {
   return (
     env.NODE_ENV === "production" &&
     env.NEXT_PHASE !== "phase-production-build"
@@ -252,19 +264,20 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     /** Every question and answer, grouped by topic, and the words around them. */
     questions: (): Questions =>
       load("questions.yaml", questionsSchema({ subjects: subjectNames() })),
+    /**
+     * The notice as posted in its file, whatever its date, or null when the
+     * file has none. `noticeShowing` says whether it shows at a moment.
+     */
+    postedNotice: (): Notice | null => load("notice.yaml", noticeSchema),
   };
 
   /** Every question, in the order of the questions file. */
   const allQuestions = () =>
     loaders.questions().topics.flatMap(({ questions }) => questions);
 
-  /** The notice in its file, whatever its date. */
-  const noticeFile = () => load("notice.yaml", noticeSchema);
-
   /** Loads every content file and throws one ContentError listing every problem found. */
   function validate(): void {
-    const checks = [...Object.values(loaders), noticeFile];
-    const problems = checks.flatMap((loadOne) => {
+    const problems = Object.values(loaders).flatMap((loadOne) => {
       try {
         loadOne();
         return [];
@@ -329,15 +342,6 @@ export function createContent({ dir, publicDir }: ContentOptions) {
       return allQuestions().filter((question) => question.class === slug);
     },
 
-    /**
-     * The notice, if one is showing at a moment: from when it is posted to
-     * the end of its "showUntil" day on Tampa Bay. Otherwise null.
-     */
-    notice(moment: Date): Notice | null {
-      const notice = noticeFile();
-      return notice && schoolDate(moment) <= notice.showUntil ? notice : null;
-    },
-
     validate,
     placeholders,
 
@@ -384,4 +388,6 @@ function describeKey({ file, field, message }: ContentProblem) {
  * The site's content. Pages and components get content only through this
  * object; they never read content files themselves.
  */
-export const content: Content = createContent(contentOptionsFrom(process.env));
+export const content: Content = createContent(
+  siteContentOptionsFrom(process.env),
+);

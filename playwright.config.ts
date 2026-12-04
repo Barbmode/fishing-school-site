@@ -45,6 +45,9 @@ export default defineConfig({
       port: laterPort,
       reuseExistingServer: false,
       timeout: 60_000,
+      // Lets it remove its copy of the build. Otherwise Playwright kills it
+      // outright, with no chance to.
+      gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
     },
   ],
 });
