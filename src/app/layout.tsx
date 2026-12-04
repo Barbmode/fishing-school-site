@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { content } from "@/content";
 import "./globals.css";
 
@@ -27,7 +29,19 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={standIn.variable}>
-      <body>{children}</body>
+      <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:block focus:bg-ink focus:px-gutter focus:py-snug focus:font-bold focus:text-ground"
+        >
+          Skip to main content
+        </a>
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="focus:outline-hidden">
+          {children}
+        </main>
+        <SiteFooter />
+      </body>
     </html>
   );
 }

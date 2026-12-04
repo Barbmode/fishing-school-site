@@ -19,6 +19,27 @@ const emailOrPlaceholder = text.refine(
   "must be an email address, or a placeholder such as [EMAIL]",
 );
 
+/**
+ * A US phone number with its area code, kept as written for showing, plus the
+ * number to dial (`+18135550100`). It can't be dialled while it is a placeholder.
+ */
+const phone = text
+  .transform((value) => ({
+    text: value,
+    dial: isPlaceholder(value) ? null : dialable(value),
+  }))
+  .refine((value) => isPlaceholder(value.text) || value.dial !== null, {
+    error:
+      "must be a phone number with its area code, like (813) 555-0100, or a placeholder such as [PHONE]",
+  });
+
+function dialable(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 10) return `+1${digits}`;
+  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  return null;
+}
+
 const aspectRatio = z
   .string()
   .regex(/^[1-9]\d*:[1-9]\d*$/, 'must be written like "4:3"')
@@ -54,9 +75,11 @@ const photo = ({ photoExists }: SchemaContext) =>
 export const siteSettingsSchema = z.strictObject({
   schoolName: text,
   description: text,
-  phone: text,
+  area: text,
+  phone,
   email: emailOrPlaceholder,
   signUpUrl: urlOrPlaceholder,
+  merchandiseLine: text,
   hideFromSearch: z.boolean(),
   emailCapture: z.boolean(),
 });

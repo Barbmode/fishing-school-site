@@ -31,8 +31,10 @@ the layout. Pages never read these files themselves: they get content only
 through the content module in `src/content`, which reads each file, checks
 it and hands the page a typed object.
 
-- `content/site.yaml`: facts used across the site (school name, phone,
-  email, sign-up link, search and email sign-up switches).
+- `content/site.yaml`: facts used across the site (school name, description,
+  area, phone, email, sign-up link, merchandise line, search and email
+  sign-up switches). The phone number needs its area code so the footer can
+  offer "Call" and "Text" links.
 - `content/home.yaml`: the home page headline, supporting line and hero photo.
 
 Each file explains its own fields in comments at the top.
@@ -54,6 +56,10 @@ preview) fails with a message naming the file and the field, for example:
 ```text
 content/home.yaml: "hero.aspectRatio" must be written like "4:3".
 ```
+
+**Pages in the menu.** The header menu and the footer list the pages in
+`src/navigation.ts`. A page is added there when it is built, so no link on
+the site leads to "page not found".
 
 **Design tokens.** Colours, type sizes, spacing, widths and corner radii are
 defined once, named by role, at the top of `src/app/globals.css`. Components

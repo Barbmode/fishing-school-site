@@ -18,7 +18,11 @@ import {
 } from "./schemas.ts";
 
 export { ContentError, type ContentProblem } from "./errors.ts";
-export { splitPlaceholders, type TextPart } from "./placeholders.ts";
+export {
+  isPlaceholder,
+  splitPlaceholders,
+  type TextPart,
+} from "./placeholders.ts";
 export type { HomePage, Photo, SiteSettings } from "./schemas.ts";
 
 export type ContentOptions = {

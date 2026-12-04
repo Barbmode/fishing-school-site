@@ -14,9 +14,11 @@ import {
 const validSettings = `
 schoolName: "[SCHOOL NAME]"
 description: Fishing and boating classes on Tampa Bay.
-phone: "[PHONE]"
+area: Tampa Bay, Florida
+phone: "(813) 555-0100"
 email: "[EMAIL]"
 signUpUrl: "https://signup.example.com/school"
+merchandiseLine: Add a school cap when you sign up.
 hideFromSearch: true
 emailCapture: false
 `;
@@ -54,9 +56,11 @@ describe("content module", () => {
     assert.deepEqual(content.siteSettings(), {
       schoolName: "[SCHOOL NAME]",
       description: "Fishing and boating classes on Tampa Bay.",
-      phone: "[PHONE]",
+      area: "Tampa Bay, Florida",
+      phone: { text: "(813) 555-0100", dial: "+18135550100" },
       email: "[EMAIL]",
       signUpUrl: "https://signup.example.com/school",
+      merchandiseLine: "Add a school cap when you sign up.",
       hideFromSearch: true,
       emailCapture: false,
     });
@@ -191,6 +195,40 @@ describe("content module", () => {
     });
 
     assert.equal(content.homePage().hero.src, "/photos/hero.jpg");
+  });
+
+  describe("the school's phone number", () => {
+    function phone(value: string) {
+      return contentWith({
+        "content/site.yaml": validSettings.replace(
+          '"(813) 555-0100"',
+          JSON.stringify(value),
+        ),
+        "content/home.yaml": validHome,
+      }).siteSettings().phone;
+    }
+
+    test("is shown as written and dialled with its country code", () => {
+      assert.deepEqual(phone("813.555.0100"), {
+        text: "813.555.0100",
+        dial: "+18135550100",
+      });
+      assert.deepEqual(phone("+1 813 555 0100"), {
+        text: "+1 813 555 0100",
+        dial: "+18135550100",
+      });
+    });
+
+    test("cannot be dialled while it is a placeholder", () => {
+      assert.deepEqual(phone("[PHONE]"), { text: "[PHONE]", dial: null });
+    });
+
+    test("must include its area code", () => {
+      assert.throws(() => phone("555-0100"), {
+        message:
+          /site\.yaml: "phone" must be a phone number with its area code, like \(813\) 555-0100, or a placeholder such as \[PHONE\]/,
+      });
+    });
   });
 
   describe("choosing the content folder", () => {
