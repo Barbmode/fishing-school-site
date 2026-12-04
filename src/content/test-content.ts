@@ -175,6 +175,39 @@ safety:
     - We cancel when lightning is forecast.
 `;
 
+/**
+ * Questions in two topics. The first and third are featured, and two are
+ * about fishing. The second answer has two paragraphs.
+ */
+export const validQuestions = `
+title: Questions
+onHome:
+  heading: Common questions
+onClassPage:
+  heading: Questions about this class
+allQuestionsLink: See all questions
+topics:
+  - topic: Before you come
+    questions:
+      - question: Do I need a fishing license?
+        answer: Not for the class.
+        featured: true
+        class: fishing
+      - question: What should I bring?
+        answer: |
+          Sunscreen and water.
+
+          We provide the rest.
+  - topic: On the water
+    questions:
+      - question: What if it rains?
+        answer: We move the class to another day.
+        featured: true
+      - question: Can I keep my catch?
+        answer: Most of it goes back.
+        class: fishing
+`;
+
 /** A complete, valid content folder. */
 export const validFiles: Readonly<Record<string, string>> = {
   "content/site.yaml": validSettings,
@@ -185,6 +218,7 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/notice.yaml": noNotice,
   "content/instructors.yaml": validInstructors,
   "content/about.yaml": validAbout,
+  "content/questions.yaml": validQuestions,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
     "families",

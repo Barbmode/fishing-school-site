@@ -407,6 +407,86 @@ export const aboutPageSchema = z.strictObject({
   }),
 });
 
+/**
+ * The name of other content, such as a subject's file name, checked against
+ * the names that exist: an unknown one fails and lists the known ones, so a
+ * typo can't point at nothing. `known` is null when the list itself has a
+ * problem, which is reported with its own file; then any name passes.
+ */
+const reference = (known: readonly string[] | null, listedIn: string) =>
+  text.refine((name) => known === null || known.includes(name), {
+    error: ({ input }) =>
+      `is "${String(input)}", which is not in ${listedIn}. It must be one of: ${known?.join(", ")}`,
+  });
+
+/** How many questions the home page shows at most. */
+export const featuredQuestionLimit = 4;
+
+/**
+ * An answer, in plain text. A blank line starts a new paragraph, so the
+ * answer is its paragraphs, each with its lines joined into one.
+ */
+const answer = text.transform((value) =>
+  value
+    .split(/\n[ \t]*\n/)
+    .map((paragraph) => paragraph.trim().replace(/\s*\n\s*/g, " "))
+    .filter((paragraph) => paragraph !== ""),
+);
+
+/** One question and its answer. */
+const question = (subjects: readonly string[] | null) =>
+  z.strictObject({
+    question: text,
+    answer,
+    featured: z.boolean().default(false),
+    class: reference(
+      subjects,
+      'the "subjects" list in content/classes.yaml',
+    ).optional(),
+  });
+
+/** What the schemas need to know about other content to check references to it. */
+export type QuestionsContext = {
+  /** The subjects' names, from the classes list, or null if the list has a problem. */
+  subjects: readonly string[] | null;
+};
+
+/**
+ * The questions and answers, grouped by topic, and the words around them on
+ * the questions page, the home page and each class page.
+ */
+export const questionsSchema = ({ subjects }: QuestionsContext) =>
+  z
+    .strictObject({
+      title: text,
+      onHome: z.strictObject({ heading: text }),
+      onClassPage: z.strictObject({ heading: text }),
+      allQuestionsLink: text,
+      topics: z
+        .array(
+          z.strictObject({
+            topic: text,
+            questions: z
+              .array(question(subjects))
+              .min(1, "needs at least one question"),
+          }),
+        )
+        .min(1, "needs at least one topic"),
+    })
+    .superRefine(({ topics }, context) => {
+      const featured = topics
+        .flatMap(({ questions }) => questions)
+        .filter(({ featured }) => featured);
+      if (featured.length > featuredQuestionLimit) {
+        const over = featured.length - featuredQuestionLimit;
+        context.addIssue({
+          code: "custom",
+          input: featured.length,
+          message: `has ${featured.length} featured questions, but the home page shows at most ${featuredQuestionLimit}. Take "featured: true" off ${over} of them: ${featured.map(({ question }) => `"${question}"`).join(", ")}`,
+        });
+      }
+    });
+
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type Notice = NonNullable<z.infer<typeof noticeSchema>>;
@@ -428,3 +508,5 @@ export type Subject = Omit<
 export type OneOrSeveral = z.infer<typeof oneOrSeveral>;
 export type Instructor = z.infer<ReturnType<typeof instructor>>;
 export type AboutPage = z.infer<typeof aboutPageSchema>;
+export type Questions = z.infer<ReturnType<typeof questionsSchema>>;
+export type Question = Questions["topics"][number]["questions"][number];
