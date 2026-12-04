@@ -27,6 +27,13 @@ message: The link may be out of date.
 
 // The hero photo comes last, so a test can add a field to it by appending a line.
 export const validHome = `
+whosTeaching:
+  heading: Who's teaching
+  text: We are licensed captains who grew up fishing Tampa Bay.
+  photo:
+    description: An instructor showing a student a knot
+    aspectRatio: "3:2"
+  aboutLink: More about us
 headline: Learn to fish and run a boat on Tampa Bay
 supportingLine: Classes for adults, families and kids, taught by [SCHOOL NAME].
 whosLearning:
@@ -96,13 +103,24 @@ pickYourClass:
     kids:
       name: Kids' camp
       whoFor: For kids learning with other kids.
+whoTeaches:
+  heading: Who teaches this class
+  aboutLink:
+    one: More about your instructor
+    several: More about your instructors
 `;
 
 /**
  * A subject file with one class version for each audience given. Each runs
  * 3 hours from $95, and signs up at its own address on the sign-up platform.
+ * Its class is taught by the instructors given, by id; by default Sam, the
+ * first instructor in validInstructors.
  */
-export function subjectFile(name: string, audiences: string[]) {
+export function subjectFile(
+  name: string,
+  audiences: string[],
+  instructors: string[] = ["sam"],
+) {
   const slug = name.toLowerCase().replaceAll(" ", "-");
   return `
 name: ${name}
@@ -110,6 +128,8 @@ summary: One line about ${name}.
 photo:
   description: A photo of ${name}
   aspectRatio: "4:3"
+instructors:
+${instructors.map((id) => `  - ${id}`).join("\n")}
 versions:
 ${audiences
   .map(
@@ -122,6 +142,39 @@ ${audiences
 `;
 }
 
+/** Two instructors, Sam and Alex, in that order. */
+export const validInstructors = `
+instructors:
+  - id: sam
+    name: Sam Rivera
+    about: Licensed captain who has fished Tampa Bay for twenty years.
+    photo:
+      description: Sam at the helm
+      aspectRatio: "1:1"
+  - id: alex
+    name: Alex Chen
+    about: Teaches the kids' camps.
+    photo:
+      description: Alex on the dock
+      aspectRatio: "1:1"
+`;
+
+export const validAbout = `
+title: About us
+story:
+  - We started the school to share the bay.
+  - Every class ends on the water.
+instructors:
+  heading:
+    one: Your instructor
+    several: Your instructors
+safety:
+  heading: Safety
+  points:
+    - Everyone wears a life jacket on the water.
+    - We cancel when lightning is forecast.
+`;
+
 /** A complete, valid content folder. */
 export const validFiles: Readonly<Record<string, string>> = {
   "content/site.yaml": validSettings,
@@ -130,6 +183,8 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/classes.yaml": validClasses,
   "content/class-page.yaml": validClassPage,
   "content/notice.yaml": noNotice,
+  "content/instructors.yaml": validInstructors,
+  "content/about.yaml": validAbout,
   "content/subjects/fishing.yaml": subjectFile("Fishing", [
     "adults",
     "families",

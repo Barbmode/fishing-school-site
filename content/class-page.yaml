@@ -20,3 +20,16 @@ pickYourClass:
     kids:
       name: Kids' camp
       whoFor: For kids learning with other kids.
+
+# "Who teaches this class": a row for each instructor the class's file names
+# (from content/instructors.yaml), then a link to the About us page.
+#   heading: the line above the rows.
+#   aboutLink: the words of the link. It comes in two forms, and each class
+#     page picks the one that fits:
+#     one: used when one instructor teaches the class.
+#     several: used when more do.
+whoTeaches:
+  heading: Who teaches this class
+  aboutLink:
+    one: More about your instructor
+    several: More about your instructors

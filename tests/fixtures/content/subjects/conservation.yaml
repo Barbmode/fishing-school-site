@@ -5,6 +5,8 @@ summary: Fixture line about conservation.
 photo:
   description: Fixture photo for conservation
   aspectRatio: "4:3"
+instructors:
+  - ben
 versions:
   - audience: kids
     length: Fixture length of 2 hours

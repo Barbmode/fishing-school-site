@@ -1,0 +1,16 @@
+# Fixture instructors for the tests. Not the real site's content.
+# Two instructors, so About us reads for several. Each class page names one
+# or both (see the subjects), so class pages cover one instructor and several.
+instructors:
+  - id: ana
+    name: Fixture Instructor Ana
+    about: Fixture line about Ana.
+    photo:
+      description: Fixture photo of Ana
+      aspectRatio: "1:1"
+  - id: ben
+    name: Fixture Instructor Ben
+    about: Fixture line about Ben, who joined in [YEAR].
+    photo:
+      description: Fixture photo of Ben
+      aspectRatio: "1:1"
