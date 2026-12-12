@@ -1,7 +1,8 @@
-// Builds the fixture site again with its two switches the other way round,
+// Builds the fixture site again with its site settings the other way round,
 // and serves that build, so the browser tests can see the site both ways:
-// email capture switched off, and the site shown to search engines. The
-// fixture content switches email capture on and hides the site from search.
+// email capture switched off, the site shown to search engines, and no
+// school's line. The fixture content switches email capture on, hides the
+// site from search and gives the school a line.
 //
 // Playwright starts this before the main build (see playwright.config.ts).
 // It builds in the project's .next folder, then copies the build to a folder
@@ -23,8 +24,8 @@ if (!fixtureContent) throw new Error("CONTENT_DIR must be the fixture content");
 
 const copy = folderForThisRun("switches-flipped");
 
-// A copy of the fixture content, with both switches flipped. The server
-// reads it too, as the live site reads its content.
+// A copy of the fixture content, with both switches flipped and the school's
+// line left out. The server reads it too, as the live site reads its content.
 const content = path.join(copy, "content");
 cpSync(path.resolve(fixtureContent), content, { recursive: true });
 const settings = path.join(content, "site.yaml");
@@ -32,11 +33,12 @@ let flipped = readFileSync(settings, "utf8");
 for (const [from, to] of [
   ["emailCapture: true", "emailCapture: false"],
   ["hideFromSearch: true", "hideFromSearch: false"],
+  ["schoolLine: Fixture school line", ""],
 ]) {
   const before = flipped;
   flipped = flipped.replace(new RegExp(`^${from}$`, "m"), to);
   if (flipped === before) {
-    throw new Error(`${settings} must say "${from}" to be flipped`);
+    throw new Error(`${settings} must say "${from}" to be changed`);
   }
 }
 writeFileSync(settings, flipped);

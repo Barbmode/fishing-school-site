@@ -23,8 +23,8 @@ const asTheLiveSite = { CONTEXT: "production", URL: siteAddress };
  * Browser tests run against the built site, built from the fixture content in
  * tests/fixtures/content, at a phone size and a desktop size. A second server
  * serves the same build as it will be on a later day, and a third a build
- * with the site's two switches flipped: email capture off, and shown to
- * search engines (see tests/e2e/servers.ts).
+ * with the site's two switches flipped, email capture off and shown to
+ * search engines, and the school's line left out (see tests/e2e/servers.ts).
  */
 export default defineConfig({
   testDir: "tests/e2e",

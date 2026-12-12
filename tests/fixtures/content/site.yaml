@@ -1,5 +1,6 @@
 # Fixture site settings for the tests. Not the real site's content.
 schoolName: Fixture Fishing School
+schoolLine: Fixture school line
 description: Fixture description of the school for link previews.
 area: Tampa Bay, Florida
 phone: "(813) 555-0100"

@@ -5,8 +5,8 @@
 # its page is /classes/<name>. Names are small letters, numbers and hyphens.
 # To add a subject, add its file there and its name here.
 subjects:
-  - fishing
   - running-a-boat
+  - fishing
   - conservation
   - gear
 

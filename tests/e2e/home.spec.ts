@@ -16,10 +16,10 @@ test.beforeEach(async ({ page }) => {
 
 test("shows the headline and supporting line from content", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Learn to fish and run a boat on Tampa Bay",
+    "Learn to run a boat and fish Tampa Bay",
   );
   await expect(
-    page.getByText("Fixture supporting line for classes taught by"),
+    page.getByText("Fixture supporting line for classes of up to"),
   ).toBeVisible();
 });
 
@@ -38,7 +38,7 @@ test("shows a labelled panel in the hero photo slot until there is a photo", asy
   expect(width / height).toBeCloseTo(1.5, 1);
 });
 
-for (const placeholder of ["[SCHOOL NAME]", "[LOCATION 1]"]) {
+for (const placeholder of ["[GROUP SIZE]", "[LOCATION 1]"]) {
   test(`highlights the placeholder ${placeholder} so nobody mistakes it for real content`, async ({
     page,
   }) => {
@@ -107,7 +107,7 @@ test.describe("who's learning", () => {
       description: "Fixture line for the adults' door.",
       path: "/classes/adults",
       view: "Fixture classes for adults",
-      subjects: ["Fishing", "Running a boat", "Gear"],
+      subjects: ["Running a boat", "Fishing", "Gear"],
     },
     {
       title: "My family",
@@ -184,8 +184,8 @@ test.describe("who's learning", () => {
 
 test.describe("what we teach", () => {
   const subjects = [
-    { name: "Fishing", path: "/classes/fishing" },
     { name: "Running a boat", path: "/classes/running-a-boat" },
+    { name: "Fishing", path: "/classes/fishing" },
     { name: "Conservation", path: "/classes/conservation" },
     { name: "Gear", path: "/classes/gear" },
   ];
