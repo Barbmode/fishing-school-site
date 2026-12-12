@@ -10,6 +10,18 @@ import { isPlaceholder } from "./placeholders.ts";
 
 const text = z.string().trim().min(1, "is empty");
 
+/**
+ * Text that can be left out, or left empty, for none: with nothing after
+ * its colon, or with nothing but spaces between its quotes.
+ */
+const optionalText = z.preprocess(
+  (value) =>
+    value === null || (typeof value === "string" && value.trim() === "")
+      ? undefined
+      : value,
+  text.optional(),
+);
+
 const urlOrPlaceholder = text.refine(
   (value) => isPlaceholder(value) || /^https:\/\/\S+$/.test(value),
   'must be a web address starting with "https://", or a placeholder such as [SIGN-UP URL]',
@@ -118,7 +130,7 @@ export const siteSettingsSchema = z.strictObject({
    * The school's line, a few words that go with its name, shown beside it
    * in the footer. Left out, or left empty, the name shows alone.
    */
-  schoolLine: z.preprocess((value) => value ?? undefined, text.optional()),
+  schoolLine: optionalText,
   description: text,
   area: text,
   phone,
@@ -464,7 +476,7 @@ export const subjectSchema = (context: SchemaContext) =>
      * The subject to suggest taking next, by its name in the subjects list.
      * Left out, or left empty, there is no suggestion.
      */
-    takeNext: z.preprocess((value) => value ?? undefined, text.optional()),
+    takeNext: optionalText,
   });
 
 /** What one group's way of taking a class is called, and who it is for. */

@@ -19,7 +19,7 @@ export function SiteFooter() {
             <span className="font-bold">
               <ContentText value={schoolName} />
             </span>
-            {schoolLine ? (
+            {schoolLine && (
               <>
                 {" "}
                 {/* Moves whole to the next line when it doesn't fit beside the name. */}
@@ -27,7 +27,7 @@ export function SiteFooter() {
                   <ContentText value={schoolLine} />
                 </span>
               </>
-            ) : null}
+            )}
           </p>
           <p>
             <ContentText value={area} />

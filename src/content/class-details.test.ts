@@ -105,6 +105,7 @@ describe('"what to take next"', () => {
   test("can be left out, or left empty, and then the page has no such section", () => {
     assert.equal(gear("").takeNext, undefined);
     assert.equal(gear("takeNext:\n").takeNext, undefined);
+    assert.equal(gear('takeNext: ""\n').takeNext, undefined);
   });
 
   test("must name a subject in the subjects list", () => {

@@ -223,11 +223,14 @@ describe("content module", () => {
     test("can be left out, or left empty, for no line", () => {
       assert.equal(schoolLine(validSettings), undefined);
       assert.equal(schoolLine(`${validSettings}schoolLine:\n`), undefined);
+      // As the owner leaves it by deleting the words between the quotes.
+      assert.equal(schoolLine(`${validSettings}schoolLine: ""\n`), undefined);
+      assert.equal(schoolLine(`${validSettings}schoolLine: "  "\n`), undefined);
     });
 
-    test("cannot be only spaces", () => {
-      assert.throws(() => schoolLine(`${validSettings}schoolLine: "  "\n`), {
-        message: /site\.yaml: "schoolLine" is empty/,
+    test("must be text", () => {
+      assert.throws(() => schoolLine(`${validSettings}schoolLine: 42\n`), {
+        message: /site\.yaml: "schoolLine" must be text/,
       });
     });
   });
