@@ -76,19 +76,29 @@ async function expectNothingBetween(before: Locator, after: Locator) {
 
 /**
  * Fails unless `list` shows the fixture proof lines in order, each as its
- * words alone: no badge, icon or logo drawn for it, and any placeholder in
- * it highlighted.
+ * words alone after a plain list bullet: no badge, icon or logo drawn for
+ * it, and any placeholder in it highlighted.
  */
 async function expectProofLines(list: Locator) {
   await expect(list.getByRole("listitem")).toHaveText(fixtureProofLines);
   await expect(list.locator("img, svg, picture, [role=img]")).toHaveCount(0);
   for (const item of await list.getByRole("listitem").all()) {
     expect(
-      await item.evaluate(
-        (element) =>
-          `${getComputedStyle(element, "::before").content} ${getComputedStyle(element).backgroundImage}`,
-      ),
-    ).toBe("none none");
+      await item.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          bullet: style.listStyleType,
+          bulletPicture: style.listStyleImage,
+          drawnBefore: getComputedStyle(element, "::before").content,
+          background: style.backgroundImage,
+        };
+      }),
+    ).toEqual({
+      bullet: "disc",
+      bulletPicture: "none",
+      drawnBefore: "none",
+      background: "none",
+    });
   }
   expect(await isHighlighted(list.locator("mark", { hasText: "[YEAR]" }))).toBe(
     true,
@@ -164,14 +174,14 @@ test.describe("the home page's Who's teaching block", () => {
     page,
   }) => {
     // The doors' list spans the page width, as every section does.
-    const pageWidth = await box(
+    const fullWidth = await box(
       page
         .getByRole("region", { name: "Fixture who's learning?" })
         .getByRole("list"),
     );
     const heading = await box(block(page).getByRole("heading", { level: 2 }));
-    expect(heading.x).toBeCloseTo(pageWidth.x, 0);
-    expect(heading.width).toBeCloseTo(pageWidth.width, 0);
+    expect(heading.x).toBeCloseTo(fullWidth.x, 0);
+    expect(heading.width).toBeCloseTo(fullWidth.width, 0);
 
     // The fixture's fresh report shows on the home page, on a row of its own.
     const teaching = await box(block(page));
@@ -185,14 +195,14 @@ test.describe("the home page's Who's teaching block", () => {
     page,
   }, testInfo) => {
     const photo = await box(block(page).getByRole("img"));
-    const shown = await box(words(page));
+    const wordsBox = await box(words(page));
 
     if (onPhone(testInfo.project.name)) {
-      expect(shown.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+      expect(wordsBox.y).toBeGreaterThanOrEqual(photo.y + photo.height);
       await expectNoSidewaysScrolling(page);
     } else {
-      expect(shown.x).toBeGreaterThanOrEqual(photo.x + photo.width);
-      expect(shown.y).toBeLessThan(photo.y + photo.height);
+      expect(wordsBox.x).toBeGreaterThanOrEqual(photo.x + photo.width);
+      expect(wordsBox.y).toBeLessThan(photo.y + photo.height);
       // The photo takes about half the page.
       const heading = await box(block(page).getByRole("heading", { level: 2 }));
       expect(photo.width / heading.width).toBeGreaterThan(0.4);
@@ -224,8 +234,8 @@ test.describe("the home page's Who's teaching block", () => {
       await expectProofLines(list);
       await expectInOrder([words(page), list, aboutLink(page)]);
       // Beside the photo on desktop, as the words are.
-      const shown = await box(words(page));
-      expect((await box(list)).x).toBeGreaterThanOrEqual(shown.x);
+      const wordsBox = await box(words(page));
+      expect((await box(list)).x).toBeGreaterThanOrEqual(wordsBox.x);
       if (onPhone(testInfo.project.name)) await expectNoSidewaysScrolling(page);
     });
 

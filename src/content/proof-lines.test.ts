@@ -3,14 +3,9 @@ import { describe, test } from "node:test";
 
 import { contentWith, validFiles } from "./test-content.ts";
 
-/** Valid content with one change: these files instead. */
-function withFiles(files: Readonly<Record<string, string>>) {
-  return contentWith({ ...validFiles, ...files });
-}
-
 /** Valid content with this as its proof lines file. */
 function withProofLines(file: string) {
-  return withFiles({ "content/proof-lines.yaml": file });
+  return contentWith({ ...validFiles, "content/proof-lines.yaml": file });
 }
 
 describe("proof lines", () => {

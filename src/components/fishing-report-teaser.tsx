@@ -58,7 +58,7 @@ async function TeaserToday({ newest, words }: TeaserTodayProps) {
         <h2 id="fishing-report" className="text-heading font-bold">
           <ContentText value={words.heading} />
         </h2>
-        {/* At the reading width, as it was beside "Who's teaching". */}
+        {/* At the reading width, so its first lines don't run across the page. */}
         <div className="max-w-measure">
           <ReportSummary report={report} headingLevel={3} />
         </div>
