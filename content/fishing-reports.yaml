@@ -43,14 +43,14 @@ noReports: No fishing reports yet. Check back soon.
 # The words of the link from each report's page back to the list.
 backLink: All fishing reports
 
-# The home page's fishing report, which shows the newest report beside "Who's
-# teaching".
+# The home page's fishing report, which shows the newest report on a row of
+# its own, after Levels.
 #   heading: the line above it.
 #   link: the words of the link to the fishing reports page.
 #   showForDays: how many days after its date the newest report keeps showing.
 #     After that the home page leaves the section out, so an old report never
-#     looks like the latest, and "Who's teaching" takes the whole row. The site
-#     checks this every day at midnight, Tampa Bay time, with no change needed.
+#     looks like the latest. The site checks this every day at midnight, Tampa
+#     Bay time, with no change needed.
 home:
   heading: Fishing report
   link: All fishing reports

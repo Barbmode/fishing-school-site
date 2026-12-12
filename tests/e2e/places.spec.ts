@@ -182,12 +182,12 @@ test.describe("the home page's Where we meet section", () => {
     await expect(page).toHaveURL("/where-we-meet");
   });
 
-  test('comes after "Who\'s teaching"', async ({ page }) => {
-    const teaching = await box(
-      page.getByRole("region", { name: "Fixture who's teaching" }),
+  test('comes after "Levels"', async ({ page }) => {
+    const levels = await box(
+      page.getByRole("region", { name: "Fixture levels", exact: true }),
     );
     expect((await box(section(page))).y).toBeGreaterThanOrEqual(
-      teaching.y + teaching.height,
+      levels.y + levels.height,
     );
   });
 

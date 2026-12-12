@@ -27,10 +27,11 @@ export const laterSite = `http://localhost:${laterPort}`;
 /**
  * The site with its site settings the other way round: a build of a copy of
  * the fixture content with email capture switched off, the site shown to
- * search engines, the school's line left out and the home page's top photo
- * and door photos filled in, and only those changed (see
+ * search engines, the school's line left out, the home page's top photo and
+ * door photos filled in and proof lines added, and only those changed (see
  * serve-switches-flipped.ts). The fixture content switches email capture on,
- * hides the site, gives the school a line and leaves those photos to come.
+ * hides the site, gives the school a line, leaves those photos to come and
+ * has no proof lines.
  */
 export const switchesFlippedPort = 3102;
 const switchesFlippedSite = `http://localhost:${switchesFlippedPort}`;
@@ -49,6 +50,12 @@ export const noSchoolLineSite = switchesFlippedSite;
  * site with its switches flipped.
  */
 export const withHomePhotosSite = switchesFlippedSite;
+
+/**
+ * The site with proof lines (see proof-lines.ts): the site with its switches
+ * flipped. The fixture content has none.
+ */
+export const withProofLinesSite = switchesFlippedSite;
 
 /**
  * The site's own address, which every build of the fixture site is given in

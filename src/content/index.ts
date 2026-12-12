@@ -35,6 +35,7 @@ import {
   notFoundPageSchema,
   noticeSchema,
   policiesPageSchema,
+  proofLinesSchema,
   questionsSchema,
   siteSettingsSchema,
   subjectListSchema,
@@ -349,6 +350,12 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     emailCapture: (): EmailCapture =>
       load("email-capture.yaml", emailCaptureSchema),
     aboutPage: (): AboutPage => load("about.yaml", aboutPageSchema),
+    /**
+     * The proof lines, in content order: plain sentences a parent can check,
+     * shown on the home page and About us. Empty while there are none.
+     */
+    proofLines: (): string[] =>
+      load("proof-lines.yaml", proofLinesSchema).proofLines,
     instructors: loadInstructors,
     /** The words that go with the levels on the home page, the levels page and class pages. */
     levelsPage: (): LevelsPage => {
