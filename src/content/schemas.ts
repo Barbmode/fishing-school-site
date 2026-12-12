@@ -69,22 +69,53 @@ export type SchemaContext = {
   photoExists: (src: string) => boolean;
 };
 
+/**
+ * A photo slot's shape on each screen size, such as wide and short on
+ * desktop and taller on a phone. Written as one shape, like every other slot,
+ * it says how to write two.
+ */
+const phoneAndDesktopShapes = z.preprocess(
+  (value, context) => {
+    if (typeof value === "string") {
+      context.addIssue({
+        code: "custom",
+        input: value,
+        message:
+          'must give a shape for a phone and one for desktop, each on its own line under it, such as phone: "4:3" and desktop: "5:2"',
+      });
+    }
+    return value;
+  },
+  z.strictObject({ phone: aspectRatio, desktop: aspectRatio }),
+);
+
+/** The photo file, in the public/photos folder. */
+const photoFile = ({ photoExists }: SchemaContext) =>
+  z
+    .string()
+    .regex(
+      /^\/photos\/[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp|avif)$/i,
+      'must be a photo in the public/photos folder, written like "/photos/hero.jpg"',
+    )
+    .refine(photoExists, {
+      error: (issue) =>
+        `points at ${String(issue.input)}, but there is no such file in the public folder`,
+    });
+
 /** A photo slot. With no `src` yet, the page shows a labelled panel instead. */
-const photo = ({ photoExists }: SchemaContext) =>
+const photo = (context: SchemaContext) =>
   z.strictObject({
     description: text,
     aspectRatio,
-    src: z
-      .string()
-      .regex(
-        /^\/photos\/[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp|avif)$/i,
-        'must be a photo in the public/photos folder, written like "/photos/hero.jpg"',
-      )
-      .refine(photoExists, {
-        error: (issue) =>
-          `points at ${String(issue.input)}, but there is no such file in the public folder`,
-      })
-      .optional(),
+    src: photoFile(context).optional(),
+  });
+
+/** A photo slot with one shape for a phone and another for desktop. */
+const photoWithTwoShapes = (context: SchemaContext) =>
+  z.strictObject({
+    description: text,
+    aspectRatio: phoneAndDesktopShapes,
+    src: photoFile(context).optional(),
   });
 
 /**
@@ -150,7 +181,8 @@ export const classesViews = ["everyone", ...audiences] as const;
 export type ClassesView = (typeof classesViews)[number];
 
 /** A door on the home page, leading to one audience's view of the classes list. */
-const door = z.strictObject({ title: text, description: text });
+const door = (context: SchemaContext) =>
+  z.strictObject({ title: text, description: text, photo: photo(context) });
 
 /**
  * The kids' ages, shown as "Ages <range>". A bare number such as 12 counts as
@@ -170,15 +202,16 @@ export const homePageSchema = (context: SchemaContext) =>
     whosLearning: z.strictObject({
       heading: text,
       doors: z.strictObject({
-        adults: door,
-        families: door,
-        kids: z.strictObject({ ...door.shape, ageRange }),
+        adults: door(context),
+        families: door(context),
+        kids: z.strictObject({ ...door(context).shape, ageRange }),
       }),
     }),
     whatWeTeach: z.strictObject({ heading: text }),
     /** Near the end of the page: one line, then the "See all dates" button. */
     pickADate: z.strictObject({ heading: text, text }),
-    hero: photo(context),
+    /** The wide photo at the top of the page. */
+    hero: photoWithTwoShapes(context),
     whosTeaching: z.strictObject({
       heading: text,
       text,
@@ -806,6 +839,7 @@ export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type Notice = NonNullable<z.infer<typeof noticeSchema>>;
 export type HomePage = z.infer<ReturnType<typeof homePageSchema>>;
 export type Photo = z.infer<ReturnType<typeof photo>>;
+export type PhotoWithTwoShapes = z.infer<ReturnType<typeof photoWithTwoShapes>>;
 export type ClassesPage = z.infer<typeof classesPageSchema>;
 export type ClassPage = z.infer<typeof classPageSchema>;
 export type ClassVersion = z.infer<typeof classVersion>;

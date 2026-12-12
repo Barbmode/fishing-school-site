@@ -1,8 +1,9 @@
 // Builds the fixture site again with its site settings the other way round,
 // and serves that build, so the browser tests can see the site both ways:
-// email capture switched off, the site shown to search engines, and no
-// school's line. The fixture content switches email capture on, hides the
-// site from search and gives the school a line.
+// email capture switched off, the site shown to search engines, no school's
+// line, and the home page's top photo and door photos filled in. The fixture
+// content switches email capture on, hides the site from search, gives the
+// school a line and leaves those photos to come.
 //
 // Playwright starts this before the main build (see playwright.config.ts).
 // It builds in the project's .next folder, then copies the build to a folder
@@ -13,9 +14,11 @@
 // that report, or may have one dated the day of an earlier run.
 //
 // Usage: CONTENT_DIR=<fixture content> node tests/e2e/serve-switches-flipped.ts <port>
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { parseDocument } from "yaml";
 
+import { audiences } from "../../src/content/schemas.ts";
 import { build, copyBuild, folderForThisRun, serve } from "./build-copies.ts";
 
 const [port] = process.argv.slice(2);
@@ -42,6 +45,26 @@ for (const [from, to] of [
   }
 }
 writeFileSync(settings, flipped);
+
+// The home page's top photo and door photos filled in, each with the first
+// photo in public/photos, whichever that is, so the tests depend on none of
+// the site's own photos in particular.
+const [photo] = readdirSync(path.resolve("public/photos"))
+  .filter((name) => /\.(jpe?g|png|webp|avif)$/i.test(name))
+  .sort();
+if (!photo) throw new Error("public/photos must hold a photo for the tests to show");
+const homeFile = path.join(content, "home.yaml");
+const home = parseDocument(readFileSync(homeFile, "utf8"));
+for (const slot of [
+  ["hero"],
+  ...audiences.map((audience) => ["whosLearning", "doors", audience, "photo"]),
+]) {
+  if (!home.hasIn(slot)) {
+    throw new Error(`${homeFile} must have ${slot.join(".")} to fill in its photo`);
+  }
+  home.setIn([...slot, "src"], `/photos/${photo}`);
+}
+writeFileSync(homeFile, home.toString());
 
 const env = { ...process.env, CONTENT_DIR: content };
 build(env);

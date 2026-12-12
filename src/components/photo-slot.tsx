@@ -1,10 +1,12 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
 import { ContentText } from "@/components/content-text";
-import type { Photo } from "@/content";
+import type { Photo, PhotoWithTwoShapes } from "@/content";
 
 type PhotoSlotProps = {
-  photo: Photo;
+  /** A photo with one shape, or with one for a phone and another for desktop. */
+  photo: Photo | PhotoWithTwoShapes;
   /** How wide the slot is on each screen size, so phones get a smaller file. */
   sizes: string;
   /** Load the photo straight away, for the first photo on a page. */
@@ -18,8 +20,9 @@ type PhotoSlotProps = {
 };
 
 /**
- * A photo at a fixed shape. Until the photo exists, a labelled panel holds
- * its place and says what the photo will show.
+ * A photo at a fixed shape, or at one shape on a phone and another on
+ * desktop. Until the photo exists, a labelled panel holds its place and says
+ * what the photo will show.
  */
 export function PhotoSlot({
   photo,
@@ -28,11 +31,12 @@ export function PhotoSlot({
   small = false,
 }: PhotoSlotProps) {
   const { description, aspectRatio, src } = photo;
+  const { className, style } = shape(aspectRatio);
 
   return (
     <div
-      className="relative overflow-hidden rounded-panel bg-photo-tint"
-      style={{ aspectRatio: `${aspectRatio.width} / ${aspectRatio.height}` }}
+      className={`relative overflow-hidden rounded-panel bg-photo-tint ${className}`}
+      style={style}
       {...(src
         ? {}
         : { role: "img", "aria-label": `Photo to come: ${description}` })}
@@ -60,4 +64,30 @@ export function PhotoSlot({
       )}
     </div>
   );
+}
+
+type AspectRatio = Photo["aspectRatio"];
+
+/** A shape as CSS writes it, such as "4 / 3". */
+function ratio({ width, height }: AspectRatio) {
+  return `${width} / ${height}`;
+}
+
+/**
+ * The slot's shape: one for every screen, or the phone's shape changing to
+ * desktop's at the desktop breakpoint.
+ */
+function shape(
+  aspectRatio: AspectRatio | PhotoWithTwoShapes["aspectRatio"],
+): { className: string; style: CSSProperties } {
+  if (!("phone" in aspectRatio)) {
+    return { className: "", style: { aspectRatio: ratio(aspectRatio) } };
+  }
+  return {
+    className: "aspect-(--phone-shape) desktop:aspect-(--desktop-shape)",
+    style: {
+      "--phone-shape": ratio(aspectRatio.phone),
+      "--desktop-shape": ratio(aspectRatio.desktop),
+    } as CSSProperties,
+  };
 }

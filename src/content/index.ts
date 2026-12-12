@@ -105,6 +105,7 @@ export {
   type OneOrSeveral,
   type Notice,
   type Photo,
+  type PhotoWithTwoShapes,
   type PoliciesPage,
   type Question,
   type Questions,
