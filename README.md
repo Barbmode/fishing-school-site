@@ -410,7 +410,7 @@ use only those tokens, so the brand can be swapped in there later.
   test server serves a separate build of a copy of it with both switches
   flipped, email sign-ups off and the site shown to search engines, the
   school's line left out, and the home page's top photo and door photos
-  filled in with the first photo in `public/photos`
+  filled in with photos from `public/photos`
   (`tests/e2e/serve-switches-flipped.ts`), built before the main build.
   Sign-ups go to a stub that keeps what it is sent
   (`tests/e2e/stub-signup-destination.ts`); most of the form's tests stub

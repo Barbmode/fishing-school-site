@@ -46,24 +46,29 @@ for (const [from, to] of [
 }
 writeFileSync(settings, flipped);
 
-// The home page's top photo and door photos filled in, each with the first
-// photo in public/photos, whichever that is, so the tests depend on none of
-// the site's own photos in particular.
-const [photo] = readdirSync(path.resolve("public/photos"))
+// The home page's top photo and door photos filled in with the photos in
+// public/photos, whichever they are, so the tests depend on none of the
+// site's own photos in particular. Each slot gets its own while there are
+// enough, as on the site: a browser may show a slot a file it already has
+// for another, whatever size that file is.
+const photos = readdirSync(path.resolve("public/photos"))
   .filter((name) => /\.(jpe?g|png|webp|avif)$/i.test(name))
   .sort();
-if (!photo) throw new Error("public/photos must hold a photo for the tests to show");
+if (photos.length === 0) {
+  throw new Error("public/photos must hold a photo for the tests to show");
+}
 const homeFile = path.join(content, "home.yaml");
 const home = parseDocument(readFileSync(homeFile, "utf8"));
-for (const slot of [
+const slots = [
   ["hero"],
   ...audiences.map((audience) => ["whosLearning", "doors", audience, "photo"]),
-]) {
+];
+slots.forEach((slot, index) => {
   if (!home.hasIn(slot)) {
     throw new Error(`${homeFile} must have ${slot.join(".")} to fill in its photo`);
   }
-  home.setIn([...slot, "src"], `/photos/${photo}`);
-}
+  home.setIn([...slot, "src"], `/photos/${photos[index % photos.length]}`);
+});
 writeFileSync(homeFile, home.toString());
 
 const env = { ...process.env, CONTENT_DIR: content };

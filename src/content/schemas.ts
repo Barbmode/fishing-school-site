@@ -89,34 +89,27 @@ const phoneAndDesktopShapes = z.preprocess(
   z.strictObject({ phone: aspectRatio, desktop: aspectRatio }),
 );
 
-/** The photo file, in the public/photos folder. */
-const photoFile = ({ photoExists }: SchemaContext) =>
-  z
-    .string()
-    .regex(
-      /^\/photos\/[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp|avif)$/i,
-      'must be a photo in the public/photos folder, written like "/photos/hero.jpg"',
-    )
-    .refine(photoExists, {
-      error: (issue) =>
-        `points at ${String(issue.input)}, but there is no such file in the public folder`,
-    });
-
 /** A photo slot. With no `src` yet, the page shows a labelled panel instead. */
-const photo = (context: SchemaContext) =>
+const photo = ({ photoExists }: SchemaContext) =>
   z.strictObject({
     description: text,
     aspectRatio,
-    src: photoFile(context).optional(),
+    src: z
+      .string()
+      .regex(
+        /^\/photos\/[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp|avif)$/i,
+        'must be a photo in the public/photos folder, written like "/photos/hero.jpg"',
+      )
+      .refine(photoExists, {
+        error: (issue) =>
+          `points at ${String(issue.input)}, but there is no such file in the public folder`,
+      })
+      .optional(),
   });
 
 /** A photo slot with one shape for a phone and another for desktop. */
 const photoWithTwoShapes = (context: SchemaContext) =>
-  z.strictObject({
-    description: text,
-    aspectRatio: phoneAndDesktopShapes,
-    src: photoFile(context).optional(),
-  });
+  photo(context).extend({ aspectRatio: phoneAndDesktopShapes });
 
 /**
  * How a class's file names an instructor: their id in content/instructors.yaml,

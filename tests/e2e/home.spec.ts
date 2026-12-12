@@ -92,6 +92,7 @@ function door(page: Page, title: string) {
 
 /** A door's card on desktop, or its row on a phone. */
 function doorCard(page: Page, title: string) {
+  // Playwright looks for the `has` locator inside each list item.
   return whosLearning(page)
     .getByRole("listitem")
     .filter({ has: doorLink(page, title) });
@@ -320,15 +321,19 @@ test.describe("who's learning", () => {
       );
     });
 
-    test("shows a \"Photo to come\" panel on each door until it has a photo", async ({
+    test("shows a \"Photo to come\" panel on each door until it has a photo, saying what it will show on desktop", async ({
       page,
-    }) => {
+    }, testInfo) => {
       for (const { title, photo } of doors) {
         const slot = doorCard(page, title).getByRole("img", {
           name: `Photo to come: ${photo}`,
         });
         await expect(slot).toBeVisible();
-        await expect(slot).toContainText("Photo to come");
+        await expect(slot.getByText("Photo to come")).toBeVisible();
+        // A phone's small photo beside the words has no room to say it.
+        await expect(slot.getByText(photo)).toBeVisible({
+          visible: !onPhone(testInfo),
+        });
       }
     });
   });
@@ -360,25 +365,33 @@ test.describe("who's learning", () => {
         });
       }
 
+      /** Where each door's card, photo and name are on screen, in order. */
+      async function doorBoxes(page: Page) {
+        const found = [];
+        for (const each of doors) {
+          const card = doorCard(page, each.title);
+          found.push({
+            card: await box(card),
+            photo: await box(photo(page, each)),
+            title: await box(card.getByText(each.title, { exact: true })),
+          });
+        }
+        return found;
+      }
+
       test("on desktop, three cards side by side, each an upright photo above the door's name and line", async ({
         page,
       }, testInfo) => {
         test.skip(onPhone(testInfo), "desktop layout");
 
-        const cards = [];
-        for (const each of doors) {
-          const card = await box(doorCard(page, each.title));
-          const shown = await box(photo(page, each));
-          const title = await box(
-            doorCard(page, each.title).getByText(each.title, { exact: true }),
-          );
-
+        const found = await doorBoxes(page);
+        for (const { card, photo: shown, title } of found) {
           expect(shown.x).toBeGreaterThanOrEqual(card.x);
           expect(shown.x + shown.width).toBeLessThanOrEqual(card.x + card.width);
           expect(title.y).toBeGreaterThanOrEqual(shown.y + shown.height);
           expect(shown.width / shown.height).toBeCloseTo(doorPhotoShape, 1);
-          cards.push(card);
         }
+        const cards = found.map(({ card }) => card);
         expect(new Set(cards.map(({ y }) => y)).size).toBe(1);
         const lefts = cards.map(({ x }) => x);
         expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
@@ -389,21 +402,15 @@ test.describe("who's learning", () => {
       }, testInfo) => {
         test.skip(!onPhone(testInfo), "phone layout");
 
-        const rows = [];
-        for (const each of doors) {
-          const row = await box(doorCard(page, each.title));
-          const shown = await box(photo(page, each));
-          const title = await box(
-            doorCard(page, each.title).getByText(each.title, { exact: true }),
-          );
-
+        const found = await doorBoxes(page);
+        for (const { card: row, photo: shown, title } of found) {
           expect(title.x).toBeGreaterThanOrEqual(shown.x + shown.width);
           expect(title.y).toBeLessThan(shown.y + shown.height);
           expect(title.y + title.height).toBeGreaterThan(shown.y);
           expect(shown.width).toBeLessThan(row.width / 3);
           expect(shown.width / shown.height).toBeCloseTo(doorPhotoShape, 1);
-          rows.push(row);
         }
+        const rows = found.map(({ card }) => card);
         const tops = rows.map(({ y }) => y);
         expect(tops).toEqual([...tops].sort((a, b) => a - b));
         expect(new Set(tops).size).toBe(tops.length);
@@ -430,9 +437,24 @@ test.describe("who's learning", () => {
   }
 });
 
-test("every photo at the top asks for a file that fits where it is shown", async ({
-  page,
-}) => {
+test.describe("every photo at the top asks for a file that fits where it is shown", () => {
+  test("at this size", async ({ page }) => {
+    await expectPhotosFit(page);
+  });
+
+  test.describe("just past the desktop breakpoint", () => {
+    // Just wider than --breakpoint-desktop (60rem), where the page is
+    // narrower than its widest.
+    test.use({ viewport: { width: 976, height: 800 } });
+
+    test("on desktop", async ({ page }, testInfo) => {
+      test.skip(onPhone(testInfo), "desktop layout");
+      await expectPhotosFit(page);
+    });
+  });
+});
+
+async function expectPhotosFit(page: Page) {
   await page.goto(`${withHomePhotosSite}/`);
   const photos = [
     page.getByRole("img", { name: topPhoto, exact: true }),
@@ -440,7 +462,6 @@ test("every photo at the top asks for a file that fits where it is shown", async
       page.getByRole("img", { name: photo, exact: true }),
     ),
   ];
-
   for (const photo of photos) {
     await loaded(photo);
     const { shown, asked } = await photo.evaluate((img: HTMLImageElement) => ({
@@ -454,17 +475,7 @@ test("every photo at the top asks for a file that fits where it is shown", async
     expect(asked, String(photo)).toBeGreaterThanOrEqual(shown * 0.7);
     expect(asked, String(photo)).toBeLessThanOrEqual(shown * 2);
   }
-});
-
-test("passes the automated accessibility scan with the top photo and door photos", async ({
-  page,
-}) => {
-  await page.goto(`${withHomePhotosSite}/`);
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  expect(results.violations).toEqual([]);
-});
+}
 
 test.describe("what we teach", () => {
   const subjects = [
@@ -543,10 +554,12 @@ test.describe("what we teach", () => {
   });
 });
 
-test("passes the automated accessibility scan", async ({ page }) => {
-  await page.goto("/");
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  expect(results.violations).toEqual([]);
-});
+for (const { name, home } of sites) {
+  test(`passes the automated accessibility scan, ${name}`, async ({ page }) => {
+    await page.goto(home);
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+}

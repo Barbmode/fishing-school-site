@@ -13,10 +13,11 @@ type PhotoSlotProps = {
   preload?: boolean;
   /**
    * For a slot too small to say what the photo will show, such as one beside
-   * a few lines. Until the photo exists, its panel only says one is to come;
-   * what it will show is still read aloud.
+   * a few lines: on every screen, or only on a phone, for a slot that is
+   * larger on desktop. Until the photo exists, its panel there only says one
+   * is to come; what it will show is still read aloud.
    */
-  small?: boolean;
+  small?: boolean | "on a phone";
 };
 
 /**
@@ -50,9 +51,18 @@ export function PhotoSlot({
           preload={preload}
           className="object-cover"
         />
-      ) : small ? (
+      ) : small === true ? (
         <div className="flex h-full items-center justify-center p-snug text-center">
           <span className="text-label font-bold">Photo to come</span>
+        </div>
+      ) : small === "on a phone" ? (
+        <div className="flex h-full flex-col items-center justify-center gap-snug p-snug text-center desktop:p-gutter">
+          <span className="text-label font-bold desktop:uppercase">
+            Photo to come
+          </span>
+          <span className="hidden text-label desktop:block">
+            <ContentText value={description} />
+          </span>
         </div>
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-snug p-gutter text-center">
