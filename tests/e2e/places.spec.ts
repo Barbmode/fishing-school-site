@@ -277,7 +277,7 @@ test.describe('a class page\'s "Where it meets"', () => {
   });
 });
 
-test("Where we meet is in the menu and the footer", async ({
+test("Where we meet is in the footer, not the menu", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
@@ -285,11 +285,14 @@ test("Where we meet is in the menu and the footer", async ({
     await page.getByRole("button", { name: "Menu" }).click();
   }
 
-  for (const nav of ["Main", "Footer"]) {
-    await expect(
-      page
-        .getByRole("navigation", { name: nav })
-        .getByRole("link", { name: "Where we meet" }),
-    ).toHaveAttribute("href", "/where-we-meet");
-  }
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Where we meet" }),
+  ).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Footer" })
+      .getByRole("link", { name: "Where we meet" }),
+  ).toHaveAttribute("href", "/where-we-meet");
 });

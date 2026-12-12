@@ -13,8 +13,9 @@ summary: Handle a boat with confidence, from leaving the dock to coming back in.
 #   src: the photo file in the public/photos folder, e.g. /photos/running-a-boat.jpg.
 #        Leave it out until there is a photo; a labelled panel shows instead.
 photo:
-  description: A student at the wheel of a boat
+  description: A small boat under way past a bridge, with two people at the wheel
   aspectRatio: "4:3"
+  src: /photos/boat-under-bridge.jpg
 
 # The level this class counts toward: its number in content/levels.yaml,
 # written alone, such as "level: 1" with no brackets. Not decided yet, so it
