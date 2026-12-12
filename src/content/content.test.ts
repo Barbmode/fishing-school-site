@@ -23,7 +23,7 @@ describe("content module", () => {
 
     assert.deepEqual(content.siteSettings(), {
       schoolName: "[SCHOOL NAME]",
-      description: "Fishing and boating classes on Tampa Bay.",
+      description: "Classes in running a boat and fishing on Tampa Bay.",
       area: "Tampa Bay, Florida",
       phone: { display: "(813) 555-0100", dial: "+18135550100" },
       email: "[EMAIL]",
@@ -33,7 +33,7 @@ describe("content module", () => {
       emailCapture: false,
     });
     assert.deepEqual(content.homePage(), {
-      headline: "Learn to fish and run a boat on Tampa Bay",
+      headline: "Learn to run a boat and fish Tampa Bay",
       supportingLine:
         "Classes for adults, families and kids, taught by [SCHOOL NAME].",
       whosLearning: {
@@ -203,6 +203,33 @@ describe("content module", () => {
     });
 
     assert.equal(content.homePage().hero.src, "/photos/hero.jpg");
+  });
+
+  describe("the school's line", () => {
+    function schoolLine(settings: string) {
+      return contentWith({
+        "content/site.yaml": settings,
+        "content/home.yaml": validHome,
+      }).siteSettings().schoolLine;
+    }
+
+    test("is loaded with the other site settings", () => {
+      assert.equal(
+        schoolLine(`${validSettings}schoolLine: Learn. Catch. Teach.\n`),
+        "Learn. Catch. Teach.",
+      );
+    });
+
+    test("can be left out, or left empty, for no line", () => {
+      assert.equal(schoolLine(validSettings), undefined);
+      assert.equal(schoolLine(`${validSettings}schoolLine:\n`), undefined);
+    });
+
+    test("cannot be only spaces", () => {
+      assert.throws(() => schoolLine(`${validSettings}schoolLine: "  "\n`), {
+        message: /site\.yaml: "schoolLine" is empty/,
+      });
+    });
   });
 
   describe("the school's phone number", () => {

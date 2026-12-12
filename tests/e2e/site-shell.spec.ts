@@ -2,8 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { everyRoute, unknownRoute } from "./routes";
+import { noSchoolLineSite } from "./servers";
 
-// These tests run against the fixture content in tests/fixtures/content.
+// These tests run against the fixture content in tests/fixtures/content, and
+// one against a build of it with the school's line left out (see
+// tests/e2e/serve-switches-flipped.ts).
 const signUpUrl = "https://signup.example.com/fixture-school";
 
 /** Every page, plus an unknown URL that shows the not-found page. */
@@ -190,6 +193,31 @@ test.describe("footer", () => {
       ).toBeVisible();
     });
   }
+
+  /** The footer's line with the school's name in it. */
+  function nameLine(page: Page) {
+    return page
+      .getByRole("contentinfo")
+      .getByRole("paragraph")
+      .filter({ hasText: "Fixture Fishing School" });
+  }
+
+  test("shows the school's line beside its name", async ({ page }) => {
+    await page.goto("/");
+    await expect(nameLine(page)).toHaveText(
+      "Fixture Fishing School Fixture school line",
+    );
+    await expect(
+      nameLine(page).getByText("Fixture school line", { exact: true }),
+    ).toBeVisible();
+  });
+
+  test("shows the name alone when the school's line is left out", async ({
+    page,
+  }) => {
+    await page.goto(`${noSchoolLineSite}/`);
+    await expect(nameLine(page)).toHaveText("Fixture Fishing School");
+  });
 });
 
 test.describe("not-found page", () => {

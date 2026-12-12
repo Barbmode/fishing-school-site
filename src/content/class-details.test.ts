@@ -111,7 +111,7 @@ describe('"what to take next"', () => {
     assert.throws(() => gearWith("takeNext: knots\n").validate(), {
       name: "ContentError",
       message:
-        /subjects\/gear\.yaml: "takeNext" names "knots", but there is no such subject\. Use one from the "subjects" list in .*classes\.yaml: fishing or running-a-boat\./,
+        /subjects\/gear\.yaml: "takeNext" names "knots", but there is no such subject\. Use one from the "subjects" list in .*classes\.yaml: running-a-boat or fishing\./,
     });
   });
 

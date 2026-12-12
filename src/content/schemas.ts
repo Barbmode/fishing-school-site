@@ -114,6 +114,11 @@ function flagRepeats(
 
 export const siteSettingsSchema = z.strictObject({
   schoolName: text,
+  /**
+   * The school's line, a few words that go with its name, shown beside it
+   * in the footer. Left out, or left empty, the name shows alone.
+   */
+  schoolLine: z.preprocess((value) => value ?? undefined, text.optional()),
   description: text,
   area: text,
   phone,

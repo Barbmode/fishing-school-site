@@ -1,7 +1,8 @@
 # Fishing school site
 
-Website for a Tampa Bay fishing and boating school. The business name, domain
-and brand are not chosen yet, so the site uses placeholders for now.
+Website for Tampa Bay Fishing School, which teaches adults, families and kids
+to run a boat and fish Tampa Bay. Its domain and brand are not chosen yet, and
+facts not decided yet are placeholders for now.
 
 Class sign-up, payments and waivers do not live here. They run on a separate
 sign-up platform, and this site links out to it.
@@ -76,10 +77,13 @@ file if no other slot uses it.
 
 ### Where each kind of content lives
 
-- `content/site.yaml`: facts used across the site (school name, description,
-  area, phone, email, sign-up link, merchandise line, search and email
-  sign-up switches). The phone number needs its area code so the footer and
-  the contact page can offer "Call" and "Text" links. `emailCapture` switches
+- `content/site.yaml`: facts used across the site (school name and line,
+  description, area, phone, email, sign-up link, merchandise line, search and
+  email sign-up switches). The school's line, `schoolLine`, is a few words
+  that go with its name, such as "Learn. Catch. Teach.", shown beside the name
+  in the footer; leave it out, or leave it empty, to show the name alone. The
+  phone number needs its area code so the footer and the contact page can
+  offer "Call" and "Text" links. `emailCapture` switches
   the "Email me new dates" form on (see **Email sign-ups** below), and
   `hideFromSearch` keeps the site out of search engines until launch (see
   **Titles and link previews** below).
@@ -92,8 +96,8 @@ file if no other slot uses it.
 - `content/classes.yaml`: the classes list's words for each of its four
   views (everyone, adults, families, kids), and the `subjects` list, which
   sets the order subjects appear in across the site.
-- `content/subjects/<name>.yaml`: one file per subject (fishing, running a
-  boat, conservation, gear): its name, one line, photo and class versions.
+- `content/subjects/<name>.yaml`: one file per subject (running a boat,
+  fishing, conservation, gear): its name, one line, photo and class versions.
   The file name is the subject's web address (`content/subjects/fishing.yaml`
   is `/classes/fishing`), and it must be in the `subjects` list in
   `content/classes.yaml`. Each class version (a way to take the class) has:
@@ -223,7 +227,7 @@ Each file explains its own fields in comments at the top.
 ### Across all content
 
 **Placeholders.** A fact that is not decided yet is written in square
-brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. It needs at
+brackets and capitals, such as `[PHONE]` or `[EMAIL]`. It needs at
 least one capital letter: a number in brackets, such as `[8]`, is no
 placeholder, so nothing highlights it or stops the launch for it. Write a
 number not decided yet as words, such as `[GROUP SIZE]`. Placeholders
@@ -310,8 +314,9 @@ from the classes list and the home page's subject tiles, not the menu.
 
 **Titles and link previews.** Each page's title, in the browser tab, search
 results and link previews, is its own title followed by the school's name,
-such as "Fishing | [SCHOOL NAME]". Its description, the line under the title
-in search results and link previews, is the line the page already has:
+such as "Fishing | Tampa Bay Fishing School". Its description, the line
+under the title in search results and link previews, is the line the page
+already has:
 
 - the home page and the questions page: the school's `description` in
   `content/site.yaml`, which is also every other page's while it has none;
@@ -362,11 +367,11 @@ use only those tokens, so the brand can be swapped in there later.
 - One fixture fishing report is dated the day the browser tests run, so the
   home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
   build, and it isn't committed. The other is dated long ago.
-- The fixture content switches email sign-ups on and hides the site from
-  search. A third test server serves a separate build of a copy of it with
-  both switches flipped, email sign-ups off and the site shown to search
-  engines (`tests/e2e/serve-switches-flipped.ts`), built before the main
-  build.
+- The fixture content switches email sign-ups on, hides the site from
+  search and gives the school a line. A third test server serves a separate
+  build of a copy of it with both switches flipped, email sign-ups off and
+  the site shown to search engines, and the school's line left out
+  (`tests/e2e/serve-switches-flipped.ts`), built before the main build.
   Sign-ups go to a stub that keeps what it is sent
   (`tests/e2e/stub-signup-destination.ts`); most of the form's tests stub
   the handler in the browser instead.
@@ -438,8 +443,8 @@ For when the business has its own accounts:
 - [ ] Create a new Netlify project under the business account from this repo.
 - [ ] Remove the `ignore` line from `netlify.toml` so production deploys run.
 - [ ] Add the custom domain in Netlify.
-- [ ] Replace every placeholder (name, phone, email, analytics) with the
-      business's own, until `npm run launch:check` passes.
+- [ ] Replace every placeholder (phone, email, sign-up links, analytics)
+      with the business's own, until `npm run launch:check` passes.
 - [ ] If the site should take email sign-ups: set `EMAIL_SIGNUP_URL` in the
       new Netlify project, then switch `emailCapture` on (see
       **Email sign-ups**).
