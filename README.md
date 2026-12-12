@@ -198,7 +198,7 @@ file if no other slot uses it.
   which open the visitor's phone or messages app; until then it shows the
   placeholder.
 - `content/policies.yaml` and `content/policies/<name>.md`: the policies
-  page (`/policies`, "Waiver and policies" in the menu). `policies.yaml` has
+  page (`/policies`, "Waiver and policies" in the footer). `policies.yaml` has
   the page's title and intro. The policies are three Markdown files,
   `waiver.md`, `privacy.md` and `photo-consent.md`, shown in that order,
   each its own section with its own address: `/policies#waiver`,
@@ -303,10 +303,31 @@ switch it on:
 3. On that pull request's deploy preview, sign up with a test address and
    check it reached the destination. Merge once it has.
 
-**Pages in the menu.** The header menu and the footer list the pages in
-`src/navigation.ts`. A page is added there when it is built, so the menu and
-footer never link to "page not found". Each subject's class page is reached
-from the classes list and the home page's subject tiles, not the menu.
+**Pages in the menu and the footer.** The footer lists every page, and the
+header menu some of them, both from `pages` in `src/navigation.ts`, in its
+order. A page's `menu` there says where it is listed:
+
+- `menu: "always"`, in the menu at every size: Classes, Levels, Fishing
+  reports, About us and Questions, then the "See all dates" button.
+- `menu: "phone"`, in the menu on a phone only: Contact, after those five
+  and before "See all dates". The Menu button's list has room for it; the
+  row across the top on desktop doesn't.
+- No `menu`, in the footer only: Home, Where we meet, and Waiver and
+  policies. The school name at the top of every page is the link home.
+
+To move a page into or out of the menu, set or remove its `menu`, and move
+its line in `pages` to change where it sits (the footer follows the same
+order). Then update the browser tests that say where it is listed: the lists
+at the top of `tests/e2e/site-shell.spec.ts` and the page's own spec. On
+desktop the school name, the `"always"` pages and "See all dates" share one
+row, with room for five pages beside a name as long as "Tampa Bay Fishing
+School"; a longer name puts the pages and the button together on one row
+under it. A sixth `"always"` page would not fit, and the browser tests say
+so: take another one out, or make it `"phone"`.
+
+A page is added to `pages` when it is built, so the menu and footer never
+link to "page not found". Each subject's class page is reached from the
+classes list and the home page's subject tiles, not the menu.
 
 **Titles and link previews.** Each page's title, in the browser tab, search
 results and link previews, is its own title followed by the school's name,

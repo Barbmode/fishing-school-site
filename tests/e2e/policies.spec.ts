@@ -107,7 +107,7 @@ test("passes the automated accessibility scan", async ({ page }) => {
   expect(results.violations).toEqual([]);
 });
 
-test("Waiver and policies is in the menu and the footer", async ({
+test("Waiver and policies is in the footer, not the menu", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
@@ -115,11 +115,14 @@ test("Waiver and policies is in the menu and the footer", async ({
     await page.getByRole("button", { name: "Menu" }).click();
   }
 
-  for (const nav of ["Main", "Footer"]) {
-    await expect(
-      page
-        .getByRole("navigation", { name: nav })
-        .getByRole("link", { name: "Waiver and policies" }),
-    ).toHaveAttribute("href", "/policies");
-  }
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Waiver and policies" }),
+  ).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Footer" })
+      .getByRole("link", { name: "Waiver and policies" }),
+  ).toHaveAttribute("href", "/policies");
 });

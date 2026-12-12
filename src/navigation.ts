@@ -21,23 +21,44 @@ export const contactHref = "/contact";
 /** The policies page: the waiver, privacy and photo consent. */
 export const policiesHref = "/policies";
 
+/** A page of the site, as the footer and the header menu link to it. */
+type Page = {
+  href: string;
+  label: string;
+  /**
+   * Whether the header menu lists it too: `"always"` at every size, or
+   * `"phone"` only in the list the Menu button opens on a phone, which has
+   * room for more. Left out, the page is in the footer only.
+   */
+  menu?: "always" | "phone";
+};
+
 /**
- * The site's pages, in menu order. The header menu and the footer both list
- * these. When a page is built, add it here; until then it stays out, so no
- * link on the site leads to "page not found". A subject's class page is not
- * listed: it is reached from the classes list.
+ * The site's pages, in order. The footer lists every one; the header menu
+ * only those with a `menu`, in the same order. When a page is built, add it
+ * here; until then it stays out, so no link on the site leads to "page not
+ * found". A subject's class page is not listed: it is reached from the
+ * classes list.
+ *
+ * On desktop the school name, the `"always"` pages and "See all dates" share
+ * one row, which has room for five pages beside a name as long as "Tampa Bay
+ * Fishing School" (tests/e2e/site-shell.spec.ts checks it). Home is never in
+ * the menu: the school name links home.
  */
-export const pages: readonly { href: string; label: string }[] = [
+export const pages: readonly Page[] = [
   { href: "/", label: "Home" },
-  { href: "/classes", label: "Classes" },
-  { href: levelsHref, label: "Levels" },
-  { href: fishingReportsHref, label: "Fishing reports" },
-  { href: aboutHref, label: "About us" },
+  { href: "/classes", label: "Classes", menu: "always" },
+  { href: levelsHref, label: "Levels", menu: "always" },
+  { href: fishingReportsHref, label: "Fishing reports", menu: "always" },
+  { href: aboutHref, label: "About us", menu: "always" },
   { href: whereWeMeetHref, label: "Where we meet" },
-  { href: questionsHref, label: "Questions" },
-  { href: contactHref, label: "Contact" },
+  { href: questionsHref, label: "Questions", menu: "always" },
+  { href: contactHref, label: "Contact", menu: "phone" },
   { href: policiesHref, label: "Waiver and policies" },
 ];
+
+/** The pages the header menu lists, in order. */
+export const menuPages = pages.filter(({ menu }) => menu);
 
 /** Where one view of the classes list lives: `/classes` for everyone, `/classes/kids` for kids. */
 export function classesViewHref(view: ClassesView) {
