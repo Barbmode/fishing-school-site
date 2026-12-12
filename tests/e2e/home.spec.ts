@@ -95,7 +95,9 @@ test("puts the headline below the photo on a phone, with no sideways scrolling",
 
   expect(headline.y).toBeGreaterThanOrEqual(photo.y + photo.height);
   const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });

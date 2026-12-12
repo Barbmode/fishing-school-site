@@ -53,7 +53,9 @@ test("on a phone, fits the screen with nothing scrolling sideways", async ({
   test.skip(!onPhone(testInfo.project.name), "phone layout");
 
   const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
