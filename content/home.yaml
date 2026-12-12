@@ -13,8 +13,9 @@ supportingLine: Hands-on fishing and boating classes for adults, families and ki
 #   src: the photo file in the public/photos folder, e.g. /photos/hero.jpg.
 #        Leave it out until there is a photo; a labelled panel shows instead.
 hero:
-  description: Students fishing from a boat on Tampa Bay
+  description: Two people at the wheel of a small boat in a Tampa Bay marina
   aspectRatio: "4:3"
+  src: /photos/boat-in-marina.jpg
 
 # "Who's learning?": three doors, each leading to the classes for one group.
 #   heading: the line above the doors.
