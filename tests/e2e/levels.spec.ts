@@ -62,7 +62,9 @@ async function expectSideBySide(locators: Locator[]) {
 
 async function expectNoSidewaysScrolling(page: Page) {
   const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 }

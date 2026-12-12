@@ -26,7 +26,8 @@ export function ReportSummary({ report, headingLevel }: ReportSummaryProps) {
       <div className="w-thumbnail shrink-0 desktop:w-portrait">
         <PhotoSlot photo={photo} sizes="(min-width: 60rem) 10rem, 6rem" small />
       </div>
-      <div className="flex min-w-0 flex-col items-start gap-tight">
+      {/* A word too long for the space beside the photo, such as a web address, breaks to fit. */}
+      <div className="flex min-w-flush flex-col items-start gap-tight wrap-anywhere">
         <p>
           <time dateTime={date}>{longDate(date)}</time>
         </p>

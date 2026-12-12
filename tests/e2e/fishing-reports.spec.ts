@@ -41,9 +41,16 @@ async function expectInOrder(locators: Locator[]) {
   expect(new Set(tops).size).toBe(tops.length);
 }
 
+/**
+ * Fails if the page is wider than the screen. Measured against the root's
+ * clientWidth, not window.innerWidth: a phone zooms out to fit a page that
+ * is too wide, so innerWidth grows with it, up to four times the screen.
+ */
 async function expectNoSidewaysScrolling(page: Page) {
   const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 }
@@ -372,6 +379,43 @@ test.describe("the home page once the newest report is too old, with no new buil
       page.getByRole("main").getByRole("heading", { level: 2 }),
     ).toHaveText([fresh.headline, old.headline]);
   });
+});
+
+test.describe("a report with a word too long for the space beside its photo", () => {
+  // No fixture report has one, as every other test would have to fit around
+  // it, so these put one in the page's headline and first lines once it loads.
+  const longWord = "Mangrovesnook".repeat(12);
+
+  for (const [where, path, summary] of [
+    [
+      "the fishing reports page",
+      "/fishing-reports",
+      (page: Page) => page.getByRole("main").getByRole("listitem").first(),
+    ],
+    ["the home page", "/", teaser],
+  ] as const) {
+    test(`on ${where}, breaks it to fit, with no sideways scrolling`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await summary(page)
+        .getByRole("link", { name: fresh.headline })
+        .evaluate((link, word) => {
+          link.textContent = word;
+        }, longWord);
+      await summary(page)
+        .getByText(fresh.firstLines)
+        .evaluate((lines, word) => {
+          lines.textContent = word;
+        }, longWord);
+
+      await expect(
+        summary(page).getByRole("link", { name: longWord }),
+      ).toBeVisible();
+      await expect(summary(page)).not.toContainText(fresh.firstLines);
+      await expectNoSidewaysScrolling(page);
+    });
+  }
 });
 
 test('"Who\'s teaching" takes half the row beside a recent report on desktop', async ({

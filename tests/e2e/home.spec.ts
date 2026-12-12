@@ -216,7 +216,9 @@ test.describe("the top", () => {
 
       test("has no sideways scrolling", async ({ page }) => {
         const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
         );
         expect(overflow).toBeLessThanOrEqual(0);
       });
