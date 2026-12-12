@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ContentText } from "@/components/content-text";
 import { InstructorCards } from "@/components/instructor-list";
+import { ProofLines } from "@/components/proof-lines";
 import { content, forHowMany } from "@/content";
 import { aboutHref } from "@/navigation";
 import { pageMetadata } from "@/page-metadata";
@@ -12,7 +13,10 @@ export function generateMetadata(): Metadata {
   return pageMetadata({ title, description: story[0], href: aboutHref });
 }
 
-/** About us: the school's story, every instructor and the safety summary. */
+/**
+ * About us: the school's story and the proof lines under it, every
+ * instructor and the safety summary.
+ */
 export default function AboutPage() {
   const {
     title,
@@ -33,6 +37,7 @@ export default function AboutPage() {
             <ContentText value={paragraph} />
           </p>
         ))}
+        <ProofLines />
       </div>
 
       <section aria-labelledby="about-instructors">

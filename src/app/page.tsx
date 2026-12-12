@@ -67,6 +67,8 @@ export default function Home() {
         </p>
       </section>
 
+      <WhosTeaching />
+
       <section aria-labelledby="what-we-teach" className="bg-band-tint">
         <div className="mx-auto max-w-page px-gutter py-section">
           <h2 id="what-we-teach" className="mb-stack text-heading font-bold">
@@ -78,13 +80,7 @@ export default function Home() {
 
       <LevelsSection />
 
-      {/* On desktop, "Who's teaching" and the fishing report share a row. */}
-      <div className="bg-band-tint">
-        <div className="mx-auto grid max-w-page gap-section px-gutter py-section desktop:grid-cols-2">
-          <WhosTeaching />
-          <FishingReportTeaser />
-        </div>
-      </div>
+      <FishingReportTeaser />
 
       <WhereWeMeetSection />
 

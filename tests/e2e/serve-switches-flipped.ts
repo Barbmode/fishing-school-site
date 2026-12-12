@@ -1,9 +1,10 @@
 // Builds the fixture site again with its site settings the other way round,
 // and serves that build, so the browser tests can see the site both ways:
 // email capture switched off, the site shown to search engines, no school's
-// line, and the home page's top photo and door photos filled in. The fixture
-// content switches email capture on, hides the site from search, gives the
-// school a line and leaves those photos to come.
+// line, the home page's top photo and door photos filled in, and proof lines.
+// The fixture content switches email capture on, hides the site from search,
+// gives the school a line, leaves those photos to come and has no proof
+// lines.
 //
 // Playwright starts this before the main build (see playwright.config.ts).
 // It builds in the project's .next folder, then copies the build to a folder
@@ -20,6 +21,7 @@ import { parseDocument } from "yaml";
 
 import { audiences } from "../../src/content/schemas.ts";
 import { build, copyBuild, folderForThisRun, serve } from "./build-copies.ts";
+import { fixtureProofLines } from "./proof-lines.ts";
 
 const [port] = process.argv.slice(2);
 const fixtureContent = process.env.CONTENT_DIR;
@@ -70,6 +72,15 @@ slots.forEach((slot, index) => {
   home.setIn([...slot, "src"], `/photos/${photos[index % photos.length]}`);
 });
 writeFileSync(homeFile, home.toString());
+
+// The proof lines filled in, where the fixture content has none.
+const proofLinesFile = path.join(content, "proof-lines.yaml");
+const proofLines = parseDocument(readFileSync(proofLinesFile, "utf8"));
+if (!proofLines.has("proofLines")) {
+  throw new Error(`${proofLinesFile} must have proofLines to fill them in`);
+}
+proofLines.set("proofLines", fixtureProofLines);
+writeFileSync(proofLinesFile, proofLines.toString());
 
 const env = { ...process.env, CONTENT_DIR: content };
 build(env);

@@ -290,6 +290,14 @@ function whosTeaching(page: Page) {
   return page.getByRole("region", { name: "Fixture who's teaching" });
 }
 
+function levels(page: Page) {
+  return page.getByRole("region", { name: "Fixture levels", exact: true });
+}
+
+function whereWeMeet(page: Page) {
+  return page.getByRole("region", { name: "Fixture where we meet" });
+}
+
 /** A section's heading, which is as wide as the section's column. */
 function headingOf(section: Locator) {
   return section.getByRole("heading", { level: 2 });
@@ -321,23 +329,21 @@ test.describe("the home page's fishing report, while the newest report is recent
     await expect(page).toHaveURL(`/fishing-reports/${fresh.slug}`);
   });
 
-  test('shares a row with "Who\'s teaching" on desktop, and comes after it on a phone, before "Where we meet"', async ({
+  test('has a row of its own, after "Levels" and before "Where we meet"', async ({
     page,
   }, testInfo) => {
-    const teaching = await box(whosTeaching(page));
+    await expectInOrder([
+      whosTeaching(page),
+      levels(page),
+      teaser(page),
+      whereWeMeet(page),
+    ]);
+    const above = await box(levels(page));
     const report = await box(teaser(page));
-
-    if (onPhone(testInfo.project.name)) {
-      expect(report.y).toBeGreaterThanOrEqual(teaching.y + teaching.height);
-      await expectNoSidewaysScrolling(page);
-    } else {
-      expect(report.y).toBe(teaching.y);
-      expect(report.x).toBeGreaterThanOrEqual(teaching.x + teaching.width);
-    }
-    const whereWeMeet = await box(
-      page.getByRole("region", { name: "Fixture where we meet" }),
-    );
-    expect(whereWeMeet.y).toBeGreaterThanOrEqual(report.y + report.height);
+    expect(report.y).toBeGreaterThanOrEqual(above.y + above.height);
+    const below = await box(whereWeMeet(page));
+    expect(below.y).toBeGreaterThanOrEqual(report.y + report.height);
+    if (onPhone(testInfo.project.name)) await expectNoSidewaysScrolling(page);
   });
 
   test("passes the automated accessibility scan", async ({ page }) => {
@@ -359,14 +365,14 @@ test.describe("the home page once the newest report is too old, with no new buil
     await expect(page.getByRole("main")).not.toContainText(fresh.headline);
   });
 
-  test('gives "Who\'s teaching" the whole row', async ({ page }, testInfo) => {
-    // As wide as "Where we meet", which always has a row of its own.
-    const teaching = await box(headingOf(whosTeaching(page)));
-    const whereWeMeet = await box(
-      headingOf(page.getByRole("region", { name: "Fixture where we meet" })),
+  test('leaves no empty space where it was: "Where we meet" follows "Levels"', async ({
+    page,
+  }, testInfo) => {
+    const above = await box(levels(page));
+    expect((await box(whereWeMeet(page))).y).toBeCloseTo(
+      above.y + above.height,
+      0,
     );
-    expect(teaching.x).toBeCloseTo(whereWeMeet.x, 0);
-    expect(teaching.width).toBeCloseTo(whereWeMeet.width, 0);
     if (onPhone(testInfo.project.name)) await expectNoSidewaysScrolling(page);
   });
 
@@ -416,19 +422,6 @@ test.describe("a report with a word too long for the space beside its photo", ()
       await expectNoSidewaysScrolling(page);
     });
   }
-});
-
-test('"Who\'s teaching" takes half the row beside a recent report on desktop', async ({
-  page,
-}, testInfo) => {
-  test.skip(onPhone(testInfo.project.name), "Desktop only: on a phone every section has its own row");
-  await page.goto("/");
-
-  const teaching = await box(headingOf(whosTeaching(page)));
-  const whereWeMeet = await box(
-    headingOf(page.getByRole("region", { name: "Fixture where we meet" })),
-  );
-  expect(teaching.width).toBeLessThan(whereWeMeet.width / 2);
 });
 
 test("Fishing reports is in the menu and the footer", async ({

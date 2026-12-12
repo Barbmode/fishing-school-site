@@ -285,6 +285,13 @@ locations:
     parking: Pay at the gate.
 `;
 
+/** Two proof lines, in this order. */
+export const validProofLines = `
+proofLines:
+  - We have taught on Tampa Bay since 2015.
+  - Every instructor holds a captain's license.
+`;
+
 /** The fishing reports' words. The content folder has no reports in it until a test adds some. */
 export const validFishingReportsWords = `
 title: Fishing reports
@@ -353,6 +360,7 @@ export const validFiles: Readonly<Record<string, string>> = {
   "content/notice.yaml": noNotice,
   "content/instructors.yaml": validInstructors,
   "content/about.yaml": validAbout,
+  "content/proof-lines.yaml": validProofLines,
   "content/questions.yaml": validQuestions,
   "content/levels.yaml": validLevels,
   "content/locations.yaml": validLocations,

@@ -130,13 +130,13 @@ test.describe("the home page's Levels section", () => {
     );
   });
 
-  test('comes after "What we teach" and before "Who\'s teaching"', async ({
+  test('comes after "What we teach" and before the fishing report', async ({
     page,
   }) => {
     await expectInOrder([
       page.getByRole("region", { name: "Fixture what we teach" }),
       section(page),
-      page.getByRole("region", { name: "Fixture who's teaching" }),
+      page.getByRole("region", { name: "Fixture fishing report" }),
     ]);
   });
 

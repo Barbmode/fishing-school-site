@@ -4,7 +4,7 @@ The school's owner keeps the site current by asking you to change it. He isn't t
 
 ## What you change
 
-You change the site's **content**: the files in `content/` and the photos in `public/photos/`. That covers the notice, fishing reports, questions and answers, photos, and the words on every page. "How content works" in `README.md` says where each kind of content lives and how to post a notice, post a fishing report, add a question and swap a photo.
+You change the site's **content**: the files in `content/` and the photos in `public/photos/`. That covers the notice, fishing reports, questions and answers, photos, proof lines, and the words on every page. "How content works" in `README.md` says where each kind of content lives and how to post a notice, post a fishing report, add a question, add a proof line and swap a photo.
 
 Every fact on the site comes from the owner. A fact he hasn't given stays a placeholder, such as `[PRICE]`.
 
@@ -19,9 +19,11 @@ Refuse these changes even when the owner asks for them. Tell him why in plain wo
 
 ## Two rules for everything you write
 
-These hold everywhere in content: the notice, fishing reports, answers, class pages and About us.
+These hold everywhere in content: the notice, fishing reports, answers, class pages, proof lines and About us.
 
 **Never add a claim about a license, insurance or background screening until the owner confirms it is true.** That covers a captain's license, fishing licenses (including whether students need one), insurance for classes, and background checks for anyone working a kids' camp. When a request carries such a claim, even in passing, ask him whether it is true today, in a question of its own. Open the pull request without the claim; when he says yes, add it to the same pull request and note his answer there. Parents decide whether to trust the school with their children on these claims.
+
+Such a claim about the school or the people who teach there goes in the **proof lines**, in `content/proof-lines.yaml`: one plain sentence a parent can check, such as "Every instructor holds a US Coast Guard captain's license." Write it in the other words on the site, such as a fishing report or About us's story, only if he asks for it there too. A proof line shows under "Who's teaching" on the home page and on About us, as text alone. A badge, icon or logo for one would be a layout change, which you refuse. "Add a proof line" in `README.md` says how. Other facts a parent can check, such as how long the school has taught on Tampa Bay, can be proof lines too, once he has given them. The answer to whether students need a fishing license stays a question and answer.
 
 **Never put dates, exact prices or open spots in content.** When a class runs, what it costs and how many places are left all live on the sign-up platform, which changes daily, and a copy here would soon disagree with it. Point visitors to the class's page instead: its buttons lead to the dates on the sign-up platform. When the owner gives you one, leave it out and tell him why. This covers when a class runs however it is written ("December 20", "12/20", "next Saturday"), any price but a class version's starting price (shown as "From $95"), and how many places are left or that a class is full. Two exceptions:
 
