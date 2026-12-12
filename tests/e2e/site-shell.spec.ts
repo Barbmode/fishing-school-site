@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { everyRoute, unknownRoute } from "./routes";
 
@@ -7,8 +7,11 @@ import { everyRoute, unknownRoute } from "./routes";
 const school = "Fixture Fishing School";
 const signUpUrl = "https://signup.example.com/fixture-school";
 
-/** The pages in the header menu, in its order (see src/navigation.ts). */
-const menuPages = [
+// Where each page is listed, as `pages` in src/navigation.ts says. Moving a
+// page in or out of the menu changes these lists.
+
+/** The pages in the header menu at every size, in its order (`menu: "always"`). */
+const alwaysInMenu = [
   { name: "Classes", href: "/classes" },
   { name: "Levels", href: "/levels" },
   { name: "Fishing reports", href: "/fishing-reports" },
@@ -16,7 +19,10 @@ const menuPages = [
   { name: "Questions", href: "/questions" },
 ];
 
-/** Every page the footer lists, in its order (see src/navigation.ts). */
+/** The pages in the header menu on a phone only, after those (`menu: "phone"`). */
+const phoneOnlyInMenu = [{ name: "Contact", href: "/contact" }];
+
+/** Every page, as the footer lists them, in order. */
 const footerPages = [
   { name: "Home", href: "/" },
   { name: "Classes", href: "/classes" },
@@ -32,6 +38,12 @@ const footerPages = [
 /** Every page, plus an unknown URL that shows the not-found page. */
 const everyPage = [...everyRoute, unknownRoute];
 
+/** The school name, first in the header: the link home. */
+const schoolNameLink = { name: school, href: "/" };
+
+/** The button last in the header menu. */
+const seeAllDatesLink = { name: "See all dates", href: signUpUrl };
+
 const onPhone = (projectName: string) => projectName === "phone";
 
 function mainMenu(page: Page) {
@@ -44,7 +56,23 @@ function menuButton(page: Page) {
 
 /** The first page in the menu: Classes. */
 function firstMenuLink(page: Page) {
-  return mainMenu(page).getByRole("link", { name: menuPages[0].name });
+  return mainMenu(page).getByRole("link", { name: alwaysInMenu[0].name });
+}
+
+/** Expects exactly these links in a menu, in this order, each going to its page. */
+async function expectLinks(
+  menu: Locator,
+  links: { name: string; href: string }[],
+) {
+  await expect(menu.getByRole("link")).toHaveText(
+    links.map(({ name }) => name),
+  );
+  for (const { name, href } of links) {
+    await expect(menu.getByRole("link", { name, exact: true })).toHaveAttribute(
+      "href",
+      href,
+    );
+  }
 }
 
 test.describe("header", () => {
@@ -83,25 +111,17 @@ test.describe("menu on a phone", () => {
     await expect(classes).toBeHidden();
   });
 
-  test("opens the five pages, then Contact, then See all dates", async ({
+  test("opens the same five pages, then those on a phone only, then See all dates", async ({
     page,
   }) => {
     await menuButton(page).click();
 
-    await expect(mainMenu(page).getByRole("link")).toHaveText([
-      school,
-      ...menuPages.map(({ name }) => name),
-      "Contact",
-      "See all dates",
+    await expectLinks(mainMenu(page), [
+      schoolNameLink,
+      ...alwaysInMenu,
+      ...phoneOnlyInMenu,
+      seeAllDatesLink,
     ]);
-    for (const { name, href } of [
-      ...menuPages,
-      { name: "Contact", href: "/contact" },
-    ]) {
-      await expect(
-        mainMenu(page).getByRole("link", { name, exact: true }),
-      ).toHaveAttribute("href", href);
-    }
   });
 
   test("works by keyboard and returns focus to the button when closed", async ({
@@ -178,16 +198,11 @@ test.describe("links across the top on desktop", () => {
     page,
   }) => {
     await expect(menuButton(page)).toBeHidden();
-    await expect(mainMenu(page).getByRole("link")).toHaveText([
-      school,
-      ...menuPages.map(({ name }) => name),
-      "See all dates",
+    await expectLinks(mainMenu(page), [
+      schoolNameLink,
+      ...alwaysInMenu,
+      seeAllDatesLink,
     ]);
-    for (const { name, href } of menuPages) {
-      await expect(
-        mainMenu(page).getByRole("link", { name, exact: true }),
-      ).toHaveAttribute("href", href);
-    }
   });
 
   test("has no Home link: the school name links home", async ({ page }) => {
@@ -225,8 +240,8 @@ test.describe("links across the top on desktop", () => {
 
 test.describe("the header's rows on desktop", () => {
   const pagesAndButton = [
-    ...menuPages.map(({ name }) => name),
-    "See all dates",
+    ...alwaysInMenu.map(({ name }) => name),
+    seeAllDatesLink.name,
   ];
 
   // From the desktop breakpoint up: --breakpoint-desktop, 60rem, in
@@ -308,16 +323,11 @@ async function headerRows(page: Page) {
 test.describe("footer", () => {
   test("lists every page, in order", async ({ page }) => {
     await page.goto("/");
-    const footerMenu = page.getByRole("navigation", { name: "Footer" });
 
-    await expect(footerMenu.getByRole("link")).toHaveText(
-      footerPages.map(({ name }) => name),
+    await expectLinks(
+      page.getByRole("navigation", { name: "Footer" }),
+      footerPages,
     );
-    for (const { name, href } of footerPages) {
-      await expect(
-        footerMenu.getByRole("link", { name, exact: true }),
-      ).toHaveAttribute("href", href);
-    }
   });
 
   for (const url of everyPage) {
@@ -327,7 +337,7 @@ test.describe("footer", () => {
       await page.goto(url);
       const footer = page.getByRole("contentinfo");
 
-      await expect(footer.getByText("Fixture Fishing School")).toBeVisible();
+      await expect(footer.getByText(school)).toBeVisible();
       await expect(footer.getByText("Tampa Bay, Florida")).toBeVisible();
       await expect(footer.getByText("Text or call (813) 555-0100")).toBeVisible();
       await expect(
@@ -358,9 +368,7 @@ test.describe("not-found page", () => {
     const response = await page.goto(unknownRoute);
     expect(response?.status()).toBe(404);
 
-    await expect(page).toHaveTitle(
-      "Fixture page not found | Fixture Fishing School",
-    );
+    await expect(page).toHaveTitle(`Fixture page not found | ${school}`);
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(
       "Fixture heading for a missing page",

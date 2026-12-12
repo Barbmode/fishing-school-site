@@ -69,16 +69,18 @@ test("Contact is in the footer, and in the menu on a phone only", async ({
   page,
 }, testInfo) => {
   await page.goto("/");
-  const phone = onPhone(testInfo.project.name);
-  if (phone) await page.getByRole("button", { name: "Menu" }).click();
+  if (onPhone(testInfo.project.name)) {
+    await page.getByRole("button", { name: "Menu" }).click();
+  }
 
   const inMenu = page
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "Contact", exact: true });
-  if (phone) {
+  if (onPhone(testInfo.project.name)) {
     await expect(inMenu).toHaveAttribute("href", "/contact");
   } else {
-    // A laptop's row has room for five pages; Contact isn't one of them.
+    // The row across the top on desktop has room for five pages; Contact
+    // isn't one of them.
     await expect(inMenu).toHaveCount(0);
   }
   await expect(
