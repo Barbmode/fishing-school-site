@@ -1,5 +1,5 @@
 # The policies page (/policies): the waiver, privacy and photo consent, each
-# its own section of the page. The menu calls it "Waiver and policies".
+# its own section of the page. The footer calls it "Waiver and policies".
 # Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
 #
 # Each policy is its own file in the content/policies folder: waiver.md,

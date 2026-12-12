@@ -1,13 +1,48 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { everyRoute, unknownRoute } from "./routes";
 
 // These tests run against the fixture content in tests/fixtures/content.
+const school = "Fixture Fishing School";
 const signUpUrl = "https://signup.example.com/fixture-school";
+
+// Where each page is listed, as `pages` in src/navigation.ts says. Moving a
+// page in or out of the menu changes these lists.
+
+/** The pages in the header menu at every size, in its order (`menu: "always"`). */
+const alwaysInMenu = [
+  { name: "Classes", href: "/classes" },
+  { name: "Levels", href: "/levels" },
+  { name: "Fishing reports", href: "/fishing-reports" },
+  { name: "About us", href: "/about" },
+  { name: "Questions", href: "/questions" },
+];
+
+/** The pages in the header menu on a phone only, after those (`menu: "phone"`). */
+const phoneOnlyInMenu = [{ name: "Contact", href: "/contact" }];
+
+/** Every page, as the footer lists them, in order. */
+const footerPages = [
+  { name: "Home", href: "/" },
+  { name: "Classes", href: "/classes" },
+  { name: "Levels", href: "/levels" },
+  { name: "Fishing reports", href: "/fishing-reports" },
+  { name: "About us", href: "/about" },
+  { name: "Where we meet", href: "/where-we-meet" },
+  { name: "Questions", href: "/questions" },
+  { name: "Contact", href: "/contact" },
+  { name: "Waiver and policies", href: "/policies" },
+];
 
 /** Every page, plus an unknown URL that shows the not-found page. */
 const everyPage = [...everyRoute, unknownRoute];
+
+/** The school name, first in the header: the link home. */
+const schoolNameLink = { name: school, href: "/" };
+
+/** The button last in the header menu. */
+const seeAllDatesLink = { name: "See all dates", href: signUpUrl };
 
 const onPhone = (projectName: string) => projectName === "phone";
 
@@ -19,14 +54,33 @@ function menuButton(page: Page) {
   return page.getByRole("button", { name: "Menu" });
 }
 
+/** The first page in the menu: Classes. */
+function firstMenuLink(page: Page) {
+  return mainMenu(page).getByRole("link", { name: alwaysInMenu[0].name });
+}
+
+/** Expects exactly these links in a menu, in this order, each going to its page. */
+async function expectLinks(
+  menu: Locator,
+  links: { name: string; href: string }[],
+) {
+  await expect(menu.getByRole("link")).toHaveText(
+    links.map(({ name }) => name),
+  );
+  for (const { name, href } of links) {
+    await expect(menu.getByRole("link", { name, exact: true })).toHaveAttribute(
+      "href",
+      href,
+    );
+  }
+}
+
 test.describe("header", () => {
   test("shows the school name from site settings, linking home", async ({
     page,
   }) => {
     await page.goto("/no-such-page");
-    const home = page
-      .getByRole("banner")
-      .getByRole("link", { name: "Fixture Fishing School" });
+    const home = page.getByRole("banner").getByRole("link", { name: school });
     await expect(home).toBeVisible();
     await home.click();
     await expect(page).toHaveURL("/");
@@ -42,19 +96,32 @@ test.describe("menu on a phone", () => {
   test("a labelled Menu button opens and closes the list of pages", async ({
     page,
   }) => {
-    const home = mainMenu(page).getByRole("link", { name: "Home" });
-    await expect(home).toBeHidden();
+    const classes = firstMenuLink(page);
+    await expect(classes).toBeHidden();
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
 
     await menuButton(page).click();
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
-    await expect(home).toBeVisible();
+    await expect(classes).toBeVisible();
     await expect(
       mainMenu(page).getByRole("link", { name: "See all dates" }),
     ).toBeVisible();
 
     await menuButton(page).click();
-    await expect(home).toBeHidden();
+    await expect(classes).toBeHidden();
+  });
+
+  test("opens the same five pages, then those on a phone only, then See all dates", async ({
+    page,
+  }) => {
+    await menuButton(page).click();
+
+    await expectLinks(mainMenu(page), [
+      schoolNameLink,
+      ...alwaysInMenu,
+      ...phoneOnlyInMenu,
+      seeAllDatesLink,
+    ]);
   });
 
   test("works by keyboard and returns focus to the button when closed", async ({
@@ -65,22 +132,22 @@ test.describe("menu on a phone", () => {
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
 
     await page.keyboard.press("Tab");
-    await expect(mainMenu(page).getByRole("link", { name: "Home" })).toBeFocused();
+    await expect(firstMenuLink(page)).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
     await expect(menuButton(page)).toBeFocused();
-    await expect(mainMenu(page).getByRole("link", { name: "Home" })).toBeHidden();
+    await expect(firstMenuLink(page)).toBeHidden();
   });
 
   test("closes when a page in it is chosen", async ({ page }) => {
     await page.goto("/no-such-page");
     await menuButton(page).click();
-    await mainMenu(page).getByRole("link", { name: "Home" }).click();
+    await firstMenuLink(page).click();
 
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/classes");
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
-    await expect(mainMenu(page).getByRole("link", { name: "Home" })).toBeHidden();
+    await expect(firstMenuLink(page)).toBeHidden();
   });
 
   test("hands focus back to the Menu button when a page is chosen by keyboard", async ({
@@ -93,15 +160,15 @@ test.describe("menu on a phone", () => {
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
 
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/classes");
     await expect(menuButton(page)).toBeFocused();
   });
 
   test("is closed after going back to the previous page", async ({ page }) => {
     await page.goto("/no-such-page");
     await menuButton(page).click();
-    await mainMenu(page).getByRole("link", { name: "Home" }).click();
-    await expect(page).toHaveURL("/");
+    await firstMenuLink(page).click();
+    await expect(page).toHaveURL("/classes");
 
     await menuButton(page).click();
     await page.goBack();
@@ -127,13 +194,24 @@ test.describe("links across the top on desktop", () => {
     await page.goto("/");
   });
 
-  test("shows the pages as links with no Menu button", async ({ page }) => {
+  test("shows the school name, the five pages and See all dates, with no Menu button", async ({
+    page,
+  }) => {
     await expect(menuButton(page)).toBeHidden();
-    await expect(mainMenu(page).getByRole("link", { name: "Home" })).toBeVisible();
-    await expect(mainMenu(page).getByRole("link", { name: "Home" })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    await expectLinks(mainMenu(page), [
+      schoolNameLink,
+      ...alwaysInMenu,
+      seeAllDatesLink,
+    ]);
+  });
+
+  test("has no Home link: the school name links home", async ({ page }) => {
+    await expect(
+      mainMenu(page).getByRole("link", { name: "Home", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      mainMenu(page).getByRole("link", { name: school }),
+    ).toHaveAttribute("href", "/");
   });
 
   test('"See all dates" goes to the sign-up platform and is the only solid button', async ({
@@ -160,7 +238,98 @@ test.describe("links across the top on desktop", () => {
   });
 });
 
+test.describe("the header's rows on desktop", () => {
+  const pagesAndButton = [
+    ...alwaysInMenu.map(({ name }) => name),
+    seeAllDatesLink.name,
+  ];
+
+  // From the desktop breakpoint up: --breakpoint-desktop, 60rem, in
+  // src/app/globals.css.
+  for (const width of [960, 1280]) {
+    test.describe(`at ${width}px wide`, () => {
+      test.use({ viewport: { width, height: 800 } });
+
+      test.beforeEach(async ({ page }, testInfo) => {
+        test.skip(onPhone(testInfo.project.name), "desktop layout");
+        await page.goto("/");
+      });
+
+      test('a name as long as "Tampa Bay Fishing School" shares one row with the five pages and See all dates', async ({
+        page,
+      }) => {
+        await nameTheSchool(page, "Tampa Bay Fishing School");
+
+        expect(await headerRows(page)).toEqual([
+          ["Tampa Bay Fishing School", ...pagesAndButton],
+        ]);
+      });
+
+      test("a name too long to share the row puts the five pages and See all dates together on one row under it", async ({
+        page,
+      }) => {
+        const longName =
+          "The Tampa Bay and Gulf Coast School of Fishing and Boating";
+        await nameTheSchool(page, longName);
+
+        expect(await headerRows(page)).toEqual([[longName], pagesAndButton]);
+      });
+    });
+  }
+});
+
+/** Shows the school under another name in the header, as if site settings gave it. */
+async function nameTheSchool(page: Page, name: string) {
+  await mainMenu(page)
+    .getByRole("link", { name: school })
+    .evaluate((link, name) => {
+      link.textContent = name;
+    }, name);
+  // Measure in the site's typeface, not the one shown while it loads.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+}
+
+/**
+ * The main menu's links as the rows they sit in on screen, each row's names
+ * in order. A link starts a new row when it is wholly below the row before.
+ * Fails if a link runs off the side of the screen.
+ */
+async function headerRows(page: Page) {
+  const links = await mainMenu(page)
+    .getByRole("link")
+    .evaluateAll((links) =>
+      links.map((link) => {
+        const { top, bottom, right } = link.getBoundingClientRect();
+        return { name: link.textContent, top, bottom, right };
+      }),
+    );
+  const width = page.viewportSize()?.width ?? 0;
+  const rows: { bottom: number; names: (string | null)[] }[] = [];
+  for (const { name, top, bottom, right } of links) {
+    expect(right, `${name} runs off the screen`).toBeLessThanOrEqual(width);
+    const row = rows.at(-1);
+    if (row && top < row.bottom) {
+      row.names.push(name);
+      row.bottom = Math.max(row.bottom, bottom);
+    } else {
+      rows.push({ bottom, names: [name] });
+    }
+  }
+  return rows.map(({ names }) => names);
+}
+
 test.describe("footer", () => {
+  test("lists every page, in order", async ({ page }) => {
+    await page.goto("/");
+
+    await expectLinks(
+      page.getByRole("navigation", { name: "Footer" }),
+      footerPages,
+    );
+  });
+
   for (const url of everyPage) {
     test(`appears on ${url} with the school's details and the page links`, async ({
       page,
@@ -168,7 +337,7 @@ test.describe("footer", () => {
       await page.goto(url);
       const footer = page.getByRole("contentinfo");
 
-      await expect(footer.getByText("Fixture Fishing School")).toBeVisible();
+      await expect(footer.getByText(school)).toBeVisible();
       await expect(footer.getByText("Tampa Bay, Florida")).toBeVisible();
       await expect(footer.getByText("Text or call (813) 555-0100")).toBeVisible();
       await expect(
@@ -199,9 +368,7 @@ test.describe("not-found page", () => {
     const response = await page.goto(unknownRoute);
     expect(response?.status()).toBe(404);
 
-    await expect(page).toHaveTitle(
-      "Fixture page not found | Fixture Fishing School",
-    );
+    await expect(page).toHaveTitle(`Fixture page not found | ${school}`);
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(
       "Fixture heading for a missing page",

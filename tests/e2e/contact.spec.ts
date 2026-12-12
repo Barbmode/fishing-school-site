@@ -65,17 +65,27 @@ test("passes the automated accessibility scan", async ({ page }) => {
   expect(results.violations).toEqual([]);
 });
 
-test("Contact is in the menu and the footer", async ({ page }, testInfo) => {
+test("Contact is in the footer, and in the menu on a phone only", async ({
+  page,
+}, testInfo) => {
   await page.goto("/");
   if (onPhone(testInfo.project.name)) {
     await page.getByRole("button", { name: "Menu" }).click();
   }
 
-  for (const nav of ["Main", "Footer"]) {
-    await expect(
-      page
-        .getByRole("navigation", { name: nav })
-        .getByRole("link", { name: "Contact", exact: true }),
-    ).toHaveAttribute("href", "/contact");
+  const inMenu = page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Contact", exact: true });
+  if (onPhone(testInfo.project.name)) {
+    await expect(inMenu).toHaveAttribute("href", "/contact");
+  } else {
+    // The row across the top on desktop has room for five pages; Contact
+    // isn't one of them.
+    await expect(inMenu).toHaveCount(0);
   }
+  await expect(
+    page
+      .getByRole("navigation", { name: "Footer" })
+      .getByRole("link", { name: "Contact", exact: true }),
+  ).toHaveAttribute("href", "/contact");
 });
