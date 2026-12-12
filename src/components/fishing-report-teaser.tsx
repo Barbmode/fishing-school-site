@@ -15,9 +15,10 @@ import {
 import { fishingReportsHref } from "@/navigation";
 
 /**
- * The home page's fishing report: the newest report's photo, date, headline
- * and first lines, and a link to every report. Only while the newest report
- * is recent; otherwise the section is left out.
+ * The home page's fishing report, on a band of its own: the newest report's
+ * photo, date, headline and first lines, and a link to every report. Only
+ * while the newest report is recent; otherwise the section is left out, band
+ * and all, so no empty space is left where it was.
  */
 export function FishingReportTeaser() {
   // Read outside the cache, so the newest report as written is part of the
@@ -52,17 +53,19 @@ async function TeaserToday({ newest, words }: TeaserTodayProps) {
   if (!report) return null;
 
   return (
-    <section
-      aria-labelledby="fishing-report"
-      className="flex flex-col items-start gap-stack"
-    >
-      <h2 id="fishing-report" className="text-heading font-bold">
-        <ContentText value={words.heading} />
-      </h2>
-      <ReportSummary report={report} headingLevel={3} />
-      <Link href={fishingReportsHref} className={textLink}>
-        <ContentText value={words.link} />
-      </Link>
+    <section aria-labelledby="fishing-report" className="bg-band-tint">
+      <div className="mx-auto flex max-w-page flex-col items-start gap-stack px-gutter py-section">
+        <h2 id="fishing-report" className="text-heading font-bold">
+          <ContentText value={words.heading} />
+        </h2>
+        {/* At the reading width, as it was beside "Who's teaching". */}
+        <div className="max-w-measure">
+          <ReportSummary report={report} headingLevel={3} />
+        </div>
+        <Link href={fishingReportsHref} className={textLink}>
+          <ContentText value={words.link} />
+        </Link>
+      </div>
     </section>
   );
 }

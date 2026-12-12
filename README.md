@@ -62,6 +62,17 @@ the headline, the photo and the report.
 shows at most four questions marked `featured: true`, so to feature a new
 one while four are, take `featured` off another.
 
+**Add a proof line.** Proof lines are short, plain sentences a parent can
+check, such as how long the school has taught on Tampa Bay or that an
+instructor holds a captain's license. Add one only once the owner confirms
+it is true today (see `docs/agents/owner-assistant.md`). In
+`content/proof-lines.yaml`, add it under `proofLines` on a line of its own
+starting with `- `, as the comments there say: one sentence, with no links
+or bold, in quotes if it has a colon in it. The lines show in that order
+under the words of "Who's teaching" on the home page and under the story on
+About us. To take one down, delete its line; with none left, write
+`proofLines: []` and nothing shows for them.
+
 **Swap a photo.** Photo slots are spread across the content files: each has
 a `description` and an `aspectRatio`, so searching `content/` for
 `aspectRatio` finds them all. The wide photo across the top of the home page
@@ -101,11 +112,13 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
 - `content/home.yaml`: the wide photo across the top of the home page
   (`hero`, with a shape for a phone and one for desktop), the headline and
   the line under it; the "Who's learning?" doors (Just me, My family, My
-  kid, each with its photo, and the kids' age range); the "What we teach"
-  heading; the "Who's teaching"
-  block (its heading, two or three sentences, photo and the words of its
-  link to About us); and "Pick a date", near the end of the page (its
-  heading and one line, above the "See all dates" button).
+  kid, each with its photo, and the kids' age range); the "Who's teaching"
+  block, the second section, straight after the doors (its heading, three
+  or four sentences about who runs the school and what it believes, photo
+  and the words of its link to About us; its proof lines are in
+  `content/proof-lines.yaml`); the "What we teach" heading; and "Pick a
+  date", near the end of the page (its heading and one line, above the "See
+  all dates" button).
 - `content/classes.yaml`: the classes list's words for each of its four
   views (everyone, adults, families, kids), and the `subjects` list, which
   sets the order subjects appear in across the site.
@@ -159,7 +172,17 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
   instructor or several.
 - `content/about.yaml`: the About us page (`/about`): its title, the
   school's story (one or more paragraphs) and the safety summary (a heading
-  and a list). Its instructors come from the file above.
+  and a list). Its instructors come from the file above, and the proof
+  lines under the story from the file below.
+- `content/proof-lines.yaml`: the proof lines, `proofLines`, in the order
+  they show: short, plain sentences a parent can check, such as years
+  teaching on Tampa Bay or a captain's license (see **Add a proof line**
+  above). The one list shows in two places: under the words of "Who's
+  teaching" on the home page and under the story on About us. Each line
+  shows as its words alone, with no badge, icon or logo. It starts empty,
+  and while it is, nothing shows for it on either page: no heading, no empty
+  list and no space. A claim about a license, insurance or background
+  screening goes here, and only once the owner confirms it is true.
 - `content/questions.yaml`: the questions and answers, grouped by topic, and
   the words around them (the questions page's title, the headings on the home
   page and the class pages, and the "See all questions" link). The questions
@@ -204,10 +227,10 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
   fishing reports page's (`/fishing-reports`) title, intro, what it says
   while there are none, and the back link on each report's page; and the
   home page's heading and link words. Its `home.showForDays` (45) is how many
-  days after its date the newest report shows on the home page. After that
-  the home page leaves the section out, so an old report never looks like
-  the latest, and "Who's teaching" takes the whole row. The site checks this
-  each midnight, Tampa Bay time, with no new deploy.
+  days after its date the newest report shows on the home page, on a row of
+  its own after Levels. After that the home page leaves the section out, so
+  an old report never looks like the latest. The site checks this each
+  midnight, Tampa Bay time, with no new deploy.
 - `content/contact.yaml`: the contact page (`/contact`): its title, intro and
   the headings over the phone number and the email address. The number and
   address themselves are in `content/site.yaml`, so the footer shows the
@@ -262,9 +285,9 @@ so the build stops and says to add them.
   previews still build with placeholders.
 
 Both search every YAML and Markdown file in the content folder (a Markdown
-file's front matter and its text), and only the values in them. The
-bracketed examples in the files' comments are never listed. Both read
-`CONTENT_DIR` like the build does.
+file's front matter and its text), the proof lines included, and only the
+values in them. The bracketed examples in the files' comments are never
+listed. Both read `CONTENT_DIR` like the build does.
 
 **One instructor or several.** No page or component has anyone's name in it:
 names come only from `content/instructors.yaml`. Words that change with how
@@ -406,11 +429,12 @@ use only those tokens, so the brand can be swapped in there later.
   home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
   build, and it isn't committed. The other is dated long ago.
 - The fixture content switches email sign-ups on, hides the site from
-  search, gives the school a line and leaves every photo to come. A third
-  test server serves a separate build of a copy of it with both switches
-  flipped, email sign-ups off and the site shown to search engines, the
-  school's line left out, and the home page's top photo and door photos
-  filled in with photos from `public/photos`
+  search, gives the school a line, leaves every photo to come and has no
+  proof lines. A third test server serves a separate build of a copy of it
+  with both switches flipped, email sign-ups off and the site shown to
+  search engines, the school's line left out, the home page's top photo and
+  door photos filled in with photos from `public/photos`, and the proof
+  lines in `tests/e2e/proof-lines.ts` added
   (`tests/e2e/serve-switches-flipped.ts`), built before the main build.
   Sign-ups go to a stub that keeps what it is sent
   (`tests/e2e/stub-signup-destination.ts`); most of the form's tests stub

@@ -1,12 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { fixtureProofLines } from "./proof-lines";
+import { withProofLinesSite } from "./servers";
+
 // These tests run against the fixture content in tests/fixtures/content:
 //   instructors.yaml: Ana, then Ben.
 //   subjects: Fishing is taught by Ana and Ben, Running a boat and Gear by
 //     Ana, Conservation by Ben. So class pages cover one instructor and
 //     several, and About us (all instructors) covers several. Unit tests in
 //     src/content/people.test.ts cover About us with one.
+//   proof-lines.yaml: none. The site with its switches flipped has the
+//     proof lines in tests/e2e/proof-lines.ts (see tests/e2e/servers.ts).
 
 const ana = {
   name: "Fixture Instructor Ana",
@@ -53,6 +58,43 @@ async function isHighlighted(locator: Locator) {
   return own !== "rgba(0, 0, 0, 0)" && own !== around;
 }
 
+/**
+ * Fails unless `after` follows `before` with only the space their column
+ * keeps between any two things in it, so nothing, not even an empty list,
+ * sits between them.
+ */
+async function expectNothingBetween(before: Locator, after: Locator) {
+  const space = await before.evaluate(
+    (element) => getComputedStyle(element.parentElement!).rowGap,
+  );
+  const above = await box(before);
+  expect((await box(after)).y - (above.y + above.height)).toBeCloseTo(
+    parseFloat(space),
+    0,
+  );
+}
+
+/**
+ * Fails unless `list` shows the fixture proof lines in order, each as its
+ * words alone: no badge, icon or logo drawn for it, and any placeholder in
+ * it highlighted.
+ */
+async function expectProofLines(list: Locator) {
+  await expect(list.getByRole("listitem")).toHaveText(fixtureProofLines);
+  await expect(list.locator("img, svg, picture, [role=img]")).toHaveCount(0);
+  for (const item of await list.getByRole("listitem").all()) {
+    expect(
+      await item.evaluate(
+        (element) =>
+          `${getComputedStyle(element, "::before").content} ${getComputedStyle(element).backgroundImage}`,
+      ),
+    ).toBe("none none");
+  }
+  expect(await isHighlighted(list.locator("mark", { hasText: "[YEAR]" }))).toBe(
+    true,
+  );
+}
+
 async function expectPassesAxe(page: Page, selector: string) {
   const results = await new AxeBuilder({ page })
     .include(selector)
@@ -64,6 +106,16 @@ async function expectPassesAxe(page: Page, selector: string) {
 test.describe("the home page's Who's teaching block", () => {
   function block(page: Page) {
     return page.getByRole("region", { name: "Fixture who's teaching" });
+  }
+
+  function words(page: Page) {
+    return block(page).getByText(
+      "Fixture first sentence about who runs the school. Fixture second sentence.",
+    );
+  }
+
+  function aboutLink(page: Page) {
+    return block(page).getByRole("link", { name: "Fixture more about us" });
   }
 
   test.beforeEach(async ({ page }) => {
@@ -78,48 +130,112 @@ test.describe("the home page's Who's teaching block", () => {
         name: "Photo to come: Fixture photo of the instructors",
       }),
     ).toBeVisible();
-    await expect(
-      block(page).getByText(
-        "Fixture first sentence about who runs the school. Fixture second sentence.",
-      ),
-    ).toBeVisible();
-    const about = block(page).getByRole("link", {
-      name: "Fixture more about us",
-    });
-    await expect(about).toHaveAttribute("href", "/about");
-    await about.click();
+    await expect(words(page)).toBeVisible();
+    await expect(aboutLink(page)).toHaveAttribute("href", "/about");
+    await aboutLink(page).click();
     await expect(page).toHaveURL("/about");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Fixture about us",
     );
   });
 
-  test('comes after "What we teach"', async ({ page }) => {
-    const teach = await box(
+  test('is the second section, directly after the top and before "What we teach"', async ({
+    page,
+  }) => {
+    // The top is the photo, the headline and the doors under it.
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
+    const sections = await main
+      .getByRole("heading", { level: 2 })
+      .allTextContents();
+    expect(sections.slice(0, 3)).toEqual([
+      "Fixture who's learning?",
+      "Fixture who's teaching",
+      "Fixture what we teach",
+    ]);
+    await expectInOrder([
+      page.getByRole("region", { name: "Fixture who's learning?" }),
+      block(page),
       page.getByRole("region", { name: "Fixture what we teach" }),
-    );
-    expect((await box(block(page))).y).toBeGreaterThanOrEqual(
-      teach.y + teach.height,
-    );
+    ]);
   });
 
-  test("puts the photo beside the words on desktop, and above them on a phone", async ({
+  test("takes the full page width, sharing its row with nothing, not even the fishing report", async ({
+    page,
+  }) => {
+    // The doors' list spans the page width, as every section does.
+    const pageWidth = await box(
+      page
+        .getByRole("region", { name: "Fixture who's learning?" })
+        .getByRole("list"),
+    );
+    const heading = await box(block(page).getByRole("heading", { level: 2 }));
+    expect(heading.x).toBeCloseTo(pageWidth.x, 0);
+    expect(heading.width).toBeCloseTo(pageWidth.width, 0);
+
+    // The fixture's fresh report shows on the home page, on a row of its own.
+    const teaching = await box(block(page));
+    const report = await box(
+      page.getByRole("region", { name: "Fixture fishing report" }),
+    );
+    expect(report.y).toBeGreaterThanOrEqual(teaching.y + teaching.height);
+  });
+
+  test("puts the photo on one side and the words on the other on desktop, and stacks them on a phone", async ({
     page,
   }, testInfo) => {
     const photo = await box(block(page).getByRole("img"));
-    const words = await box(block(page).getByText(/^Fixture first sentence/));
+    const shown = await box(words(page));
 
     if (onPhone(testInfo.project.name)) {
-      expect(words.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+      expect(shown.y).toBeGreaterThanOrEqual(photo.y + photo.height);
       await expectNoSidewaysScrolling(page);
     } else {
-      expect(words.x).toBeGreaterThanOrEqual(photo.x + photo.width);
-      expect(words.y).toBeLessThan(photo.y + photo.height);
+      expect(shown.x).toBeGreaterThanOrEqual(photo.x + photo.width);
+      expect(shown.y).toBeLessThan(photo.y + photo.height);
+      // The photo takes about half the page.
+      const heading = await box(block(page).getByRole("heading", { level: 2 }));
+      expect(photo.width / heading.width).toBeGreaterThan(0.4);
+      expect(photo.width / heading.width).toBeLessThan(0.6);
     }
+  });
+
+  test("with no proof lines, shows nothing for them: no heading, no list and no gap", async ({
+    page,
+  }) => {
+    await expect(block(page).getByRole("list")).toHaveCount(0);
+    await expect(block(page).getByRole("heading")).toHaveCount(1);
+    await expectNothingBetween(words(page), aboutLink(page));
   });
 
   test("passes the automated accessibility scan", async ({ page }) => {
     await expectPassesAxe(page, '[aria-labelledby="whos-teaching"]');
+  });
+
+  test.describe("with proof lines", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(`${withProofLinesSite}/`);
+    });
+
+    test("shows them under the words, as text alone, before the link to About us", async ({
+      page,
+    }, testInfo) => {
+      const list = block(page).getByRole("list");
+      await expectProofLines(list);
+      await expectInOrder([words(page), list, aboutLink(page)]);
+      // Beside the photo on desktop, as the words are.
+      const shown = await box(words(page));
+      expect((await box(list)).x).toBeGreaterThanOrEqual(shown.x);
+      if (onPhone(testInfo.project.name)) await expectNoSidewaysScrolling(page);
+    });
+
+    test('"More about us" still links to About us', async ({ page }) => {
+      await expect(aboutLink(page)).toHaveAttribute("href", "/about");
+    });
+
+    test("passes the automated accessibility scan", async ({ page }) => {
+      await expectPassesAxe(page, '[aria-labelledby="whos-teaching"]');
+    });
   });
 });
 
@@ -197,8 +313,50 @@ test.describe("the About us page", () => {
     }
   });
 
+  test("with no proof lines, shows nothing for them: no list and no gap after the story", async ({
+    page,
+  }) => {
+    const title = main(page).getByRole("heading", { level: 1 });
+    const story = title.locator("..");
+    await expect(story.getByRole("list")).toHaveCount(0);
+    await expect(story.getByRole("heading")).toHaveCount(1);
+    await expectNothingBetween(story, instructors(page));
+    await expect(story.locator(":scope > *").last()).toHaveText(
+      "Fixture second paragraph of the school's story.",
+    );
+  });
+
   test("passes the automated accessibility scan", async ({ page }) => {
     await expectPassesAxe(page, "main");
+  });
+
+  test.describe("with proof lines", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(`${withProofLinesSite}/about`);
+    });
+
+    function proofLines(page: Page) {
+      return main(page)
+        .getByRole("list")
+        .filter({ hasText: fixtureProofLines[0] });
+    }
+
+    test("shows the same ones as the home page, under the story and before the instructors", async ({
+      page,
+    }, testInfo) => {
+      await expect(proofLines(page)).toHaveCount(1);
+      await expectProofLines(proofLines(page));
+      await expectInOrder([
+        main(page).getByText("Fixture second paragraph of the school's story."),
+        proofLines(page),
+        instructors(page),
+      ]);
+      if (onPhone(testInfo.project.name)) await expectNoSidewaysScrolling(page);
+    });
+
+    test("passes the automated accessibility scan", async ({ page }) => {
+      await expectPassesAxe(page, "main");
+    });
   });
 });
 

@@ -1,0 +1,4 @@
+# Fixture proof lines for the tests. Not the real site's content.
+# None, as the real content starts. The site with its switches flipped fills
+# some in (see tests/e2e/serve-switches-flipped.ts).
+proofLines: []

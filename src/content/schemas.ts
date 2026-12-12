@@ -599,6 +599,14 @@ export const aboutPageSchema = z.strictObject({
 });
 
 /**
+ * Proof lines: short, plain sentences a parent can check, such as years
+ * teaching on Tampa Bay or a captain's license, shown under "Who's teaching"
+ * on the home page and under the story on About us. With none, nothing shows
+ * for them.
+ */
+export const proofLinesSchema = z.strictObject({ proofLines: lines });
+
+/**
  * The name of other content, such as a subject's file name, checked against
  * the names that exist: an unknown one fails and lists the known ones, so a
  * typo can't point at nothing. `known` is null when the list itself has a

@@ -1,0 +1,19 @@
+# Proof lines: short, plain sentences a parent can check, such as how long
+# the school has taught on Tampa Bay or that an instructor holds a captain's
+# license. They show, in this order, under the words of "Who's teaching" on
+# the home page and under the school's story on About us.
+#
+# Add a line only once the owner confirms it is true today. A claim about a
+# license, insurance or background screening goes here, as a proof line,
+# and only after he confirms it.
+#
+# Each line starts with "- " and is one plain sentence: no links, bold or
+# lists in it. It shows as text alone, with no badge, icon or logo. Put a
+# line in quotes if it has a colon in it. For example:
+#
+#   proofLines:
+#     - We have taught on Tampa Bay since 2015.
+#     - Every instructor holds a US Coast Guard captain's license.
+#
+# With no lines, nothing shows for them: leave it as "proofLines: []".
+proofLines: []

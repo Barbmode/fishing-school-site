@@ -70,9 +70,12 @@ whosLearning:
 whatWeTeach:
   heading: What we teach
 
-# "Who's teaching": a short block about who runs the school.
+# "Who's teaching": a short block about who runs the school, the second
+# section of the page, straight after the doors. Its proof lines, short
+# sentences a parent can check, are in content/proof-lines.yaml.
 #   heading: the line above it.
-#   text: two or three sentences about who runs the school.
+#   text: three or four sentences about who runs the school and what it
+#     believes.
 #   photo: the block's photo, such as the instructors on the water.
 #     description: what the photo shows, read aloud to people who can't see it.
 #     aspectRatio: the photo's shape, width:height, in quotes.
@@ -81,7 +84,7 @@ whatWeTeach:
 #   aboutLink: the words of the link to the About us page.
 whosTeaching:
   heading: Who's teaching
-  text: "[TWO OR THREE SENTENCES ABOUT WHO RUNS THE SCHOOL]"
+  text: "[THREE OR FOUR SENTENCES: WHO RUNS THE SCHOOL AND WHAT IT BELIEVES]"
   photo:
     description: "[INSTRUCTOR NAME] teaching a class on the water"
     aspectRatio: "4:3"
