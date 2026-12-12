@@ -1,8 +1,9 @@
 // Builds the fixture site again with its site settings the other way round,
 // and serves that build, so the browser tests can see the site both ways:
-// email capture switched off, the site shown to search engines, and no
-// school's line. The fixture content switches email capture on, hides the
-// site from search and gives the school a line.
+// email capture switched off, the site shown to search engines, no school's
+// line, and the home page's top photo and door photos filled in. The fixture
+// content switches email capture on, hides the site from search, gives the
+// school a line and leaves those photos to come.
 //
 // Playwright starts this before the main build (see playwright.config.ts).
 // It builds in the project's .next folder, then copies the build to a folder
@@ -13,9 +14,11 @@
 // that report, or may have one dated the day of an earlier run.
 //
 // Usage: CONTENT_DIR=<fixture content> node tests/e2e/serve-switches-flipped.ts <port>
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { parseDocument } from "yaml";
 
+import { audiences } from "../../src/content/schemas.ts";
 import { build, copyBuild, folderForThisRun, serve } from "./build-copies.ts";
 
 const [port] = process.argv.slice(2);
@@ -42,6 +45,31 @@ for (const [from, to] of [
   }
 }
 writeFileSync(settings, flipped);
+
+// The home page's top photo and door photos filled in with the photos in
+// public/photos, whichever they are, so the tests depend on none of the
+// site's own photos in particular. Each slot gets its own while there are
+// enough, as on the site: a browser may show a slot a file it already has
+// for another, whatever size that file is.
+const photos = readdirSync(path.resolve("public/photos"))
+  .filter((name) => /\.(jpe?g|png|webp|avif)$/i.test(name))
+  .sort();
+if (photos.length === 0) {
+  throw new Error("public/photos must hold a photo for the tests to show");
+}
+const homeFile = path.join(content, "home.yaml");
+const home = parseDocument(readFileSync(homeFile, "utf8"));
+const slots = [
+  ["hero"],
+  ...audiences.map((audience) => ["whosLearning", "doors", audience, "photo"]),
+];
+slots.forEach((slot, index) => {
+  if (!home.hasIn(slot)) {
+    throw new Error(`${homeFile} must have ${slot.join(".")} to fill in its photo`);
+  }
+  home.setIn([...slot, "src"], `/photos/${photos[index % photos.length]}`);
+});
+writeFileSync(homeFile, home.toString());
 
 const env = { ...process.env, CONTENT_DIR: content };
 build(env);
