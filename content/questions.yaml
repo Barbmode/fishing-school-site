@@ -30,7 +30,7 @@ allQuestionsLink: See all questions
 #     featured (optional): true to show it on the home page as well. The home
 #       page shows at most 4, in the order they are in this file.
 #     class (optional): the class it is about, by its name in the "subjects"
-#       list in content/classes.yaml, such as fishing or running-a-boat. It
+#       list in content/classes.yaml, such as running-a-boat or fishing. It
 #       shows on that class's page as well. Leave it out for a question about
 #       every class.
 topics:

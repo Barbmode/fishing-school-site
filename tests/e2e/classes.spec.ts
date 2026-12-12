@@ -3,20 +3,20 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // These tests run against the fixture content in tests/fixtures/content,
 // whose subjects are, in content order:
-//   Fishing (adults, kids), Running a boat (adults), Conservation (kids) and
+//   Running a boat (adults), Fishing (adults, kids), Conservation (kids) and
 //   Gear (adults). No subject is for families, so that view is empty.
 const views = [
   {
     path: "/classes",
     label: "Everyone",
     title: "Fixture all classes",
-    subjects: ["Fishing", "Running a boat", "Conservation", "Gear"],
+    subjects: ["Running a boat", "Fishing", "Conservation", "Gear"],
   },
   {
     path: "/classes/adults",
     label: "Adults",
     title: "Fixture classes for adults",
-    subjects: ["Fishing", "Running a boat", "Gear"],
+    subjects: ["Running a boat", "Fishing", "Gear"],
   },
   {
     path: "/classes/families",
@@ -35,8 +35,8 @@ const views = [
 const noClasses = "Fixture line for a group with no classes.";
 
 const subjectPages: Record<string, string> = {
-  Fishing: "/classes/fishing",
   "Running a boat": "/classes/running-a-boat",
+  Fishing: "/classes/fishing",
   Conservation: "/classes/conservation",
   Gear: "/classes/gear",
 };

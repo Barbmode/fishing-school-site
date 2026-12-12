@@ -20,8 +20,8 @@ describe("subjects and class versions", () => {
   test("load in the order the classes list gives, each with its class versions", () => {
     const subjects = contentWith(validFiles).subjects();
 
-    assert.deepEqual(slugs(subjects), ["fishing", "running-a-boat", "gear"]);
-    assert.deepEqual(subjects[1], {
+    assert.deepEqual(slugs(subjects), ["running-a-boat", "fishing", "gear"]);
+    assert.deepEqual(subjects[0], {
       slug: "running-a-boat",
       name: "Running a boat",
       summary: "One line about Running a boat.",
@@ -216,18 +216,18 @@ describe("subjects and class versions", () => {
     const content = contentWith(validFiles);
 
     assert.deepEqual(slugs(content.subjects("everyone")), [
-      "fishing",
       "running-a-boat",
+      "fishing",
       "gear",
     ]);
     assert.deepEqual(slugs(content.subjects("adults")), [
-      "fishing",
       "running-a-boat",
+      "fishing",
       "gear",
     ]);
     assert.deepEqual(slugs(content.subjects("families")), [
-      "fishing",
       "running-a-boat",
+      "fishing",
     ]);
     assert.deepEqual(slugs(content.subjects("kids")), ["fishing"]);
   });
@@ -416,7 +416,7 @@ describe("subjects and class versions", () => {
 
       assert.throws(() => content.subjects(), {
         message:
-          /classes\.yaml: "subjects\.1" must be written in small letters, numbers and hyphens, like "running-a-boat"\./,
+          /classes\.yaml: "subjects\.0" must be written in small letters, numbers and hyphens, like "running-a-boat"\./,
       });
     });
 
@@ -471,7 +471,7 @@ describe("subjects and class versions", () => {
 describe("the classes list", () => {
   test("has a label and a title for each of its views", () => {
     assert.deepEqual(contentWith(validFiles).classesPage(), {
-      subjects: ["fishing", "running-a-boat", "gear"],
+      subjects: ["running-a-boat", "fishing", "gear"],
       views: {
         everyone: { label: "Everyone", title: "All our classes" },
         adults: { label: "Adults", title: "Classes for adults" },

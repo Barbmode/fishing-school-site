@@ -25,10 +25,11 @@ export const laterNow = "3000-01-01T00:06:00-05:00";
 export const laterSite = `http://localhost:${laterPort}`;
 
 /**
- * The site with its two switches the other way round: a build of a copy of
- * the fixture content with email capture switched off and the site shown to
- * search engines, and only those changed (see serve-switches-flipped.ts).
- * The fixture content switches email capture on and hides the site.
+ * The site with its site settings the other way round: a build of a copy of
+ * the fixture content with email capture switched off, the site shown to
+ * search engines and the school's line left out, and only those changed
+ * (see serve-switches-flipped.ts). The fixture content switches email
+ * capture on, hides the site and gives the school a line.
  */
 export const switchesFlippedPort = 3102;
 const switchesFlippedSite = `http://localhost:${switchesFlippedPort}`;
@@ -38,6 +39,9 @@ export const emailCaptureOffSite = switchesFlippedSite;
 
 /** The site shown to search engines: the site with its switches flipped. */
 export const shownToSearchSite = switchesFlippedSite;
+
+/** The site with no school's line: the site with its switches flipped. */
+export const noSchoolLineSite = switchesFlippedSite;
 
 /**
  * The site's own address, which every build of the fixture site is given in
