@@ -60,7 +60,7 @@ export function EmailCaptureForm({
             // with this: nothing after it worked, the address after it failed.
             defaultValue={outcome.email}
             aria-describedby={describedBy}
-            className="min-h-touch min-w-0 grow rounded-button border border-ink bg-ground px-snug"
+            className="min-h-touch min-w-flush grow rounded-button border border-ink bg-ground px-snug"
           />
           <button type="submit" className={`justify-center ${outlineButton}`}>
             Email me new dates

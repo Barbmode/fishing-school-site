@@ -193,7 +193,9 @@ test("puts the subjects one under another on a phone, with no sideways scrolling
   expect(new Set(tops).size).toBe(tops.length);
 
   const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
