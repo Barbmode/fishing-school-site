@@ -18,9 +18,9 @@
 
   /*
    * Screen sizes. Styles are written for phones first; `desktop:` adds to them.
-   * Photo `sizes` in the pages repeat this breakpoint and the page width, and
-   * the header's browser tests (tests/e2e/site-shell.spec.ts) its width in
-   * pixels; change them together.
+   * Photo `sizes` in the pages repeat this breakpoint, the page width and the
+   * gutter, and the header's browser tests (tests/e2e/site-shell.spec.ts) its
+   * width in pixels; change them together.
    */
   --breakpoint-desktop: 60rem;
 

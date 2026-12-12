@@ -22,7 +22,7 @@ const schoolDescription =
 /** Each page's own title, which the school's name follows, and its description. */
 const expected: Record<string, { title: string; description: string }> = {
   "/": {
-    title: "Learn to fish and run a boat on Tampa Bay",
+    title: "Learn to run a boat and fish Tampa Bay",
     description: schoolDescription,
   },
   "/classes": { title: "Fixture all classes", description: schoolDescription },

@@ -8,15 +8,26 @@ import { content } from "@/content";
 import { pages } from "@/navigation";
 
 export function SiteFooter() {
-  const { schoolName, area, phone, email, merchandiseLine } =
+  const { schoolName, schoolLine, area, phone, email, merchandiseLine } =
     content.siteSettings();
 
   return (
     <footer className="border-t border-rule bg-band-tint">
       <div className="mx-auto grid max-w-page gap-gutter px-gutter py-section desktop:grid-cols-3 desktop:gap-section">
         <div className="flex flex-col gap-tight">
-          <p className="font-bold">
-            <ContentText value={schoolName} />
+          <p>
+            <span className="font-bold">
+              <ContentText value={schoolName} />
+            </span>
+            {schoolLine && (
+              <>
+                {" "}
+                {/* Moves whole to the next line when it doesn't fit beside the name. */}
+                <span className="inline-block">
+                  <ContentText value={schoolLine} />
+                </span>
+              </>
+            )}
           </p>
           <p>
             <ContentText value={area} />

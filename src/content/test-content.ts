@@ -9,7 +9,7 @@ import { createContent } from "./index.ts";
 
 export const validSettings = `
 schoolName: "[SCHOOL NAME]"
-description: Fishing and boating classes on Tampa Bay.
+description: Classes in running a boat and fishing on Tampa Bay.
 area: Tampa Bay, Florida
 phone: "(813) 555-0100"
 email: "[EMAIL]"
@@ -34,7 +34,7 @@ whosTeaching:
     description: An instructor showing a student a knot
     aspectRatio: "3:2"
   aboutLink: More about us
-headline: Learn to fish and run a boat on Tampa Bay
+headline: Learn to run a boat and fish Tampa Bay
 supportingLine: Classes for adults, families and kids, taught by [SCHOOL NAME].
 whosLearning:
   heading: Who's learning?
@@ -42,13 +42,22 @@ whosLearning:
     adults:
       title: Just me
       description: Classes for grown-ups learning on their own.
+      photo:
+        description: A student reeling in a fish
+        aspectRatio: "4:5"
     families:
       title: My family
       description: Classes you take together.
+      photo:
+        description: A family holding up their catch
+        aspectRatio: "4:5"
     kids:
       title: My kid
       description: Camps where kids learn with other kids.
       ageRange: "[AGES]"
+      photo:
+        description: A kid holding a fishing rod
+        aspectRatio: "4:5"
 whatWeTeach:
   heading: What we teach
 pickADate:
@@ -56,13 +65,15 @@ pickADate:
   text: See every class we have coming up, and sign up.
 hero:
   description: Students casting from a dock at sunrise
-  aspectRatio: "4:3"
+  aspectRatio:
+    phone: "4:3"
+    desktop: "5:2"
 `;
 
 export const validClasses = `
 subjects:
-  - fishing
   - running-a-boat
+  - fishing
   - gear
 views:
   everyone:

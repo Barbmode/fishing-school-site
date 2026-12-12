@@ -146,7 +146,7 @@ describe("questions", () => {
 
     assert.throws(() => content.questions(), {
       message:
-        /questions\.yaml: "topics\.0\.questions\.0\.class" is "fishin", which is not in the "subjects" list in content\/classes\.yaml\. It must be one of: fishing, running-a-boat, gear\./,
+        /questions\.yaml: "topics\.0\.questions\.0\.class" is "fishin", which is not in the "subjects" list in content\/classes\.yaml\. It must be one of: running-a-boat, fishing, gear\./,
     });
   });
 

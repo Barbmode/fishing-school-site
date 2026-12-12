@@ -3,12 +3,16 @@
 # Placeholders are highlighted on preview links and must all be filled before launch.
 
 # The school's name, as it should appear on the site.
-schoolName: "[SCHOOL NAME]"
+schoolName: Tampa Bay Fishing School
+
+# The school's line: a few words that go with its name, shown beside it in
+# the footer. Leave it out, or leave it empty, to show the name alone.
+schoolLine: Learn. Catch. Teach.
 
 # One line about the school, shown in search results and link previews for
 # the home page, and for any page with no line of its own (see "Titles and
 # link previews" in the README).
-description: Fishing and boating classes on Tampa Bay for adults, families and kids.
+description: Tampa Bay Fishing School teaches adults, families and kids to run a boat and fish Tampa Bay.
 
 # Where the school teaches, shown in the footer.
 area: Tampa Bay, Florida

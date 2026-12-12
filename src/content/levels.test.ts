@@ -167,7 +167,7 @@ describe("the level a class counts toward", () => {
     assert.deepEqual(content.subject("gear")?.level, { placeholder: "[LEVEL]" });
     assert.deepEqual(
       content.levels()[0].classes.map(({ slug }) => slug),
-      ["fishing", "running-a-boat"],
+      ["running-a-boat", "fishing"],
     );
     assert.doesNotThrow(() => content.validate());
   });

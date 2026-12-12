@@ -105,6 +105,7 @@ export {
   type OneOrSeveral,
   type Notice,
   type Photo,
+  type PhotoWithTwoShapes,
   type PoliciesPage,
   type Question,
   type Questions,
@@ -517,7 +518,7 @@ export function createContent({ dir, publicDir }: ContentOptions) {
   };
 }
 
-/** "fishing, running-a-boat or gear". */
+/** "running-a-boat, fishing or gear". */
 function orList(words: readonly string[]) {
   return words.length < 2
     ? words.join("")

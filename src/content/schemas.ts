@@ -10,6 +10,18 @@ import { isPlaceholder } from "./placeholders.ts";
 
 const text = z.string().trim().min(1, "is empty");
 
+/**
+ * Text that can be left out, or left empty, for none: with nothing after
+ * its colon, or with nothing but spaces between its quotes.
+ */
+const optionalText = z.preprocess(
+  (value) =>
+    value === null || (typeof value === "string" && value.trim() === "")
+      ? undefined
+      : value,
+  text.optional(),
+);
+
 const urlOrPlaceholder = text.refine(
   (value) => isPlaceholder(value) || /^https:\/\/\S+$/.test(value),
   'must be a web address starting with "https://", or a placeholder such as [SIGN-UP URL]',
@@ -57,6 +69,26 @@ export type SchemaContext = {
   photoExists: (src: string) => boolean;
 };
 
+/**
+ * A photo slot's shape on each screen size, such as wide and short on
+ * desktop and taller on a phone. Written as one shape, like every other slot,
+ * it says how to write two.
+ */
+const phoneAndDesktopShapes = z.preprocess(
+  (value, context) => {
+    if (typeof value === "string") {
+      context.addIssue({
+        code: "custom",
+        input: value,
+        message:
+          'must give a shape for a phone and one for desktop, each on its own line under it, such as phone: "4:3" and desktop: "5:2"',
+      });
+    }
+    return value;
+  },
+  z.strictObject({ phone: aspectRatio, desktop: aspectRatio }),
+);
+
 /** A photo slot. With no `src` yet, the page shows a labelled panel instead. */
 const photo = ({ photoExists }: SchemaContext) =>
   z.strictObject({
@@ -74,6 +106,10 @@ const photo = ({ photoExists }: SchemaContext) =>
       })
       .optional(),
   });
+
+/** A photo slot with one shape for a phone and another for desktop. */
+const photoWithTwoShapes = (context: SchemaContext) =>
+  photo(context).extend({ aspectRatio: phoneAndDesktopShapes });
 
 /**
  * How a class's file names an instructor: their id in content/instructors.yaml,
@@ -114,6 +150,11 @@ function flagRepeats(
 
 export const siteSettingsSchema = z.strictObject({
   schoolName: text,
+  /**
+   * The school's line, a few words that go with its name, shown beside it
+   * in the footer. Left out, or left empty, the name shows alone.
+   */
+  schoolLine: optionalText,
   description: text,
   area: text,
   phone,
@@ -133,7 +174,8 @@ export const classesViews = ["everyone", ...audiences] as const;
 export type ClassesView = (typeof classesViews)[number];
 
 /** A door on the home page, leading to one audience's view of the classes list. */
-const door = z.strictObject({ title: text, description: text });
+const door = (context: SchemaContext) =>
+  z.strictObject({ title: text, description: text, photo: photo(context) });
 
 /**
  * The kids' ages, shown as "Ages <range>". A bare number such as 12 counts as
@@ -153,15 +195,16 @@ export const homePageSchema = (context: SchemaContext) =>
     whosLearning: z.strictObject({
       heading: text,
       doors: z.strictObject({
-        adults: door,
-        families: door,
-        kids: z.strictObject({ ...door.shape, ageRange }),
+        adults: door(context),
+        families: door(context),
+        kids: z.strictObject({ ...door(context).shape, ageRange }),
       }),
     }),
     whatWeTeach: z.strictObject({ heading: text }),
     /** Near the end of the page: one line, then the "See all dates" button. */
     pickADate: z.strictObject({ heading: text, text }),
-    hero: photo(context),
+    /** The wide photo at the top of the page. */
+    hero: photoWithTwoShapes(context),
     whosTeaching: z.strictObject({
       heading: text,
       text,
@@ -459,7 +502,7 @@ export const subjectSchema = (context: SchemaContext) =>
      * The subject to suggest taking next, by its name in the subjects list.
      * Left out, or left empty, there is no suggestion.
      */
-    takeNext: z.preprocess((value) => value ?? undefined, text.optional()),
+    takeNext: optionalText,
   });
 
 /** What one group's way of taking a class is called, and who it is for. */
@@ -789,6 +832,7 @@ export type NotFoundPage = z.infer<typeof notFoundPageSchema>;
 export type Notice = NonNullable<z.infer<typeof noticeSchema>>;
 export type HomePage = z.infer<ReturnType<typeof homePageSchema>>;
 export type Photo = z.infer<ReturnType<typeof photo>>;
+export type PhotoWithTwoShapes = z.infer<ReturnType<typeof photoWithTwoShapes>>;
 export type ClassesPage = z.infer<typeof classesPageSchema>;
 export type ClassPage = z.infer<typeof classPageSchema>;
 export type ClassVersion = z.infer<typeof classVersion>;

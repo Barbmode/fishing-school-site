@@ -1,7 +1,8 @@
 # Fishing school site
 
-Website for a Tampa Bay fishing and boating school. The business name, domain
-and brand are not chosen yet, so the site uses placeholders for now.
+Website for Tampa Bay Fishing School, which teaches adults, families and kids
+to run a boat and fish Tampa Bay. Its domain and brand are not chosen yet, and
+facts not decided yet are placeholders for now.
 
 Class sign-up, payments and waivers do not live here. They run on a separate
 sign-up platform, and this site links out to it.
@@ -63,8 +64,10 @@ one while four are, take `featured` off another.
 
 **Swap a photo.** Photo slots are spread across the content files: each has
 a `description` and an `aspectRatio`, so searching `content/` for
-`aspectRatio` finds them all. The home page's big photo is `hero` in
-`content/home.yaml`; a subject's photo, in `content/subjects/`, shows on its
+`aspectRatio` finds them all. The wide photo across the top of the home page
+is `hero` in `content/home.yaml`; each of the home page's three doors (Just
+me, My family, My kid) has its own `photo` there too, under
+`whosLearning.doors`; a subject's photo, in `content/subjects/`, shows on its
 class page and the home page's tiles. Put the new photo in `public/photos/`,
 named in small letters, numbers and hyphens and ending `.jpg`, `.jpeg`,
 `.png`, `.webp` or `.avif`, such as `boat-at-dawn.jpg`. A phone's HEIC photo
@@ -74,26 +77,40 @@ new photo shows. Keep its `aspectRatio`: the page trims the photo to that
 shape, so the subject should be near the middle. Delete the old photo's
 file if no other slot uses it.
 
+**Change a photo's shape.** A slot's `aspectRatio` is its shape, width to
+height, written in quotes like `"4:5"`: `"4:5"` is upright, `"1:1"` square
+and `"3:2"` wide. Change it in content to try another shape; the photo is
+trimmed to it, keeping its middle. The doors' photos start upright, `"4:5"`:
+above each door's name on a computer, and small beside it on a phone. The
+home page's top photo has two shapes, one for each screen size, on their own
+lines under `aspectRatio`: `phone`, taller, such as `"4:3"`, and `desktop`,
+wide and short, such as `"5:2"`. Every other slot has one shape for both.
+
 ### Where each kind of content lives
 
-- `content/site.yaml`: facts used across the site (school name, description,
-  area, phone, email, sign-up link, merchandise line, search and email
-  sign-up switches). The phone number needs its area code so the footer and
-  the contact page can offer "Call" and "Text" links. `emailCapture` switches
+- `content/site.yaml`: facts used across the site (school name and line,
+  description, area, phone, email, sign-up link, merchandise line, search and
+  email sign-up switches). The school's line, `schoolLine`, is a few words
+  that go with its name, such as "Learn. Catch. Teach.", shown beside the name
+  in the footer; leave it out, or leave it empty, to show the name alone. The
+  phone number needs its area code so the footer and the contact page can
+  offer "Call" and "Text" links. `emailCapture` switches
   the "Email me new dates" form on (see **Email sign-ups** below), and
   `hideFromSearch` keeps the site out of search engines until launch (see
   **Titles and link previews** below).
-- `content/home.yaml`: the home page headline, supporting line and hero
-  photo; the "Who's learning?" doors (Just me, My family, My kid, with the
-  kids' age range); the "What we teach" heading; the "Who's teaching"
+- `content/home.yaml`: the wide photo across the top of the home page
+  (`hero`, with a shape for a phone and one for desktop), the headline and
+  the line under it; the "Who's learning?" doors (Just me, My family, My
+  kid, each with its photo, and the kids' age range); the "What we teach"
+  heading; the "Who's teaching"
   block (its heading, two or three sentences, photo and the words of its
   link to About us); and "Pick a date", near the end of the page (its
   heading and one line, above the "See all dates" button).
 - `content/classes.yaml`: the classes list's words for each of its four
   views (everyone, adults, families, kids), and the `subjects` list, which
   sets the order subjects appear in across the site.
-- `content/subjects/<name>.yaml`: one file per subject (fishing, running a
-  boat, conservation, gear): its name, one line, photo and class versions.
+- `content/subjects/<name>.yaml`: one file per subject (running a boat,
+  fishing, conservation, gear): its name, one line, photo and class versions.
   The file name is the subject's web address (`content/subjects/fishing.yaml`
   is `/classes/fishing`), and it must be in the `subjects` list in
   `content/classes.yaml`. Each class version (a way to take the class) has:
@@ -223,7 +240,7 @@ Each file explains its own fields in comments at the top.
 ### Across all content
 
 **Placeholders.** A fact that is not decided yet is written in square
-brackets and capitals, such as `[PHONE]` or `[SCHOOL NAME]`. It needs at
+brackets and capitals, such as `[PHONE]` or `[EMAIL]`. It needs at
 least one capital letter: a number in brackets, such as `[8]`, is no
 placeholder, so nothing highlights it or stops the launch for it. Write a
 number not decided yet as words, such as `[GROUP SIZE]`. Placeholders
@@ -257,9 +274,13 @@ instructors, and the link to About us on each class page (counting that
 class's instructors). Adding an instructor needs no other change.
 
 **Photos.** A photo slot has a `description` (what the photo shows, read
-aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`.
-Put the photo file in `public/photos` and set `src: /photos/<file>`. Until
-there is a photo, leave `src` out and a labelled "Photo to come" panel shows.
+aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`,
+except the home page's top photo, which has one for a phone and one for
+desktop (see **Change a photo's shape** above). Put the photo file in
+`public/photos` and set `src: /photos/<file>`. Until there is a photo, leave
+`src` out and a labelled "Photo to come" panel shows. The site loads a
+smaller copy of each photo, sized for the screen and the slot, and the
+home page's top photo first.
 
 **Dates.** Dates in content are days on Tampa Bay. A notice shows until
 midnight at the end of its `showUntil` day there, whatever time zone the
@@ -331,8 +352,9 @@ classes list and the home page's subject tiles, not the menu.
 
 **Titles and link previews.** Each page's title, in the browser tab, search
 results and link previews, is its own title followed by the school's name,
-such as "Fishing | [SCHOOL NAME]". Its description, the line under the title
-in search results and link previews, is the line the page already has:
+such as "Fishing | Tampa Bay Fishing School". Its description, the line
+under the title in search results and link previews, is the line the page
+already has:
 
 - the home page and the questions page: the school's `description` in
   `content/site.yaml`, which is also every other page's while it has none;
@@ -383,11 +405,13 @@ use only those tokens, so the brand can be swapped in there later.
 - One fixture fishing report is dated the day the browser tests run, so the
   home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
   build, and it isn't committed. The other is dated long ago.
-- The fixture content switches email sign-ups on and hides the site from
-  search. A third test server serves a separate build of a copy of it with
-  both switches flipped, email sign-ups off and the site shown to search
-  engines (`tests/e2e/serve-switches-flipped.ts`), built before the main
-  build.
+- The fixture content switches email sign-ups on, hides the site from
+  search, gives the school a line and leaves every photo to come. A third
+  test server serves a separate build of a copy of it with both switches
+  flipped, email sign-ups off and the site shown to search engines, the
+  school's line left out, and the home page's top photo and door photos
+  filled in with photos from `public/photos`
+  (`tests/e2e/serve-switches-flipped.ts`), built before the main build.
   Sign-ups go to a stub that keeps what it is sent
   (`tests/e2e/stub-signup-destination.ts`); most of the form's tests stub
   the handler in the browser instead.
@@ -459,8 +483,8 @@ For when the business has its own accounts:
 - [ ] Create a new Netlify project under the business account from this repo.
 - [ ] Remove the `ignore` line from `netlify.toml` so production deploys run.
 - [ ] Add the custom domain in Netlify.
-- [ ] Replace every placeholder (name, phone, email, analytics) with the
-      business's own, until `npm run launch:check` passes.
+- [ ] Replace every placeholder (phone, email, sign-up links, analytics)
+      with the business's own, until `npm run launch:check` passes.
 - [ ] If the site should take email sign-ups: set `EMAIL_SIGNUP_URL` in the
       new Netlify project, then switch `emailCapture` on (see
       **Email sign-ups**).

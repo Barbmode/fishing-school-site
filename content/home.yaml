@@ -2,19 +2,25 @@
 # Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
 
 # The big line at the top of the page.
-headline: Learn to fish and run a boat on Tampa Bay
+headline: Learn to run a boat and fish Tampa Bay
 
 # One line under the headline.
-supportingLine: Hands-on fishing and boating classes for adults, families and kids, taught by [SCHOOL NAME].
+supportingLine: Hands-on classes for adults, families and kids.
 
-# The large photo at the top of the page.
+# The wide photo across the top of the page, above the headline.
 #   description: what the photo shows, read aloud to people who can't see it.
-#   aspectRatio: the photo's shape, width:height, in quotes.
+#   aspectRatio: the photo's two shapes, width:height, each in quotes. The
+#     page trims the photo to the shape for the screen it is on, keeping its
+#     middle.
+#     phone: its shape on a phone, taller, such as "4:3".
+#     desktop: its shape on a computer, wide and short, such as "5:2".
 #   src: the photo file in the public/photos folder, e.g. /photos/hero.jpg.
 #        Leave it out until there is a photo; a labelled panel shows instead.
 hero:
   description: Two people at the wheel of a small boat in a Tampa Bay marina
-  aspectRatio: "4:3"
+  aspectRatio:
+    phone: "4:3"
+    desktop: "5:2"
   src: /photos/boat-in-marina.jpg
 
 # "Who's learning?": three doors, each leading to the classes for one group.
@@ -25,19 +31,38 @@ hero:
 #     description: one line under the name.
 #     ageRange: kids only. The ages the kids' camps take, such as 8 to 12.
 #       The page shows it as "Ages 8 to 12".
+#     photo: the door's photo, above its name on a computer and small beside
+#       it on a phone.
+#       description: what the photo shows, read aloud to people who can't see it.
+#       aspectRatio: the photo's shape, width:height, in quotes, such as
+#         "4:5" for upright. The page trims the photo to it, keeping its middle.
+#       src: the photo file in the public/photos folder, e.g. /photos/kids.jpg.
+#            Leave it out until there is a photo; a labelled panel shows instead.
 whosLearning:
   heading: Who's learning?
   doors:
     adults:
       title: Just me
       description: Classes for adults learning on their own.
+      photo:
+        description: A woman on a boat holding a fishing rod bent by a fish, out on open water
+        aspectRatio: "4:5"
+        src: /photos/rod-bent.jpg
     families:
       title: My family
       description: Classes you and your kids take together.
+      photo:
+        description: A woman and a smiling boy in a life jacket holding up a small shark they caught on a boat
+        aspectRatio: "4:5"
+        src: /photos/woman-and-boy-with-shark.jpg
     kids:
       title: My kid
       description: Camps where kids learn with other kids.
       ageRange: "[AGE RANGE]"
+      photo:
+        description: A smiling boy in a life jacket holding his fishing rod, with a man beside him and a small fish on the line
+        aspectRatio: "4:5"
+        src: /photos/man-and-boy-with-fish.jpg
 
 # "What we teach": the subjects, each with its photo, name and one line.
 # The subjects themselves are in the content/subjects folder, and their order

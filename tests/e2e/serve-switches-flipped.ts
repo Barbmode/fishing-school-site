@@ -1,7 +1,9 @@
-// Builds the fixture site again with its two switches the other way round,
+// Builds the fixture site again with its site settings the other way round,
 // and serves that build, so the browser tests can see the site both ways:
-// email capture switched off, and the site shown to search engines. The
-// fixture content switches email capture on and hides the site from search.
+// email capture switched off, the site shown to search engines, no school's
+// line, and the home page's top photo and door photos filled in. The fixture
+// content switches email capture on, hides the site from search, gives the
+// school a line and leaves those photos to come.
 //
 // Playwright starts this before the main build (see playwright.config.ts).
 // It builds in the project's .next folder, then copies the build to a folder
@@ -12,9 +14,11 @@
 // that report, or may have one dated the day of an earlier run.
 //
 // Usage: CONTENT_DIR=<fixture content> node tests/e2e/serve-switches-flipped.ts <port>
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { parseDocument } from "yaml";
 
+import { audiences } from "../../src/content/schemas.ts";
 import { build, copyBuild, folderForThisRun, serve } from "./build-copies.ts";
 
 const [port] = process.argv.slice(2);
@@ -23,8 +27,8 @@ if (!fixtureContent) throw new Error("CONTENT_DIR must be the fixture content");
 
 const copy = folderForThisRun("switches-flipped");
 
-// A copy of the fixture content, with both switches flipped. The server
-// reads it too, as the live site reads its content.
+// A copy of the fixture content, with both switches flipped and the school's
+// line left out. The server reads it too, as the live site reads its content.
 const content = path.join(copy, "content");
 cpSync(path.resolve(fixtureContent), content, { recursive: true });
 const settings = path.join(content, "site.yaml");
@@ -32,14 +36,40 @@ let flipped = readFileSync(settings, "utf8");
 for (const [from, to] of [
   ["emailCapture: true", "emailCapture: false"],
   ["hideFromSearch: true", "hideFromSearch: false"],
+  ["schoolLine: Fixture school line", ""],
 ]) {
   const before = flipped;
   flipped = flipped.replace(new RegExp(`^${from}$`, "m"), to);
   if (flipped === before) {
-    throw new Error(`${settings} must say "${from}" to be flipped`);
+    throw new Error(`${settings} must say "${from}" to be changed`);
   }
 }
 writeFileSync(settings, flipped);
+
+// The home page's top photo and door photos filled in with the photos in
+// public/photos, whichever they are, so the tests depend on none of the
+// site's own photos in particular. Each slot gets its own while there are
+// enough, as on the site: a browser may show a slot a file it already has
+// for another, whatever size that file is.
+const photos = readdirSync(path.resolve("public/photos"))
+  .filter((name) => /\.(jpe?g|png|webp|avif)$/i.test(name))
+  .sort();
+if (photos.length === 0) {
+  throw new Error("public/photos must hold a photo for the tests to show");
+}
+const homeFile = path.join(content, "home.yaml");
+const home = parseDocument(readFileSync(homeFile, "utf8"));
+const slots = [
+  ["hero"],
+  ...audiences.map((audience) => ["whosLearning", "doors", audience, "photo"]),
+];
+slots.forEach((slot, index) => {
+  if (!home.hasIn(slot)) {
+    throw new Error(`${homeFile} must have ${slot.join(".")} to fill in its photo`);
+  }
+  home.setIn([...slot, "src"], `/photos/${photos[index % photos.length]}`);
+});
+writeFileSync(homeFile, home.toString());
 
 const env = { ...process.env, CONTENT_DIR: content };
 build(env);
