@@ -64,8 +64,10 @@ one while four are, take `featured` off another.
 
 **Swap a photo.** Photo slots are spread across the content files: each has
 a `description` and an `aspectRatio`, so searching `content/` for
-`aspectRatio` finds them all. The home page's big photo is `hero` in
-`content/home.yaml`; a subject's photo, in `content/subjects/`, shows on its
+`aspectRatio` finds them all. The wide photo across the top of the home page
+is `hero` in `content/home.yaml`; each of the home page's three doors (Just
+me, My family, My kid) has its own `photo` there too, under
+`whosLearning.doors`; a subject's photo, in `content/subjects/`, shows on its
 class page and the home page's tiles. Put the new photo in `public/photos/`,
 named in small letters, numbers and hyphens and ending `.jpg`, `.jpeg`,
 `.png`, `.webp` or `.avif`, such as `boat-at-dawn.jpg`. A phone's HEIC photo
@@ -74,6 +76,15 @@ has to be saved as JPEG first. Set the slot's `src` to its address, such as
 new photo shows. Keep its `aspectRatio`: the page trims the photo to that
 shape, so the subject should be near the middle. Delete the old photo's
 file if no other slot uses it.
+
+**Change a photo's shape.** A slot's `aspectRatio` is its shape, width to
+height, written in quotes like `"4:5"`: `"4:5"` is upright, `"1:1"` square
+and `"3:2"` wide. Change it in content to try another shape; the photo is
+trimmed to it, keeping its middle. The doors' photos start upright, `"4:5"`:
+above each door's name on a computer, and small beside it on a phone. The
+home page's top photo has two shapes, one for each screen size, on their own
+lines under `aspectRatio`: `phone`, taller, such as `"4:3"`, and `desktop`,
+wide and short, such as `"5:2"`. Every other slot has one shape for both.
 
 ### Where each kind of content lives
 
@@ -87,9 +98,11 @@ file if no other slot uses it.
   the "Email me new dates" form on (see **Email sign-ups** below), and
   `hideFromSearch` keeps the site out of search engines until launch (see
   **Titles and link previews** below).
-- `content/home.yaml`: the home page headline, supporting line and hero
-  photo; the "Who's learning?" doors (Just me, My family, My kid, with the
-  kids' age range); the "What we teach" heading; the "Who's teaching"
+- `content/home.yaml`: the wide photo across the top of the home page
+  (`hero`, with a shape for a phone and one for desktop), the headline and
+  the line under it; the "Who's learning?" doors (Just me, My family, My
+  kid, each with its photo, and the kids' age range); the "What we teach"
+  heading; the "Who's teaching"
   block (its heading, two or three sentences, photo and the words of its
   link to About us); and "Pick a date", near the end of the page (its
   heading and one line, above the "See all dates" button).
@@ -261,9 +274,13 @@ instructors, and the link to About us on each class page (counting that
 class's instructors). Adding an instructor needs no other change.
 
 **Photos.** A photo slot has a `description` (what the photo shows, read
-aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`.
-Put the photo file in `public/photos` and set `src: /photos/<file>`. Until
-there is a photo, leave `src` out and a labelled "Photo to come" panel shows.
+aloud to people who can't see it) and an `aspectRatio` such as `"4:3"`,
+except the home page's top photo, which has one for a phone and one for
+desktop (see **Change a photo's shape** above). Put the photo file in
+`public/photos` and set `src: /photos/<file>`. Until there is a photo, leave
+`src` out and a labelled "Photo to come" panel shows. The site loads a
+smaller copy of each photo, sized for the screen and the slot, and the
+home page's top photo first.
 
 **Dates.** Dates in content are days on Tampa Bay. A notice shows until
 midnight at the end of its `showUntil` day there, whatever time zone the
@@ -389,9 +406,11 @@ use only those tokens, so the brand can be swapped in there later.
   home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
   build, and it isn't committed. The other is dated long ago.
 - The fixture content switches email sign-ups on, hides the site from
-  search and gives the school a line. A third test server serves a separate
-  build of a copy of it with both switches flipped, email sign-ups off and
-  the site shown to search engines, and the school's line left out
+  search, gives the school a line and leaves every photo to come. A third
+  test server serves a separate build of a copy of it with both switches
+  flipped, email sign-ups off and the site shown to search engines, the
+  school's line left out, and the home page's top photo and door photos
+  filled in with photos from `public/photos`
   (`tests/e2e/serve-switches-flipped.ts`), built before the main build.
   Sign-ups go to a stub that keeps what it is sent
   (`tests/e2e/stub-signup-destination.ts`); most of the form's tests stub

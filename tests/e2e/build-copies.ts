@@ -46,6 +46,8 @@ export function copyBuild(folder: string) {
     path.join(folder, "node_modules"),
     "dir",
   );
+  // The photos, which `next start` serves from the folder it is given.
+  symlinkSync(path.join(project, "public"), path.join(folder, "public"), "dir");
 }
 
 /**

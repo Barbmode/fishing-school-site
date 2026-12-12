@@ -3,20 +3,31 @@ headline: Learn to run a boat and fish Tampa Bay
 supportingLine: Fixture supporting line for classes of up to [GROUP SIZE] students.
 hero:
   description: Fixture photo of a fishing class at [LOCATION 1]
-  aspectRatio: "3:2"
+  aspectRatio:
+    phone: "3:2"
+    desktop: "3:1"
 whosLearning:
   heading: Fixture who's learning?
   doors:
     adults:
       title: Just me
       description: Fixture line for the adults' door.
+      photo:
+        description: Fixture photo for the adults' door
+        aspectRatio: "3:4"
     families:
       title: My family
       description: Fixture line for the families' door.
+      photo:
+        description: Fixture photo for the families' door
+        aspectRatio: "3:4"
     kids:
       title: My kid
       description: Fixture line for the kids' door.
       ageRange: 7 to 12
+      photo:
+        description: Fixture photo for the kids' door
+        aspectRatio: "3:4"
 whatWeTeach:
   heading: Fixture what we teach
 whosTeaching:

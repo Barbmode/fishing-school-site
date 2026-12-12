@@ -27,15 +27,16 @@ export default function Home() {
 
   return (
     <>
+      {/* One wide photo across the page, then the headline and its line under it. */}
       <section
         aria-labelledby="headline"
-        className="mx-auto grid max-w-page gap-section px-gutter py-section desktop:grid-cols-2 desktop:items-center"
+        className="mx-auto flex max-w-page flex-col gap-gutter px-gutter py-section"
       >
         <PhotoSlot
           photo={hero}
-          // Half the page width on desktop, full width on a phone. Keep in
-          // step with --breakpoint-desktop and --container-page in globals.css.
-          sizes="(min-width: 60rem) 36rem, 100vw"
+          // The page width, less a gutter each side. Keep in step with
+          // --container-page and --spacing-gutter in globals.css.
+          sizes="(min-width: 72rem) 69.5rem, calc(100vw - 2.5rem)"
           preload
         />
         <div className="max-w-measure">
