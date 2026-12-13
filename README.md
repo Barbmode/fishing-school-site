@@ -73,13 +73,23 @@ under the words of "Who's teaching" on the home page and under the story on
 About us. To take one down, delete its line; with none left, write
 `proofLines: []` and nothing shows for them.
 
+**Give a level its mark.** A level shows its number in a circle until it
+has a mark picture, such as a badge. Put the picture in
+`public/photos/marks/`, named as under "Swap a photo", ideally square with a
+see-through background (a `.png`). In `content/levels.yaml`, add `mark` to
+that level with its address, such as `mark: /photos/marks/level-1.png`, as
+the comments there say. It shows in place of the number on the home page
+and the levels page. It is only seen, not read aloud: the level's name says
+which level it is. To go back to the number, take the `mark` line out.
+
 **Swap a photo.** Photo slots are spread across the content files: each has
 a `description` and an `aspectRatio`, so searching `content/` for
 `aspectRatio` finds them all. The wide photo across the top of the home page
 is `hero` in `content/home.yaml`; each of the home page's three doors (Just
 me, My family, My kid) has its own `photo` there too, under
 `whosLearning.doors`; a subject's photo, in `content/subjects/`, shows on its
-class page and the home page's tiles. Put the new photo in `public/photos/`,
+class page and in the home page's "What we teach", large for the first
+subject and small for the others. Put the new photo in `public/photos/`,
 named in small letters, numbers and hyphens and ending `.jpg`, `.jpeg`,
 `.png`, `.webp` or `.avif`, such as `boat-at-dawn.jpg`. A phone's HEIC photo
 has to be saved as JPEG first. Set the slot's `src` to its address, such as
@@ -117,11 +127,13 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
   or four sentences about who runs the school and what it believes, photo
   and the words of its link to About us; its proof lines are in
   `content/proof-lines.yaml`); the "What we teach" heading; and "Pick a
-  date", near the end of the page (its heading and one line, above the "See
-  all dates" button).
+  date", the heading and one line at the top of the box that closes the
+  page, above the "See all dates" button (see **The home page** below).
 - `content/classes.yaml`: the classes list's words for each of its four
   views (everyone, adults, families, kids), and the `subjects` list, which
-  sets the order subjects appear in across the site.
+  sets the order subjects appear in across the site. The first in the list
+  leads the home page's "What we teach": moving another to the top makes it
+  the large one.
 - `content/subjects/<name>.yaml`: one file per subject (running a boat,
   fishing, conservation, gear): its name, one line, photo and class versions.
   The file name is the subject's web address (`content/subjects/fishing.yaml`
@@ -198,8 +210,12 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
     that class page too. A name that isn't in the list fails the build, and
     the message lists the names that are.
 - `content/levels.yaml`: the levels, in order. Each has a `number` (1, 2, 3
-  and so on, in order; the build fails if they skip or repeat), a `name` and
-  `canDoAfter`, what a student can do after it. The file also has the words
+  and so on, in order; the build fails if they skip or repeat), a `name`,
+  `canDoAfter`, what a student can do after it, and, if it has one, a `mark`
+  picture (see **Give a level its mark** above). The home page and the
+  levels page show each level's mark, or its number in a circle, in order,
+  joined by a line: in a row on a computer, down the side on a phone. A
+  `mark` that isn't a file in `public/photos` fails the build. The file also has the words
   that go with them: the levels page's (`/levels`) title, intro and the
   words above each level's classes; the home page's Levels heading, intro and
   link words; and the class pages' "Counts toward" line and its link words.
@@ -212,9 +228,9 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
   has it and its website elsewhere); there is no map on the page itself.
   While any of an address is a placeholder, that place has no maps link yet.
   The file also has the words that go with the places: the page's title,
-  intro, parking label and maps link words; the home page's "Where we meet"
-  heading, map or photo slot and link words; and the class pages' "Where it
-  meets" heading and link words.
+  intro, parking label and maps link words, and the class pages' "Where it
+  meets" heading and link words. The home page has no "Where we meet"
+  section; the footer and each class page link to the page.
 - `content/fishing-reports/<name>.md`: one Markdown file per fishing report.
   Its name is its web address (`/fishing-reports/<name>`), in small letters,
   numbers and hyphens. Between two `---` lines at its top it has a `date`
@@ -226,17 +242,19 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
 - `content/fishing-reports.yaml`: the words that go with the reports: the
   fishing reports page's (`/fishing-reports`) title, intro, what it says
   while there are none, and the back link on each report's page; and the
-  home page's heading and link words. Its `home.showForDays` (45) is how many
-  days after its date the newest report shows on the home page, on a row of
-  its own after Levels. After that the home page leaves the section out, so
-  an old report never looks like the latest. The site checks this each
+  home page's heading and link words. The home page shows up to the three
+  newest reports as photo cards, after Levels, the newest largest with its
+  first lines. Its `home.showForDays` (45) is how many days after its date
+  the newest report keeps them showing; the others show beside it however
+  old, each with its date. After that the home page leaves the section out,
+  so an old report never looks like the latest. The site checks this each
   midnight, Tampa Bay time, with no new deploy.
 - `content/contact.yaml`: the contact page (`/contact`): its title, intro and
   the headings over the phone number and the email address. The number and
   address themselves are in `content/site.yaml`, so the footer shows the
-  same ones. Once the number is real the page has "Call" and "Text" buttons,
-  which open the visitor's phone or messages app; until then it shows the
-  placeholder.
+  same ones, and so does the box that closes the home page. Once the number
+  is real the page has "Call" and "Text" buttons, which open the visitor's
+  phone or messages app; until then it shows the placeholder.
 - `content/policies.yaml` and `content/policies/<name>.md`: the policies
   page (`/policies`, "Waiver and policies" in the footer). `policies.yaml` has
   the page's title and intro. The policies are three Markdown files,
@@ -259,6 +277,35 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
   the build. Leave the file with no fields in it when there is no notice.
 
 Each file explains its own fields in comments at the top.
+
+### The home page
+
+From top to bottom:
+
+1. The wide photo, the headline and its line, then the "Who's learning?"
+   doors and the "See all dates" link (`content/home.yaml`).
+2. "Who's teaching", with its proof lines (`content/home.yaml`,
+   `content/proof-lines.yaml`).
+3. "What we teach": the first subject in the `subjects` list in
+   `content/classes.yaml` leads, with a large photo, its name and line,
+   taking about half the row on a computer; the others sit beside it as
+   rows, each a small photo with its name and line. On a phone the lead
+   comes first, then the rows. Each links to its class page.
+4. Levels: each level's mark, or its number in a circle, in order, joined
+   by a line, with its name and what a student can do after it
+   (`content/levels.yaml`).
+5. Fishing reports: up to the three newest as photo cards, the newest
+   largest, while the newest is recent (`content/fishing-reports.yaml`).
+   Left out otherwise.
+6. The closing section: the featured questions (`content/questions.yaml`)
+   on one side and, beside them on a computer or after them on a phone, a
+   box with "Pick a date" (`content/home.yaml`), the "See all dates" button,
+   the "Email me new dates" form while it is switched on
+   (`content/email-capture.yaml`), and "Text or call" with the school's
+   phone number (`content/site.yaml`).
+
+"Pick a date" and "Where we meet" are not sections of their own. The Where
+we meet page is unchanged, linked from the footer and each class page.
 
 ### Across all content
 
@@ -326,7 +373,7 @@ content files again but can't check photo files, which the host serves
 separately. Photos are checked by the build, and by `npm run content:check`
 and `npm run launch:check`.
 
-**Email sign-ups.** Beside "Pick a date" at the end of the home page, a
+**Email sign-ups.** Under "Pick a date", in the box at the end of the home page, a
 visitor who finds no date that works can leave an email address, and
 nothing else, to hear when new classes open. It is switched off until
 `emailCapture` is `true` in `content/site.yaml`; while it is off, nothing of
@@ -371,7 +418,7 @@ so: take another one out, or make it `"phone"`.
 
 A page is added to `pages` when it is built, so the menu and footer never
 link to "page not found". Each subject's class page is reached from the
-classes list and the home page's subject tiles, not the menu.
+classes list and the home page's "What we teach", not the menu.
 
 **Titles and link previews.** Each page's title, in the browser tab, search
 results and link previews, is its own title followed by the school's name,
@@ -427,14 +474,18 @@ use only those tokens, so the brand can be swapped in there later.
   date, such as the notice, changes on the live site without a new build.
 - One fixture fishing report is dated the day the browser tests run, so the
   home page shows it; `tests/e2e/write-fresh-report.ts` writes it before the
-  build, and it isn't committed. The other is dated long ago.
+  build, and it isn't committed. The other three are dated long ago, so the
+  home page shows three of the four.
 - The fixture content switches email sign-ups on, hides the site from
   search, gives the school a line, leaves every photo to come and has no
-  proof lines. A third test server serves a separate build of a copy of it
-  with both switches flipped, email sign-ups off and the site shown to
-  search engines, the school's line left out, the home page's top photo and
-  door photos filled in with photos from `public/photos`, and the proof
-  lines in `tests/e2e/proof-lines.ts` added
+  proof lines and no level marks. A third test server serves a separate
+  build of a copy of it with both switches flipped, email sign-ups off and
+  the site shown to search engines, the school's line left out, the home
+  page's top photo, door photos and subjects' photos filled in with photos
+  from `public/photos`, the proof lines in `tests/e2e/proof-lines.ts` added,
+  and the changes in `tests/e2e/switches-flipped-content.ts`: the subjects
+  in another order, a level's mark picture, and one fishing report, dated
+  the day the tests run, in place of the four
   (`tests/e2e/serve-switches-flipped.ts`), built before the main build.
   Sign-ups go to a stub that keeps what it is sent
   (`tests/e2e/stub-signup-destination.ts`); most of the form's tests stub

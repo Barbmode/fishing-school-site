@@ -265,12 +265,6 @@ title: Where we meet
 intro: Classes meet at these places.
 parkingLabel: Parking
 mapLink: Open in maps
-home:
-  heading: Where we meet
-  photo:
-    description: A map of the places where classes meet
-    aspectRatio: "3:2"
-  link: Directions and parking
 classPage:
   heading: Where it meets
   link: Directions and parking

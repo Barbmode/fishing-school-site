@@ -3,6 +3,16 @@
 
 import { freshReport } from "./fresh-report";
 
+/**
+ * The pages of the fixture fishing reports dated long ago, which are
+ * committed with the fixture content, unlike the fresh report.
+ */
+export function committedReportRoutes() {
+  return ["fixture-old-report", "fixture-older-report", "fixture-oldest-report"].map(
+    (slug) => `/fishing-reports/${slug}`,
+  );
+}
+
 /** Every page's address: one for each kind of page, each subject and each fishing report. */
 export const everyRoute = [
   "/",
@@ -19,7 +29,7 @@ export const everyRoute = [
   "/levels",
   "/where-we-meet",
   "/fishing-reports",
-  "/fishing-reports/fixture-old-report",
+  ...committedReportRoutes(),
   `/fishing-reports/${freshReport.slug}`,
   "/contact",
   "/policies",

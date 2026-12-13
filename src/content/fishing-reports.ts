@@ -112,15 +112,23 @@ function readReport(
   };
 }
 
+/** How many reports the home page shows at most. */
+export const homeReportLimit = 3;
+
 /**
- * The newest report, if the home page shows it at a moment: until it is
- * more than `showForDays` days old on Tampa Bay's calendar. Otherwise null,
- * so an old report is never shown as the latest.
+ * The reports the home page shows at a moment, newest first: up to the
+ * three newest, while the newest is no more than `showForDays` days old on
+ * Tampa Bay's calendar. The others show beside it, however old, each with
+ * its date. Once the newest is too old, none, so an old report is never
+ * shown as the latest.
  */
-export function fishingReportShowing<Report extends { date: string }>(
-  newest: Report | null,
+export function fishingReportsShowing<Report extends { date: string }>(
+  newestFirst: readonly Report[],
   moment: Date,
   showForDays: number,
-): Report | null {
-  return newest && daysOld(newest.date, moment) <= showForDays ? newest : null;
+): Report[] {
+  const [newest] = newestFirst;
+  return newest && daysOld(newest.date, moment) <= showForDays
+    ? newestFirst.slice(0, homeReportLimit)
+    : [];
 }

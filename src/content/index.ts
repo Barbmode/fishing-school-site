@@ -65,8 +65,9 @@ import {
 export { longDate, schoolDate, startOfNextSchoolDay } from "./dates.ts";
 export { ContentError, type ContentProblem } from "./errors.ts";
 export {
-  fishingReportShowing,
+  fishingReportsShowing,
   fishingReportSummary,
+  homeReportLimit,
   type FishingReport,
   type FishingReportSummary,
 } from "./fishing-reports.ts";
@@ -213,12 +214,12 @@ export function createContent({ dir, publicDir }: ContentOptions) {
 
   /** The levels in order, and the words that go with them. */
   function loadLevels() {
-    return load("levels.yaml", levelsSchema);
+    return load("levels.yaml", levelsSchema(context));
   }
 
   /** The places where classes meet, in order, and the words that go with them. */
   function loadLocations() {
-    return load("locations.yaml", locationsSchema(context));
+    return load("locations.yaml", locationsSchema);
   }
 
   /**
@@ -365,7 +366,7 @@ export function createContent({ dir, publicDir }: ContentOptions) {
     },
     /** The levels in order, each with the classes that count toward it. */
     levels: () => levelsWithClasses(loadLevels().levels, loadSubjects()),
-    /** The words that go with the places on Where we meet, the home page and class pages. */
+    /** The words that go with the places on Where we meet and class pages. */
     locationsPage: (): LocationsPage => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { locations, ...words } = loadLocations();

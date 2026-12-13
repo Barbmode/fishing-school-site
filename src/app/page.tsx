@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 
-import { CommonQuestions } from "@/components/common-questions";
+import { ClosingSection } from "@/components/closing-section";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
 import { DoorList } from "@/components/door-list";
-import { FishingReportTeaser } from "@/components/fishing-report-teaser";
 import { LevelsSection } from "@/components/levels-section";
 import { textLink } from "@/components/link-styles";
+import { NewestFishingReports } from "@/components/newest-fishing-reports";
 import { PhotoSlot } from "@/components/photo-slot";
-import { PickADate } from "@/components/pick-a-date";
-import { SubjectTiles } from "@/components/subject-tiles";
-import { WhereWeMeetSection } from "@/components/where-we-meet-section";
+import { WhatWeTeach } from "@/components/what-we-teach";
 import { WhosTeaching } from "@/components/whos-teaching";
 import { content } from "@/content";
 import { pageMetadata } from "@/page-metadata";
@@ -20,9 +18,13 @@ export function generateMetadata(): Metadata {
   return pageMetadata({ title: content.homePage().headline, href: "/" });
 }
 
+/**
+ * The home page: the top (its photo, headline and doors), then Who's
+ * teaching, What we teach, Levels, the newest fishing reports while they
+ * are recent, and the closing section.
+ */
 export default function Home() {
-  const { headline, supportingLine, hero, whosLearning, whatWeTeach } =
-    content.homePage();
+  const { headline, supportingLine, hero, whosLearning } = content.homePage();
   const { signUpUrl } = content.siteSettings();
 
   return (
@@ -69,24 +71,13 @@ export default function Home() {
 
       <WhosTeaching />
 
-      <section aria-labelledby="what-we-teach" className="bg-band-tint">
-        <div className="mx-auto max-w-page px-gutter py-section">
-          <h2 id="what-we-teach" className="mb-stack text-heading font-bold">
-            <ContentText value={whatWeTeach.heading} />
-          </h2>
-          <SubjectTiles subjects={content.subjects()} headingLevel={3} />
-        </div>
-      </section>
+      <WhatWeTeach />
 
       <LevelsSection />
 
-      <FishingReportTeaser />
+      <NewestFishingReports />
 
-      <WhereWeMeetSection />
-
-      <CommonQuestions />
-
-      <PickADate />
+      <ClosingSection />
     </>
   );
 }

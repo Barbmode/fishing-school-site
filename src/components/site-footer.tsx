@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
 import { textLink } from "@/components/link-styles";
-import { PhoneLinks } from "@/components/phone-links";
+import { TextOrCall } from "@/components/text-or-call";
 import { content } from "@/content";
 import { pages } from "@/navigation";
 
@@ -35,14 +35,7 @@ export function SiteFooter() {
         </div>
 
         <address className="flex flex-col gap-tight not-italic">
-          <p>
-            Text or call <ContentText value={phone.display} />
-          </p>
-          <PhoneLinks
-            phone={phone}
-            className="flex gap-gutter"
-            linkClassName={textLink}
-          />
+          <TextOrCall phone={phone} />
           <p>
             <ContentLink
               value={email}

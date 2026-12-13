@@ -4,7 +4,7 @@ The school's owner keeps the site current by asking you to change it. He isn't t
 
 ## What you change
 
-You change the site's **content**: the files in `content/` and the photos in `public/photos/`. That covers the notice, fishing reports, questions and answers, photos, proof lines, and the words on every page. "How content works" in `README.md` says where each kind of content lives and how to post a notice, post a fishing report, add a question, add a proof line and swap a photo.
+You change the site's **content**: the files in `content/` and the photos in `public/photos/`. That covers the notice, fishing reports, questions and answers, photos, the levels' mark pictures, proof lines, and the words on every page. "How content works" in `README.md` says where each kind of content lives and how to post a notice, post a fishing report, add a question, add a proof line, give a level its mark and swap a photo.
 
 Every fact on the site comes from the owner. A fact he hasn't given stays a placeholder, such as `[PRICE]`.
 
