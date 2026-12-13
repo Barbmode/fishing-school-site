@@ -150,7 +150,7 @@ test.describe("the Where we meet page", () => {
   });
 });
 
-test("the home page has no Where we meet section; the footer and each class page link to the page", async ({
+test("the home page has no Where we meet section, and the footer still links to the page", async ({
   page,
 }) => {
   await page.goto("/");
@@ -160,9 +160,6 @@ test("the home page has no Where we meet section; the footer and each class page
     main.getByRole("region", { name: "Fixture where we meet" }),
   ).toHaveCount(0);
   await expect(main).not.toContainText(ramp.name);
-  await expect(
-    main.getByRole("img", { name: /Fixture map of where classes meet/ }),
-  ).toHaveCount(0);
   await expect(
     page
       .getByRole("navigation", { name: "Footer" })

@@ -47,7 +47,10 @@ export function EmailCaptureForm({
         <label htmlFor={fieldId} className="font-bold">
           {label}
         </label>
-        {/* The field above the button: the box it sits in is narrow at every size. */}
+        {/*
+         * The field above the button: the box it sits in, at the end of the
+         * home page, is narrow beside the questions on desktop.
+         */}
         <div className="flex flex-col gap-snug">
           <input
             id={fieldId}

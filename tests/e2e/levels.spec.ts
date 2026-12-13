@@ -71,8 +71,8 @@ function mark(level: Locator, number: number) {
 }
 
 /**
- * Fails unless the number shows on its own in a circle larger than the
- * smallest thing to tap (44 pixels), as it was before there were marks.
+ * Fails unless the number shows on its own in a circle clearly larger than
+ * the 44 pixels across it was before there were marks.
  */
 async function expectNumberInCircle(level: Locator, number: number) {
   const circle = numberInCircle(level, number);

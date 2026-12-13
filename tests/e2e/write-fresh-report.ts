@@ -6,18 +6,12 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { schoolDate } from "../../src/content/dates.ts";
-import { freshReport, freshReportFile } from "./fresh-report.ts";
-
-// The moment the tests began (see tests/e2e/servers.ts), so the tests know
-// the date this writes.
-const began = process.env.E2E_BEFORE_BUILD;
-const date = schoolDate(began ? new Date(began) : new Date());
+import { freshReport, freshReportDate, freshReportFile } from "./fresh-report.ts";
 
 writeFileSync(
   path.join(
     import.meta.dirname,
     `../fixtures/content/fishing-reports/${freshReport.slug}.md`,
   ),
-  freshReportFile(date),
+  freshReportFile(freshReportDate()),
 );

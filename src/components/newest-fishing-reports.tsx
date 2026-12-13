@@ -26,13 +26,13 @@ export function NewestFishingReports() {
   // Read outside the cache, so the reports as written are part of the
   // cache's key. Otherwise `next dev` would keep showing them as they were
   // before an edit, until the next midnight.
-  const newest = content
+  const newestFirst = content
     .fishingReports()
     .slice(0, homeReportLimit)
     .map(fishingReportSummary);
   return (
     <ReportsToday
-      newest={newest}
+      newestFirst={newestFirst}
       words={content.fishingReportsPage().home}
     />
   );
@@ -40,7 +40,7 @@ export function NewestFishingReports() {
 
 type ReportsTodayProps = {
   /** The newest reports, newest first. */
-  newest: FishingReportSummary[];
+  newestFirst: FishingReportSummary[];
   words: FishingReportsPage["home"];
 };
 
@@ -49,13 +49,13 @@ type ReportsTodayProps = {
  * Bay. The page is built again when the next day starts there, so reports
  * that have grown too old leave the home page then, with no new deploy.
  */
-async function ReportsToday({ newest, words }: ReportsTodayProps) {
+async function ReportsToday({ newestFirst, words }: ReportsTodayProps) {
   "use cache";
   // The time the page is built or rebuilt.
   const now = new Date();
   cacheLife(untilNextSchoolDay(now));
 
-  const reports = fishingReportsShowing(newest, now, words.showForDays);
+  const reports = fishingReportsShowing(newestFirst, now, words.showForDays);
   if (reports.length === 0) return null;
 
   return (

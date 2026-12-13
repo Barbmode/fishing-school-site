@@ -26,10 +26,13 @@ import {
 import path from "node:path";
 import { parseDocument } from "yaml";
 
-import { schoolDate } from "../../src/content/dates.ts";
 import { audiences } from "../../src/content/schemas.ts";
 import { build, copyBuild, folderForThisRun, serve } from "./build-copies.ts";
-import { freshReport, freshReportFile } from "./fresh-report.ts";
+import {
+  freshReport,
+  freshReportDate,
+  freshReportFile,
+} from "./fresh-report.ts";
 import { fixtureProofLines } from "./proof-lines.ts";
 import {
   levelWithMark,
@@ -127,10 +130,9 @@ const reports = path.join(content, "fishing-reports");
 for (const name of readdirSync(reports)) {
   if (!name.startsWith(".")) rmSync(path.join(reports, name));
 }
-const began = process.env.E2E_BEFORE_BUILD;
 writeFileSync(
   path.join(reports, `${freshReport.slug}.md`),
-  freshReportFile(schoolDate(began ? new Date(began) : new Date()), nextPhoto()),
+  freshReportFile(freshReportDate(), nextPhoto()),
 );
 
 // The proof lines filled in, where the fixture content has none.

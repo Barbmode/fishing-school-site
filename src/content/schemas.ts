@@ -14,13 +14,18 @@ const text = z.string().trim().min(1, "is empty");
  * Text that can be left out, or left empty, for none: with nothing after
  * its colon, or with nothing but spaces between its quotes.
  */
-const optionalText = z.preprocess(
-  (value) =>
-    value === null || (typeof value === "string" && value.trim() === "")
-      ? undefined
-      : value,
-  text.optional(),
-);
+/** A field that is optional, and has no value when it is left empty. */
+function emptyMeansNone<Schema extends z.ZodType>(schema: Schema) {
+  return z.preprocess(
+    (value) =>
+      value === null || (typeof value === "string" && value.trim() === "")
+        ? undefined
+        : value,
+    schema.optional(),
+  );
+}
+
+const optionalText = emptyMeansNone(text);
 
 const urlOrPlaceholder = text.refine(
   (value) => isPlaceholder(value) || /^https:\/\/\S+$/.test(value),
@@ -709,15 +714,11 @@ const level = (context: SchemaContext) =>
       .refine(Number.isInteger, "must be a whole number, such as 1"),
     name: text,
     canDoAfter: text,
-    mark: z.preprocess(
-      (value) =>
-        value === null || (typeof value === "string" && value.trim() === "")
-          ? undefined
-          : value,
+    mark: emptyMeansNone(
       pictureFile(context, {
         what: "picture",
         example: "/photos/marks/level-1.png",
-      }).optional(),
+      }),
     ),
   });
 
