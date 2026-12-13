@@ -31,6 +31,12 @@ classPage:
 #     A class's file names its level by this number.
 #   name: the level's name.
 #   canDoAfter: what a student can do after this level.
+#   mark: the level's mark picture, such as a badge, if it has one: a file
+#     in the public/photos folder, e.g. /photos/marks/level-1.png, ideally
+#     square with a see-through background. It shows in place of the
+#     level's number on the home page and the levels page. It is only seen,
+#     not read aloud: the level's name says which level it is. Leave it out
+#     and the level's number shows in a circle instead.
 # Not decided yet: how many levels, their names and what each one means.
 levels:
   - number: 1

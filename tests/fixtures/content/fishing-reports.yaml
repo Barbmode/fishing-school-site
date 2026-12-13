@@ -1,6 +1,8 @@
 # Fixture words for the fishing reports, for the tests. Not the real site's content.
-# The reports are in the fishing-reports folder: one dated long ago, and one
-# dated the day the tests run, which tests/e2e/write-fresh-report.ts writes.
+# The reports are in the fishing-reports folder: three dated long ago, a
+# week apart, and one dated the day the tests run, which
+# tests/e2e/write-fresh-report.ts writes. The home page shows the three
+# newest of the four.
 title: Fixture fishing reports
 intro: Fixture line about the fishing reports.
 noReports: Fixture line for when there are no reports.

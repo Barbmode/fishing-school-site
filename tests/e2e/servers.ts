@@ -27,11 +27,14 @@ export const laterSite = `http://localhost:${laterPort}`;
 /**
  * The site with its site settings the other way round: a build of a copy of
  * the fixture content with email capture switched off, the site shown to
- * search engines, the school's line left out, the home page's top photo and
- * door photos filled in and proof lines added, and only those changed (see
- * serve-switches-flipped.ts). The fixture content switches email capture on,
- * hides the site, gives the school a line, leaves those photos to come and
- * has no proof lines.
+ * search engines, the school's line left out, the home page's top photo,
+ * door photos and subjects' photos filled in, proof lines added, the
+ * subjects in another order, a level's mark picture and one fishing report
+ * in place of the fixture's four, and only those changed (see
+ * serve-switches-flipped.ts and switches-flipped-content.ts). The fixture
+ * content switches email capture on, hides the site, gives the school a
+ * line, leaves those photos to come, has no proof lines and no mark
+ * pictures, and has four reports.
  */
 export const switchesFlippedPort = 3102;
 const switchesFlippedSite = `http://localhost:${switchesFlippedPort}`;
@@ -56,6 +59,26 @@ export const withHomePhotosSite = switchesFlippedSite;
  * flipped. The fixture content has none.
  */
 export const withProofLinesSite = switchesFlippedSite;
+
+/**
+ * The site with each subject's photo filled in, and the subjects in another
+ * order, so another subject leads "What we teach" (see
+ * switches-flipped-content.ts): the site with its switches flipped.
+ */
+export const reorderedSubjectsSite = switchesFlippedSite;
+
+/**
+ * The site with a mark picture for one level (see
+ * switches-flipped-content.ts): the site with its switches flipped. The
+ * fixture content has none.
+ */
+export const withLevelMarkSite = switchesFlippedSite;
+
+/**
+ * The site with one fishing report, the fresh one, with its photo: the site
+ * with its switches flipped. The fixture content has four.
+ */
+export const oneReportSite = switchesFlippedSite;
 
 /**
  * The site's own address, which every build of the fixture site is given in

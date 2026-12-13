@@ -33,7 +33,7 @@ merchandiseLine: Merchandise can be added to your order when you sign up for a c
 # (see "Handover checklist" in the README). Previews stay hidden either way.
 hideFromSearch: true
 
-# Show the "Email me new dates" form beside "Pick a date" on the home page
+# Show the "Email me new dates" form under "Pick a date" on the home page
 # (true or false). While it is false, nothing of it is on the site and no
 # email address is taken. Before switching it on, set EMAIL_SIGNUP_URL on
 # Netlify (see the README), or every sign-up fails. Its words are in

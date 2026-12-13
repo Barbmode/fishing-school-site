@@ -150,66 +150,21 @@ test.describe("the Where we meet page", () => {
   });
 });
 
-test.describe("the home page's Where we meet section", () => {
-  function section(page: Page) {
-    return page.getByRole("region", { name: "Fixture where we meet" });
-  }
+test("the home page has no Where we meet section, and the footer still links to the page", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
 
-  function map(page: Page) {
-    return section(page).getByRole("img", {
-      name: "Photo to come: Fixture map of where classes meet",
-    });
-  }
-
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-  });
-
-  test("shows a map or photo slot, the places' names in order and a link to directions and parking", async ({
-    page,
-  }) => {
-    await expect(map(page)).toBeVisible();
-    await expect(section(page).getByRole("listitem")).toHaveText([
-      ramp.name,
-      park.name,
-    ]);
-
-    const link = section(page).getByRole("link", {
-      name: "Fixture directions and parking",
-    });
-    await expect(link).toHaveAttribute("href", "/where-we-meet");
-    await link.click();
-    await expect(page).toHaveURL("/where-we-meet");
-  });
-
-  test('comes after "Levels"', async ({ page }) => {
-    const levels = await box(
-      page.getByRole("region", { name: "Fixture levels", exact: true }),
-    );
-    expect((await box(section(page))).y).toBeGreaterThanOrEqual(
-      levels.y + levels.height,
-    );
-  });
-
-  test("puts the map beside the places on desktop, and above them on a phone", async ({
-    page,
-  }, testInfo) => {
-    const photo = await box(map(page));
-    const names = await box(section(page).getByRole("list"));
-
-    if (onPhone(testInfo.project.name)) {
-      expect(names.y).toBeGreaterThanOrEqual(photo.y + photo.height);
-      await expectNoSidewaysScrolling(page);
-    } else {
-      expect(names.x).toBeGreaterThanOrEqual(photo.x + photo.width);
-      expect(names.y).toBeLessThan(photo.y + photo.height);
-      expect(names.y + names.height).toBeGreaterThan(photo.y);
-    }
-  });
-
-  test("passes the automated accessibility scan", async ({ page }) => {
-    await expectPassesAxe(page, '[aria-labelledby="where-we-meet"]');
-  });
+  await expect(
+    main.getByRole("region", { name: "Fixture where we meet" }),
+  ).toHaveCount(0);
+  await expect(main).not.toContainText(ramp.name);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Footer" })
+      .getByRole("link", { name: "Where we meet" }),
+  ).toHaveAttribute("href", "/where-we-meet");
 });
 
 const classPages = [

@@ -7,7 +7,7 @@ import {
 } from "@playwright/test";
 
 import { freshReport } from "./fresh-report";
-import { everyRoute, unknownRoute } from "./routes";
+import { committedReportRoutes, everyRoute, unknownRoute } from "./routes";
 import { shownToSearchSite, siteAddress } from "./servers";
 
 // These tests run against the fixture content in tests/fixtures/content,
@@ -72,6 +72,14 @@ const expected: Record<string, { title: string; description: string }> = {
     title: "Fixture old report",
     description:
       "Fixture first lines of the old report, with [FISH] in them. Fixture next line of the same paragraph.",
+  },
+  "/fishing-reports/fixture-older-report": {
+    title: "Fixture older report",
+    description: "Fixture first lines of the older report.",
+  },
+  "/fishing-reports/fixture-oldest-report": {
+    title: "Fixture oldest report",
+    description: "Fixture first lines of the oldest report.",
   },
   [`/fishing-reports/${freshReport.slug}`]: {
     title: freshReport.headline,
@@ -221,10 +229,10 @@ test.describe("while the site settings hide the site from search", () => {
 });
 
 test.describe("once the site settings show the site to search engines", () => {
-  // That build may not have the fixture report dated today, or may have one
-  // from an earlier run; see serve-switches-flipped.ts. So it is left out.
-  const freshRoute = `/fishing-reports/${freshReport.slug}`;
-  const routes = everyRoute.filter((route) => route !== freshRoute);
+  // That build has one fishing report, the fresh one, and none of the
+  // reports dated long ago; see serve-switches-flipped.ts.
+  const committed = committedReportRoutes();
+  const routes = everyRoute.filter((route) => !committed.includes(route));
 
   for (const route of routes) {
     test(`${route} may be listed`, async ({ page }) => {
@@ -249,8 +257,6 @@ test.describe("once the site settings show the site to search engines", () => {
   test("the sitemap lists every page the same way", async ({ request }) => {
     const listed = await sitemapAddresses(request, shownToSearchSite);
 
-    expect(
-      listed.filter((address) => address !== inFull(freshRoute)).toSorted(),
-    ).toEqual(routes.map(inFull).toSorted());
+    expect(listed.toSorted()).toEqual(routes.map(inFull).toSorted());
   });
 });

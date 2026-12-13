@@ -3,14 +3,18 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { longDate, schoolDate } from "../../src/content/dates.ts";
 import { freshReport } from "./fresh-report";
-import { beforeBuild, laterSite } from "./servers";
+import { beforeBuild, laterSite, oneReportSite } from "./servers";
 
 // These tests run against the fixture content in tests/fixtures/content:
 //   fishing-reports: the fresh report, dated the day the tests run (see
-//     tests/e2e/fresh-report.ts), and the old report, dated 15 January 2000,
-//     whose text has a placeholder, headings, a link, a list and a quote.
-//   fishing-reports.yaml: the home page shows the newest report for 45 days.
-// The later server's clock reads the year 3000, when both are far too old.
+//     tests/e2e/fresh-report.ts); the old report, dated 15 January 2000,
+//     whose text has a placeholder, headings, a link, a list and a quote;
+//     and the older and oldest reports, a week and two weeks before it.
+//   fishing-reports.yaml: the home page shows reports while the newest is
+//     no more than 45 days old.
+// The later server's clock reads the year 3000, when all are far too old.
+// Some run against a build of it with only the fresh report, with its photo
+// (see tests/e2e/serve-switches-flipped.ts).
 
 const fresh = {
   ...freshReport,
@@ -24,6 +28,25 @@ const old = {
   firstLines:
     "Fixture first lines of the old report, with [FISH] in them. Fixture next line of the same paragraph.",
 };
+const older = {
+  slug: "fixture-older-report",
+  headline: "Fixture older report",
+  photo: "Fixture photo for the older report",
+  date: "2000-01-08",
+  firstLines: "Fixture first lines of the older report.",
+};
+const oldest = {
+  slug: "fixture-oldest-report",
+  headline: "Fixture oldest report",
+  photo: "Fixture photo for the oldest report",
+  date: "2000-01-01",
+  firstLines: "Fixture first lines of the oldest report.",
+};
+
+/** Every fixture report, newest first. */
+const everyReport = [fresh, old, older, oldest];
+
+type Report = (typeof everyReport)[number];
 
 const onPhone = (projectName: string) => projectName === "phone";
 
@@ -76,10 +99,7 @@ async function expectPassesAxe(page: Page, selector: string) {
  * Fails unless a listed report shows its photo slot beside its date,
  * headline (linking to its page) and first lines.
  */
-async function expectSummary(
-  summary: Locator,
-  report: typeof fresh | typeof old,
-) {
+async function expectSummary(summary: Locator, report: Report) {
   const photo = summary.getByRole("img", {
     name: `Photo to come: ${report.photo}`,
   });
@@ -125,10 +145,9 @@ test.describe("the fishing reports page", () => {
     );
     const title = main(page).getByRole("heading", { level: 1 });
     await expect(title).toHaveText("Fixture fishing reports");
-    await expect(main(page).getByRole("heading", { level: 2 })).toHaveText([
-      fresh.headline,
-      old.headline,
-    ]);
+    await expect(main(page).getByRole("heading", { level: 2 })).toHaveText(
+      everyReport.map(({ headline }) => headline),
+    );
 
     await expectInOrder([
       title,
@@ -140,8 +159,9 @@ test.describe("the fishing reports page", () => {
   test("shows each report's photo beside its date, headline and first lines, and only its first lines", async ({
     page,
   }, testInfo) => {
-    await expectSummary(summaries(page).nth(0), fresh);
-    await expectSummary(summaries(page).nth(1), old);
+    for (const [index, report] of everyReport.entries()) {
+      await expectSummary(summaries(page).nth(index), report);
+    }
     await expect(main(page)).not.toContainText(fresh.more);
     await expect(main(page)).not.toContainText(
       "Fixture heading in the old report",
@@ -286,16 +306,18 @@ function teaser(page: Page) {
   return page.getByRole("region", { name: "Fixture fishing report" });
 }
 
-function whosTeaching(page: Page) {
-  return page.getByRole("region", { name: "Fixture who's teaching" });
+/** The section's photo cards, newest first. */
+function cards(page: Page) {
+  return teaser(page).getByRole("listitem");
 }
 
 function levels(page: Page) {
   return page.getByRole("region", { name: "Fixture levels", exact: true });
 }
 
-function whereWeMeet(page: Page) {
-  return page.getByRole("region", { name: "Fixture where we meet" });
+/** The section that closes the home page: the common questions, and the box beside them. */
+function closingSection(page: Page) {
+  return page.getByRole("region", { name: "Fixture common questions" });
 }
 
 /** A section's heading, which is as wide as the section's column. */
@@ -303,18 +325,45 @@ function headingOf(section: Locator) {
   return section.getByRole("heading", { level: 2 });
 }
 
-test.describe("the home page's fishing report, while the newest report is recent", () => {
+/**
+ * Fails unless a card shows the report's photo, its date, and its headline
+ * linking to its page, in that order.
+ */
+async function expectCard(card: Locator, report: Report, photoName: string) {
+  const photo = card.getByRole("img", { name: photoName, exact: true });
+  const date = card.locator("time");
+  const headline = card.getByRole("link", { name: report.headline });
+
+  await expect(photo).toBeVisible();
+  await expect(date).toHaveText(longDate(report.date));
+  await expect(date).toHaveAttribute("datetime", report.date);
+  await expect(headline).toHaveAttribute(
+    "href",
+    `/fishing-reports/${report.slug}`,
+  );
+  await expectInOrder([photo, date, headline]);
+}
+
+test.describe("the home page's fishing reports, while the newest report is recent", () => {
+  /** The three newest reports, which the cards show. */
+  const shown = everyReport.slice(0, 3);
+
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });
 
-  test("shows the newest report's photo, date, headline and first lines, and a link to every report", async ({
+  test("shows the three newest reports as photo cards, newest first, and a link to every report", async ({
     page,
   }) => {
     await expect(headingOf(teaser(page))).toHaveText("Fixture fishing report");
-    await expectSummary(teaser(page), fresh);
-    await expect(teaser(page)).not.toContainText(fresh.more);
-    await expect(teaser(page)).not.toContainText(old.headline);
+    await expect(teaser(page).getByRole("heading", { level: 3 })).toHaveText(
+      shown.map(({ headline }) => headline),
+    );
+    await expect(cards(page)).toHaveCount(shown.length);
+    for (const [index, report] of shown.entries()) {
+      await expectCard(cards(page).nth(index), report, `Photo to come: ${report.photo}`);
+    }
+    await expect(teaser(page)).not.toContainText(oldest.headline);
 
     const link = teaser(page).getByRole("link", {
       name: "Fixture see every fishing report",
@@ -324,27 +373,130 @@ test.describe("the home page's fishing report, while the newest report is recent
     await expect(page).toHaveURL("/fishing-reports");
   });
 
+  test("the newest card shows the report's first lines, and only those", async ({
+    page,
+  }) => {
+    await expect(cards(page).first()).toContainText(fresh.firstLines);
+    await expect(teaser(page)).not.toContainText(fresh.more);
+  });
+
   test("the headline opens the report's page", async ({ page }) => {
     await teaser(page).getByRole("link", { name: fresh.headline }).click();
     await expect(page).toHaveURL(`/fishing-reports/${fresh.slug}`);
   });
 
-  test('has a row of its own, after "Levels" and before "Where we meet"', async ({
+  test("tapping a card's photo opens its report too", async ({ page }) => {
+    const photo = cards(page).nth(1).getByRole("img");
+    await photo.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await box(photo);
+
+    // A real tap on the photo, not on the link: the link is stretched over it.
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await expect(page).toHaveURL(`/fishing-reports/${old.slug}`);
+  });
+
+  test("the newest card is the largest: on desktop with the others beside it, one under the other; on a phone above them, side by side", async ({
     page,
   }, testInfo) => {
-    await expectInOrder([
-      whosTeaching(page),
-      levels(page),
-      teaser(page),
-      whereWeMeet(page),
-    ]);
+    const found = [];
+    for (let index = 0; index < shown.length; index++) {
+      found.push({
+        card: await box(cards(page).nth(index)),
+        photo: await box(cards(page).nth(index).getByRole("img")),
+      });
+    }
+    const [first, ...rest] = found;
+    for (const { photo } of rest) {
+      expect(first.photo.width).toBeGreaterThan(photo.width * 1.5);
+    }
+
+    if (onPhone(testInfo.project.name)) {
+      // The newest across the section, then the others under it, in a row.
+      const width = (await box(teaser(page).getByRole("list"))).width;
+      expect(Math.abs(first.card.width - width)).toBeLessThanOrEqual(1);
+      for (const { card } of rest) {
+        expect(card.y).toBeGreaterThanOrEqual(first.card.y + first.card.height);
+        expect(card.y).toBe(rest[0].card.y);
+      }
+      expect(rest[1].card.x).toBeGreaterThanOrEqual(
+        rest[0].card.x + rest[0].card.width,
+      );
+      await expectNoSidewaysScrolling(page);
+    } else {
+      // The newest on the left, the others in a column to its right.
+      for (const { card } of rest) {
+        expect(card.x).toBeGreaterThanOrEqual(first.card.x + first.card.width);
+      }
+      expect(rest[0].card.y).toBe(first.card.y);
+      expect(rest[1].card.y).toBeGreaterThanOrEqual(
+        rest[0].card.y + rest[0].card.height,
+      );
+    }
+  });
+
+  test("has a row of its own, after Levels and before the closing section", async ({
+    page,
+  }, testInfo) => {
     const above = await box(levels(page));
     const report = await box(teaser(page));
     expect(report.y).toBeGreaterThanOrEqual(above.y + above.height);
-    const below = await box(whereWeMeet(page));
+    const below = await box(closingSection(page));
     expect(below.y).toBeGreaterThanOrEqual(report.y + report.height);
     if (onPhone(testInfo.project.name)) await expectNoSidewaysScrolling(page);
   });
+
+  test("passes the automated accessibility scan", async ({ page }) => {
+    await expectPassesAxe(page, '[aria-labelledby="fishing-report"]');
+  });
+});
+
+test.describe("the home page's fishing reports, with one report", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`${oneReportSite}/`);
+  });
+
+  test("shows it as one card, with its photo", async ({ page }) => {
+    await expect(cards(page)).toHaveCount(1);
+    await expectCard(cards(page).first(), fresh, fresh.photo);
+    await expect(cards(page).first()).toContainText(fresh.firstLines);
+
+    const photo = cards(page).first().getByRole("img");
+    await photo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  });
+
+  for (const [size, viewport] of [
+    ["at this size", null],
+    // Just wider than --breakpoint-desktop (60rem), where the page is
+    // narrower than its widest.
+    ["just past the desktop breakpoint", { width: 976, height: 800 }],
+  ] as const) {
+    test(`its photo asks for a file that fits where it is shown, ${size}`, async ({
+      page,
+    }, testInfo) => {
+      if (viewport) {
+        test.skip(onPhone(testInfo.project.name), "desktop layout");
+        await page.setViewportSize(viewport);
+        await page.reload();
+      }
+      const photo = cards(page).first().getByRole("img");
+      await photo.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+      const { shown, asked } = await photo.evaluate((img: HTMLImageElement) => ({
+        // Screen pixels across the photo.
+        shown: img.getBoundingClientRect().width * devicePixelRatio,
+        // The width of the file it loaded, from the sizes the site offers.
+        asked: Number(new URL(img.currentSrc).searchParams.get("w")),
+      }));
+      // On a sharp screen the browser may take the next smaller file, if it is close.
+      expect(asked).toBeGreaterThanOrEqual(shown * 0.7);
+      expect(asked).toBeLessThanOrEqual(shown * 2);
+    });
+  }
 
   test("passes the automated accessibility scan", async ({ page }) => {
     await expectPassesAxe(page, '[aria-labelledby="fishing-report"]');
@@ -356,20 +508,22 @@ test.describe("the home page once the newest report is too old, with no new buil
     await page.goto(`${laterSite}/`);
   });
 
-  test("leaves the fishing report out", async ({ page }) => {
-    await expect(whosTeaching(page)).toBeVisible();
+  test("leaves the fishing reports out", async ({ page }) => {
+    await expect(levels(page)).toBeVisible();
     await expect(teaser(page)).toHaveCount(0);
     await expect(page.getByRole("main")).not.toContainText(
       "Fixture fishing report",
     );
-    await expect(page.getByRole("main")).not.toContainText(fresh.headline);
+    for (const { headline } of everyReport) {
+      await expect(page.getByRole("main")).not.toContainText(headline);
+    }
   });
 
-  test('leaves no empty space where it was: "Where we meet" follows "Levels"', async ({
+  test("leaves no empty space where they were: the closing section follows Levels", async ({
     page,
   }, testInfo) => {
     const above = await box(levels(page));
-    expect((await box(whereWeMeet(page))).y).toBeCloseTo(
+    expect((await box(closingSection(page))).y).toBeCloseTo(
       above.y + above.height,
       0,
     );
@@ -383,7 +537,7 @@ test.describe("the home page once the newest report is too old, with no new buil
 
     await expect(
       page.getByRole("main").getByRole("heading", { level: 2 }),
-    ).toHaveText([fresh.headline, old.headline]);
+    ).toHaveText(everyReport.map(({ headline }) => headline));
   });
 });
 
@@ -398,7 +552,7 @@ test.describe("a report with a word too long for the space beside its photo", ()
       "/fishing-reports",
       (page: Page) => page.getByRole("main").getByRole("listitem").first(),
     ],
-    ["the home page", "/", teaser],
+    ["the home page", "/", (page: Page) => cards(page).first()],
   ] as const) {
     test(`on ${where}, breaks it to fit, with no sideways scrolling`, async ({
       page,

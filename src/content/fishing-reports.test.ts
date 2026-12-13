@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { daysOld, longDate } from "./dates.ts";
-import { fishingReportShowing, type FishingReport } from "./index.ts";
+import { fishingReportsShowing, type FishingReport } from "./index.ts";
 import {
   contentWith,
   reportFile,
@@ -397,53 +397,94 @@ Email [us](mailto:hello@example.com), call [us](tel:+18135550100) or see [our le
   });
 });
 
-describe("the newest fishing report on the home page", () => {
-  /** The newest report the home page shows at a moment, by headline, or null. */
+describe("the fishing reports on the home page", () => {
+  /** The reports the home page shows at a moment, newest first, by headline. */
   function shownAt(
     reports: Readonly<Record<string, string>>,
     moment: string,
     showForDays?: number,
   ) {
     const content = withReports(reports);
-    const [newest] = content.fishingReports();
     const days = showForDays ?? content.fishingReportsPage().home.showForDays;
-    return (
-      fishingReportShowing(newest ?? null, new Date(moment), days)?.headline ??
-      null
-    );
+    return fishingReportsShowing(
+      content.fishingReports(),
+      new Date(moment),
+      days,
+    ).map(({ headline }) => headline);
   }
 
   const both = { "redfish.md": redfish, "trout.md": trout };
+  const tarpon = reportFile("2026-04-30", "Tarpon off the pier", "Tarpon.\n");
 
-  test("shows on the day it is dated", () => {
-    assert.equal(shownAt(both, "2026-06-02T09:00:00-04:00"), "Redfish on the flats");
+  test("are up to the three newest, newest first", () => {
+    assert.deepEqual(
+      shownAt(
+        {
+          "redfish.md": redfish,
+          "snook.md": snook,
+          "tarpon.md": tarpon,
+          "trout.md": trout,
+        },
+        "2026-06-20T09:00:00-04:00",
+      ),
+      ["Snook at the bridge", "Redfish on the flats", "Trout in the grass"],
+    );
   });
 
-  test("shows until it is 45 days old, to the end of that day on Tampa Bay", () => {
+  test("are just the one while there is one report", () => {
+    assert.deepEqual(shownAt({ "redfish.md": redfish }, "2026-06-02T09:00:00-04:00"), [
+      "Redfish on the flats",
+    ]);
+  });
+
+  test("go by the newest's age alone: older reports show beside a recent one, however old", () => {
+    // Trout, 11 May, is more than 45 days old by 17 July; Redfish isn't.
+    assert.deepEqual(shownAt(both, "2026-07-17T09:00:00-04:00"), [
+      "Redfish on the flats",
+      "Trout in the grass",
+    ]);
+  });
+
+  test("show on the day the newest is dated", () => {
+    assert.deepEqual(shownAt(both, "2026-06-02T09:00:00-04:00"), [
+      "Redfish on the flats",
+      "Trout in the grass",
+    ]);
+  });
+
+  test("show until the newest is 45 days old, to the end of that day on Tampa Bay", () => {
     // 2 June plus 45 days is 17 July.
-    assert.equal(shownAt(both, "2026-07-17T23:59:59-04:00"), "Redfish on the flats");
+    assert.deepEqual(shownAt(both, "2026-07-17T23:59:59-04:00"), [
+      "Redfish on the flats",
+      "Trout in the grass",
+    ]);
   });
 
-  test("is gone from the next midnight on Tampa Bay, and no older report shows in its place", () => {
-    assert.equal(shownAt(both, "2026-07-18T00:00:00-04:00"), null);
-    assert.equal(shownAt(both, "2027-01-01T12:00:00-05:00"), null);
+  test("are gone from the next midnight on Tampa Bay, and no older report shows in the newest's place", () => {
+    assert.deepEqual(shownAt(both, "2026-07-18T00:00:00-04:00"), []);
+    assert.deepEqual(shownAt(both, "2027-01-01T12:00:00-05:00"), []);
   });
 
-  test("goes by the date on Tampa Bay, not the server's", () => {
+  test("go by the date on Tampa Bay, not the server's", () => {
     // Already 18 July in UTC, but still 17 July on Tampa Bay.
-    assert.equal(shownAt(both, "2026-07-18T03:30:00Z"), "Redfish on the flats");
-    assert.equal(shownAt(both, "2026-07-18T04:00:00Z"), null);
+    assert.equal(shownAt(both, "2026-07-18T03:30:00Z").length, 2);
+    assert.deepEqual(shownAt(both, "2026-07-18T04:00:00Z"), []);
   });
 
-  test("goes by the number of days in the words file", () => {
-    assert.equal(shownAt(both, "2026-06-03T09:00:00-04:00", 1), "Redfish on the flats");
-    assert.equal(shownAt(both, "2026-06-04T09:00:00-04:00", 1), null);
-    assert.equal(shownAt(both, "2026-06-02T23:00:00-04:00", 0), "Redfish on the flats");
-    assert.equal(shownAt(both, "2026-06-03T00:00:00-04:00", 0), null);
+  test("go by the number of days in the words file", () => {
+    const redfishOnly = { "redfish.md": redfish };
+    assert.deepEqual(shownAt(redfishOnly, "2026-06-03T09:00:00-04:00", 1), [
+      "Redfish on the flats",
+    ]);
+    assert.deepEqual(shownAt(redfishOnly, "2026-06-04T09:00:00-04:00", 1), []);
+    assert.deepEqual(shownAt(redfishOnly, "2026-06-02T23:00:00-04:00", 0), [
+      "Redfish on the flats",
+    ]);
+    assert.deepEqual(shownAt(redfishOnly, "2026-06-03T00:00:00-04:00", 0), []);
   });
 
-  test("there is none while there are no reports", () => {
-    assert.equal(shownAt({}, "2026-06-02T09:00:00-04:00"), null);
+  test("are none while there are no reports", () => {
+    assert.deepEqual(shownAt({}, "2026-06-02T09:00:00-04:00"), []);
   });
 });
 

@@ -39,20 +39,12 @@ describe("places where classes meet", () => {
     assert.deepEqual(contentWith(validFiles).locations(), [ramp, park]);
   });
 
-  test("come with their words for the Where we meet page, the home page and class pages", () => {
+  test("come with their words for the Where we meet page and class pages", () => {
     assert.deepEqual(contentWith(validFiles).locationsPage(), {
       title: "Where we meet",
       intro: "Classes meet at these places.",
       parkingLabel: "Parking",
       mapLink: "Open in maps",
-      home: {
-        heading: "Where we meet",
-        photo: {
-          description: "A map of the places where classes meet",
-          aspectRatio: { width: 3, height: 2 },
-        },
-        link: "Directions and parking",
-      },
       classPage: { heading: "Where it meets", link: "Directions and parking" },
     });
   });
@@ -129,20 +121,6 @@ describe("places where classes meet", () => {
 
       assert.throws(() => content.validate(), {
         message: /locations\.yaml: "locations" needs at least one place\./,
-      });
-    });
-
-    test("a home page map photo that doesn't exist", () => {
-      const content = withFiles({
-        "content/locations.yaml": validLocations.replace(
-          '    aspectRatio: "3:2"\n',
-          '    aspectRatio: "3:2"\n    src: /photos/map.jpg\n',
-        ),
-      });
-
-      assert.throws(() => content.validate(), {
-        message:
-          /locations\.yaml: "home\.photo\.src" points at \/photos\/map\.jpg, but there is no such file in the public folder\./,
       });
     });
 

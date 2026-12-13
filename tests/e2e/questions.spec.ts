@@ -54,6 +54,7 @@ async function box(locator: Locator) {
   return found;
 }
 
+/** The section that closes the home page, named by its questions' heading. */
 function commonQuestions(page: Page) {
   return page.getByRole("region", { name: "Fixture common questions" });
 }
@@ -113,22 +114,14 @@ test.describe("the home page's common questions", () => {
     );
   });
 
-  test("puts the heading beside the list on desktop and above it on a phone", async ({
-    page,
-  }, testInfo) => {
+  test("puts the heading above the list", async ({ page }) => {
     const heading = await box(
-      commonQuestions(page).getByRole("heading", { level: 2 }),
+      commonQuestions(page).getByRole("heading", { level: 2 }).first(),
     );
     const list = await box(commonQuestions(page).getByRole("list"));
 
-    if (onPhone(testInfo.project.name)) {
-      expect(heading.y + heading.height).toBeLessThanOrEqual(list.y);
-    } else {
-      expect(list.x).toBeGreaterThanOrEqual(heading.x + heading.width);
-      // Level with each other at the top.
-      expect(heading.y).toBeLessThan(list.y + list.height);
-      expect(Math.abs(heading.y - list.y)).toBeLessThan(heading.height);
-    }
+    expect(heading.y + heading.height).toBeLessThanOrEqual(list.y);
+    expect(Math.abs(heading.x - list.x)).toBeLessThanOrEqual(1);
   });
 
   test("passes the automated accessibility scan, with the answers open", async ({

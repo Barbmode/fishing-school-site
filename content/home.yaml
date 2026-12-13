@@ -65,8 +65,10 @@ whosLearning:
         src: /photos/man-and-boy-with-fish.jpg
 
 # "What we teach": the subjects, each with its photo, name and one line.
-# The subjects themselves are in the content/subjects folder, and their order
-# is the "subjects" list in content/classes.yaml.
+# The first leads, with a large photo, and the others sit beside it, each
+# with a small one. The subjects themselves are in the content/subjects
+# folder, and their order is the "subjects" list in content/classes.yaml:
+# move another subject to the top of that list to make it lead.
 whatWeTeach:
   heading: What we teach
 
@@ -90,10 +92,12 @@ whosTeaching:
     aspectRatio: "4:3"
   aboutLink: More about us
 
-# "Pick a date", near the end of the page: a heading, one line, then the
-# "See all dates" button, which goes to the sign-up platform (signUpUrl in
-# content/site.yaml). The "Email me new dates" form sits beside it while it
-# is switched on; its words are in content/email-capture.yaml.
+# "Pick a date", at the top of the box that closes the page, beside the
+# common questions: a heading, one line, then the "See all dates" button,
+# which goes to the sign-up platform (signUpUrl in content/site.yaml). Under
+# it in the box: the "Email me new dates" form while it is switched on (its
+# words are in content/email-capture.yaml), then "Text or call" with the
+# school's phone number (in content/site.yaml).
 pickADate:
   heading: Pick a date
   text: Every class we have coming up is on our sign-up page, where you can book a spot.
