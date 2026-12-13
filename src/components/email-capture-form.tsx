@@ -47,7 +47,8 @@ export function EmailCaptureForm({
         <label htmlFor={fieldId} className="font-bold">
           {label}
         </label>
-        <div className="flex flex-col gap-snug desktop:flex-row">
+        {/* The field above the button: the box it sits in is narrow at every size. */}
+        <div className="flex flex-col gap-snug">
           <input
             id={fieldId}
             name="email"
@@ -60,7 +61,7 @@ export function EmailCaptureForm({
             // with this: nothing after it worked, the address after it failed.
             defaultValue={outcome.email}
             aria-describedby={describedBy}
-            className="min-h-touch min-w-flush grow rounded-button border border-ink bg-ground px-snug"
+            className="min-h-touch min-w-flush rounded-button border border-ink bg-ground px-snug"
           />
           <button type="submit" className={`justify-center ${outlineButton}`}>
             Email me new dates

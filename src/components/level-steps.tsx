@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { ContentText } from "@/components/content-text";
@@ -17,9 +18,12 @@ type LevelStepsProps = {
 };
 
 /**
- * The levels as numbered steps, in order: each level's number in a circle,
- * its name and what a student can do after it. On the levels page, each also
- * lists the classes that count toward it.
+ * The levels' marks in order, joined by a line: each level's mark picture,
+ * or its number in a circle until it has one, with its name and what a
+ * student can do after it. On desktop the marks sit in a row, each level's
+ * words under its mark; on a phone they run down the side, each level's
+ * words beside it. On the levels page, each also lists the classes that
+ * count toward it.
  */
 export function LevelSteps({
   levels,
@@ -29,45 +33,68 @@ export function LevelSteps({
   const Heading = `h${headingLevel}` as const;
 
   return (
-    <ol className="grid gap-section desktop:auto-cols-fr desktop:grid-flow-col desktop:gap-gutter">
-      {levels.map(({ number, name, canDoAfter, classes = [] }) => (
+    // No gap between the levels, so the line from one mark meets the next.
+    <ol className="flex flex-col desktop:grid desktop:auto-cols-fr desktop:grid-flow-col">
+      {levels.map(({ number, name, canDoAfter, mark, classes = [] }, index) => (
         <li
           key={number}
           id={levelId(number)}
-          className="flex scroll-mt-stack flex-col items-start gap-snug border-t border-rule pt-gutter"
+          className="flex scroll-mt-stack gap-gutter desktop:flex-col desktop:gap-stack"
         >
-          <span
+          {/* Only seen: the name says which level it is. */}
+          <div
             aria-hidden="true"
-            className="flex size-touch items-center justify-center rounded-round border border-ink text-lead font-bold"
+            className="flex shrink-0 flex-col items-center desktop:flex-row"
           >
-            {number}
-          </span>
-          <Heading className="text-lead font-bold">
-            {/* The number in the circle is only seen, so the name says it too. */}
-            <span className="sr-only">Level {number}: </span>
-            <ContentText value={name} />
-          </Heading>
-          <p>
-            <ContentText value={canDoAfter} />
-          </p>
-          {classesLabel && classes.length > 0 && (
-            <div className="mt-snug">
-              <p className="font-bold">
-                <ContentText value={classesLabel} />
-              </p>
-              <ul>
-                {classes.map(({ slug, name: className }) => (
-                  <li key={slug}>
-                    <Link href={subjectHref(slug)} className={textLink}>
-                      <ContentText value={className} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+            <Mark number={number} mark={mark} />
+            {index < levels.length - 1 && (
+              // The line to the next level's mark: down the side on a phone,
+              // across on desktop.
+              <div className="flex-1 border-l border-ink desktop:border-t desktop:border-l-0" />
+            )}
+          </div>
+          <div className="flex min-w-flush flex-col items-start gap-snug pb-section desktop:pr-gutter desktop:pb-flush">
+            <Heading className="text-lead font-bold">
+              {/* The mark is only seen, so the name says the number too. */}
+              <span className="sr-only">Level {number}: </span>
+              <ContentText value={name} />
+            </Heading>
+            <p>
+              <ContentText value={canDoAfter} />
+            </p>
+            {classesLabel && classes.length > 0 && (
+              <div className="mt-snug">
+                <p className="font-bold">
+                  <ContentText value={classesLabel} />
+                </p>
+                <ul>
+                  {classes.map(({ slug, name: className }) => (
+                    <li key={slug}>
+                      <Link href={subjectHref(slug)} className={textLink}>
+                        <ContentText value={className} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </li>
       ))}
     </ol>
+  );
+}
+
+/** A level's mark: its picture, or its number in a circle until it has one. */
+function Mark({ number, mark }: Pick<Level, "number" | "mark">) {
+  return mark ? (
+    <div className="relative size-mark shrink-0">
+      {/* Keep in step with --spacing-mark in globals.css. */}
+      <Image src={mark} alt="" fill sizes="4rem" className="object-contain" />
+    </div>
+  ) : (
+    <div className="flex size-mark shrink-0 items-center justify-center rounded-round border border-ink text-heading font-bold">
+      {number}
+    </div>
   );
 }

@@ -7,7 +7,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 
-import { withHomePhotosSite } from "./servers";
+import { reorderedSubjectsSite, withHomePhotosSite } from "./servers";
 
 // These tests run against the fixture content in tests/fixtures/content,
 // where the home page's top photo and door photos are still to come, and
@@ -439,7 +439,20 @@ test.describe("who's learning", () => {
   }
 });
 
-test.describe("every photo at the top asks for a file that fits where it is shown", () => {
+/** Every subject in the fixture content, in its order there. */
+const subjects = [
+  { name: "Running a boat", path: "/classes/running-a-boat" },
+  { name: "Fishing", path: "/classes/fishing" },
+  { name: "Conservation", path: "/classes/conservation" },
+  { name: "Gear", path: "/classes/gear" },
+];
+
+/** What a subject's photo shows, from the fixture content. */
+function subjectPhoto(name: string) {
+  return `Fixture photo for ${name.toLowerCase()}`;
+}
+
+test.describe("every photo at the top and in What we teach asks for a file that fits where it is shown", () => {
   test("at this size", async ({ page }) => {
     await expectPhotosFit(page);
   });
@@ -457,11 +470,17 @@ test.describe("every photo at the top asks for a file that fits where it is show
 });
 
 async function expectPhotosFit(page: Page) {
+  // The home page photos and the subjects' photos are filled in on the same
+  // site, with the subjects in another order there.
+  expect(reorderedSubjectsSite).toBe(withHomePhotosSite);
   await page.goto(`${withHomePhotosSite}/`);
   const photos = [
     page.getByRole("img", { name: topPhoto, exact: true }),
     ...doors.map(({ photo }) =>
       page.getByRole("img", { name: photo, exact: true }),
+    ),
+    ...subjects.map(({ name }) =>
+      page.getByRole("img", { name: subjectPhoto(name), exact: true }),
     ),
   ];
   for (const photo of photos) {
@@ -480,80 +499,192 @@ async function expectPhotosFit(page: Page) {
 }
 
 test.describe("what we teach", () => {
-  const subjects = [
-    { name: "Running a boat", path: "/classes/running-a-boat" },
-    { name: "Fishing", path: "/classes/fishing" },
-    { name: "Conservation", path: "/classes/conservation" },
-    { name: "Gear", path: "/classes/gear" },
-  ];
-
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-  });
-
   function section(page: Page) {
     return page.getByRole("region", { name: "Fixture what we teach" });
   }
 
-  test("shows every subject in content order with its photo slot, name and one line, linking to its page", async ({
-    page,
-  }) => {
-    await expect(section(page).getByRole("heading", { level: 3 })).toHaveText(
-      subjects.map(({ name }) => name),
-    );
+  /** A subject's link, on its name. */
+  function subjectLink(page: Page, name: string) {
+    return section(page).getByRole("link", { name, exact: true });
+  }
 
-    for (const { name, path } of subjects) {
-      const lower = name.toLowerCase();
-      await expect(section(page).getByRole("link", { name })).toHaveAttribute(
-        "href",
-        path,
-      );
-      await expect(
-        section(page).getByText(`Fixture line about ${lower}.`),
-      ).toBeVisible();
-      await expect(
-        section(page).getByRole("img", {
-          name: `Photo to come: Fixture photo for ${lower}`,
-        }),
-      ).toBeVisible();
-    }
-  });
+  /** A subject's item: its photo, name and line. */
+  function item(page: Page, name: string) {
+    // Playwright looks for the `has` locator inside each list item.
+    return section(page)
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name, exact: true }) });
+  }
 
-  test("tapping a subject's photo opens its page too", async ({ page }) => {
-    const photo = section(page).getByRole("img", {
-      name: "Photo to come: Fixture photo for gear",
+  /** Where a subject's item, photo and name are on screen. */
+  async function subjectBoxes(page: Page, name: string) {
+    return {
+      item: await box(item(page, name)),
+      photo: await box(item(page, name).getByRole("img")),
+      name: await box(subjectLink(page, name)),
+    };
+  }
+
+  /** The section's width, which its heading spans. */
+  async function sectionWidth(page: Page) {
+    return (await box(section(page).getByRole("heading", { level: 2 }))).width;
+  }
+
+  test.describe("in the fixture content's order", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto("/");
     });
-    await photo.scrollIntoViewIfNeeded();
-    const { x, y, width, height } = await box(photo);
 
-    // A real tap on the photo, not on the link: the link is stretched over it.
-    await page.mouse.click(x + width / 2, y + height / 2);
-    await expect(page).toHaveURL("/classes/gear");
-  });
+    test("shows every subject in content order with its photo slot, name and one line, linking to its page", async ({
+      page,
+    }) => {
+      await expect(section(page).getByRole("heading", { level: 3 })).toHaveText(
+        subjects.map(({ name }) => name),
+      );
 
-  test("comes after the doors", async ({ page }) => {
-    const doors = await box(
-      page.getByRole("region", { name: "Fixture who's learning?" }),
-    );
-    const teach = await box(section(page));
-    expect(teach.y).toBeGreaterThanOrEqual(doors.y + doors.height);
-  });
+      for (const { name, path } of subjects) {
+        await expect(subjectLink(page, name)).toHaveAttribute("href", path);
+        await expect(
+          item(page, name).getByText(`Fixture line about ${name.toLowerCase()}.`),
+        ).toBeVisible();
+        await expect(
+          item(page, name).getByRole("img", {
+            name: `Photo to come: ${subjectPhoto(name)}`,
+          }),
+        ).toBeVisible();
+      }
+    });
 
-  test("puts the subjects four across on desktop and one under another on a phone", async ({
-    page,
-  }, testInfo) => {
-    const tops = await Promise.all(
-      subjects.map(
-        async ({ name }) => (await box(section(page).getByRole("link", { name }))).y,
-      ),
-    );
-    if (testInfo.project.name === "desktop") {
-      expect(new Set(tops).size).toBe(1);
-    } else {
+    for (const { name, path } of [subjects[0], subjects[3]]) {
+      test(`tapping ${name}'s photo opens its page too`, async ({ page }) => {
+        const photo = item(page, name).getByRole("img");
+        await photo.scrollIntoViewIfNeeded();
+        const { x, y, width, height } = await box(photo);
+
+        // A real tap on the photo, not on the link: the link is stretched over it.
+        await page.mouse.click(x + width / 2, y + height / 2);
+        await expect(page).toHaveURL(path);
+      });
+    }
+
+    test("on desktop, the first subject leads with a large photo taking about half the row, and the others sit beside it as rows, each a small photo beside its name", async ({
+      page,
+    }, testInfo) => {
+      test.skip(onPhone(testInfo), "desktop layout");
+
+      const [lead, ...others] = subjects;
+      const leading = await subjectBoxes(page, lead.name);
+      const width = await sectionWidth(page);
+      expect(leading.photo.width / width).toBeGreaterThan(0.4);
+      expect(leading.photo.width / width).toBeLessThan(0.6);
+      expect(leading.name.y).toBeGreaterThanOrEqual(
+        leading.photo.y + leading.photo.height,
+      );
+
+      const rows = [];
+      for (const { name } of others) rows.push(await subjectBoxes(page, name));
+      for (const row of rows) {
+        expect(row.item.x).toBeGreaterThanOrEqual(
+          leading.item.x + leading.item.width,
+        );
+        expect(row.photo.width).toBeLessThan(leading.photo.width / 2);
+        expect(row.name.x).toBeGreaterThanOrEqual(row.photo.x + row.photo.width);
+        expect(row.name.y).toBeLessThan(row.photo.y + row.photo.height);
+      }
+      // One under another, the first level with the top of the lead.
+      const tops = rows.map(({ item: each }) => each.y);
       expect(tops).toEqual([...tops].sort((a, b) => a - b));
       expect(new Set(tops).size).toBe(tops.length);
+      expectLinedUp(tops[0], leading.item.y);
+    });
+
+    test("on a phone, the first subject leads across the screen, then the others follow as rows, each a small photo beside its name", async ({
+      page,
+    }, testInfo) => {
+      test.skip(!onPhone(testInfo), "phone layout");
+
+      const [lead, ...others] = subjects;
+      const leading = await subjectBoxes(page, lead.name);
+      expectLinedUp(leading.photo.width, await sectionWidth(page));
+      expect(leading.name.y).toBeGreaterThanOrEqual(
+        leading.photo.y + leading.photo.height,
+      );
+
+      let above = leading.item;
+      for (const { name } of others) {
+        const row = await subjectBoxes(page, name);
+        expect(row.item.y).toBeGreaterThanOrEqual(above.y + above.height);
+        expect(row.photo.width).toBeLessThan(row.item.width / 3);
+        expect(row.name.x).toBeGreaterThanOrEqual(row.photo.x + row.photo.width);
+        expect(row.name.y).toBeLessThan(row.photo.y + row.photo.height);
+        above = row.item;
+      }
+
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  });
+
+  test("changing the order in content changes which subject leads", async ({
+    page,
+  }) => {
+    // Fishing is first there, then Running a boat, Conservation and Gear.
+    await page.goto(`${reorderedSubjectsSite}/`);
+
+    await expect(section(page).getByRole("heading", { level: 3 })).toHaveText([
+      "Fishing",
+      "Running a boat",
+      "Conservation",
+      "Gear",
+    ]);
+    const fishing = await box(item(page, "Fishing").getByRole("img"));
+    for (const name of ["Running a boat", "Conservation", "Gear"]) {
+      const other = await box(item(page, name).getByRole("img"));
+      expect(fishing.width).toBeGreaterThan(other.width * 2);
     }
   });
+});
+
+test("runs: the top, Who's teaching, What we teach, Levels, Fishing reports and the closing section, and nothing after it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+
+  // Each section's heading, then the box beside the closing section's questions.
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+    "Fixture who's learning?",
+    "Fixture who's teaching",
+    "Fixture what we teach",
+    "Fixture levels",
+    "Fixture fishing report",
+    "Fixture common questions",
+    "Fixture pick a date",
+  ]);
+
+  const sections = [
+    "Fixture who's learning?",
+    "Fixture who's teaching",
+    "Fixture what we teach",
+    "Fixture levels",
+    "Fixture fishing report",
+    "Fixture common questions",
+  ].map((name) => main.getByRole("region", { name }));
+  let above = await box(sections[0]);
+  for (const next of sections.slice(1)) {
+    const below = await box(next);
+    expect(below.y).toBeGreaterThanOrEqual(above.y + above.height - 1);
+    above = below;
+  }
+  // The closing section is last.
+  const pageEnd = await box(main);
+  expect(above.y + above.height).toBeGreaterThanOrEqual(
+    pageEnd.y + pageEnd.height - 1,
+  );
 });
 
 for (const { name, home } of sites) {

@@ -6,12 +6,6 @@ title: Fixture where we meet
 intro: Fixture line about where classes meet.
 parkingLabel: Fixture parking
 mapLink: Fixture open in maps
-home:
-  heading: Fixture where we meet
-  photo:
-    description: Fixture map of where classes meet
-    aspectRatio: "3:2"
-  link: Fixture directions and parking
 classPage:
   heading: Fixture where it meets
   link: Fixture directions and parking

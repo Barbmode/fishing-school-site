@@ -89,22 +89,34 @@ const phoneAndDesktopShapes = z.preprocess(
   z.strictObject({ phone: aspectRatio, desktop: aspectRatio }),
 );
 
+/**
+ * A picture file in the public/photos folder, by its address, such as
+ * `/photos/hero.jpg`: a photo, or another picture such as a level's mark.
+ */
+const pictureFile = (
+  { photoExists }: SchemaContext,
+  { what, example }: { what: string; example: string },
+) =>
+  z
+    .string()
+    .regex(
+      /^\/photos\/[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp|avif)$/i,
+      `must be a ${what} in the public/photos folder, written like "${example}"`,
+    )
+    .refine(photoExists, {
+      error: (issue) =>
+        `points at ${String(issue.input)}, but there is no such file in the public folder`,
+    });
+
 /** A photo slot. With no `src` yet, the page shows a labelled panel instead. */
-const photo = ({ photoExists }: SchemaContext) =>
+const photo = (context: SchemaContext) =>
   z.strictObject({
     description: text,
     aspectRatio,
-    src: z
-      .string()
-      .regex(
-        /^\/photos\/[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp|avif)$/i,
-        'must be a photo in the public/photos folder, written like "/photos/hero.jpg"',
-      )
-      .refine(photoExists, {
-        error: (issue) =>
-          `points at ${String(issue.input)}, but there is no such file in the public folder`,
-      })
-      .optional(),
+    src: pictureFile(context, {
+      what: "photo",
+      example: "/photos/hero.jpg",
+    }).optional(),
   });
 
 /** A photo slot with one shape for a phone and another for desktop. */
@@ -685,40 +697,58 @@ export const questionsSchema = ({ subjects }: QuestionsContext) =>
         });
       }
     });
-/** One level: its number, its name and what a student can do after it. */
-const level = z.strictObject({
-  number: z.number().refine(Number.isInteger, "must be a whole number, such as 1"),
-  name: text,
-  canDoAfter: text,
-});
+/**
+ * One level: its number, its name and what a student can do after it, and
+ * the picture of its mark, if it has one. Without one, the page draws its
+ * number in a circle. Left empty, it has none.
+ */
+const level = (context: SchemaContext) =>
+  z.strictObject({
+    number: z
+      .number()
+      .refine(Number.isInteger, "must be a whole number, such as 1"),
+    name: text,
+    canDoAfter: text,
+    mark: z.preprocess(
+      (value) =>
+        value === null || (typeof value === "string" && value.trim() === "")
+          ? undefined
+          : value,
+      pictureFile(context, {
+        what: "picture",
+        example: "/photos/marks/level-1.png",
+      }).optional(),
+    ),
+  });
 
 /**
  * The levels, in order, and the words that go with them on the home page,
  * the levels page and each class page.
  */
-export const levelsSchema = z.strictObject({
-  title: text,
-  intro: text,
-  classesLabel: text,
-  home: z.strictObject({ heading: text, intro: text, link: text }),
-  classPage: z.strictObject({ countsToward: text, link: text }),
-  levels: z
-    .array(level)
-    .min(1, "needs at least one level")
-    .superRefine((levels, context) => {
-      // Numbered 1, 2, 3 in order, so the order on the page and the numbers agree.
-      levels.forEach(({ number }, index) => {
-        if (Number.isInteger(number) && number !== index + 1) {
-          context.addIssue({
-            code: "custom",
-            path: [index, "number"],
-            input: number,
-            message: `is ${number}, but the levels are numbered in order from 1, so this one must be ${index + 1}`,
-          });
-        }
-      });
-    }),
-});
+export const levelsSchema = (context: SchemaContext) =>
+  z.strictObject({
+    title: text,
+    intro: text,
+    classesLabel: text,
+    home: z.strictObject({ heading: text, intro: text, link: text }),
+    classPage: z.strictObject({ countsToward: text, link: text }),
+    levels: z
+      .array(level(context))
+      .min(1, "needs at least one level")
+      .superRefine((levels, issues) => {
+        // Numbered 1, 2, 3 in order, so the order on the page and the numbers agree.
+        levels.forEach(({ number }, index) => {
+          if (Number.isInteger(number) && number !== index + 1) {
+            issues.addIssue({
+              code: "custom",
+              path: [index, "number"],
+              input: number,
+              message: `is ${number}, but the levels are numbered in order from 1, so this one must be ${index + 1}`,
+            });
+          }
+        });
+      }),
+  });
 
 /** A place where classes meet. */
 const location = z.strictObject({
@@ -730,29 +760,26 @@ const location = z.strictObject({
 
 /**
  * The places where classes meet, in the order the Where we meet page shows
- * them, and the words that go with them on that page, the home page and each
- * class page.
+ * them, and the words that go with them on that page and each class page.
  */
-export const locationsSchema = (context: SchemaContext) =>
-  z.strictObject({
-    title: text,
-    intro: text,
-    parkingLabel: text,
-    mapLink: text,
-    home: z.strictObject({ heading: text, photo: photo(context), link: text }),
-    classPage: z.strictObject({ heading: text, link: text }),
-    locations: z
-      .array(location)
-      .min(1, "needs at least one place")
-      .superRefine((locations, context) =>
-        flagRepeats(
-          locations.map(({ id }) => id),
-          context,
-          (index) => [index, "id"],
-          "give each place its own id",
-        ),
+export const locationsSchema = z.strictObject({
+  title: text,
+  intro: text,
+  parkingLabel: text,
+  mapLink: text,
+  classPage: z.strictObject({ heading: text, link: text }),
+  locations: z
+    .array(location)
+    .min(1, "needs at least one place")
+    .superRefine((locations, context) =>
+      flagRepeats(
+        locations.map(({ id }) => id),
+        context,
+        (index) => [index, "id"],
+        "give each place its own id",
       ),
-  });
+    ),
+});
 
 /**
  * The name of a fishing report's file, which is also its web address:
@@ -862,15 +889,15 @@ export type Subject = Omit<
   /** Where the class meets, or a placeholder until it is decided. */
   location: Location | Undecided;
 };
-export type Level = z.infer<typeof level>;
+export type Level = z.infer<ReturnType<typeof level>>;
 /** The words that go with the levels, without the levels themselves. */
-export type LevelsPage = Omit<z.infer<typeof levelsSchema>, "levels">;
+export type LevelsPage = Omit<
+  z.infer<ReturnType<typeof levelsSchema>>,
+  "levels"
+>;
 export type Location = z.infer<typeof location>;
 /** The words that go with the places, without the places themselves. */
-export type LocationsPage = Omit<
-  z.infer<ReturnType<typeof locationsSchema>>,
-  "locations"
->;
+export type LocationsPage = Omit<z.infer<typeof locationsSchema>, "locations">;
 export type FishingReportsPage = z.infer<typeof fishingReportsPageSchema>;
 export type ContactPage = z.infer<typeof contactPageSchema>;
 export type EmailCapture = z.infer<typeof emailCaptureSchema>;

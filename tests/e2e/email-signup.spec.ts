@@ -122,8 +122,9 @@ test.describe("the email sign-up handler", () => {
 });
 
 test.describe("a visitor leaving their email, with nothing stubbed", () => {
+  /** The form, in the box that closes the home page. */
   function emailCapture(page: Page) {
-    return page.getByRole("region", { name: "Fixture hear about new dates" });
+    return page.getByRole("group", { name: "Fixture hear about new dates" });
   }
 
   async function leaveEmail(page: Page, email: string) {

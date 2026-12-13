@@ -11,14 +11,17 @@ export const freshReport = {
   more: "Fixture second paragraph of the fresh report.",
 };
 
-/** The report's file, dated `date`, like 2026-06-30. */
-export function freshReportFile(date: string) {
+/**
+ * The report's file, dated `date`, like 2026-06-30, with its photo to come,
+ * or with the photo at `src`, like /photos/boat.jpg.
+ */
+export function freshReportFile(date: string, src?: string) {
   return `---
 date: ${date}
 headline: ${freshReport.headline}
 photo:
   description: ${freshReport.photo}
-  aspectRatio: "1:1"
+  aspectRatio: "1:1"${src ? `\n  src: ${src}` : ""}
 ---
 ${freshReport.firstLines}
 

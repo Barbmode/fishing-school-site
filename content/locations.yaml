@@ -1,6 +1,6 @@
 # Where we meet: the places where classes meet. They show on the Where we
-# meet page (/where-we-meet), on the home page, and on each class page as
-# "Where it meets".
+# meet page (/where-we-meet), and on each class page as "Where it meets".
+# The footer links to the page.
 # Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
 
 # The Where we meet page: its title, a line or two under it, the word before
@@ -10,21 +10,6 @@ title: Where we meet
 intro: Classes meet at these places. Each class page says which one.
 parkingLabel: Parking
 mapLink: Open in maps
-
-# The home page's "Where we meet" section.
-#   heading: the line above it.
-#   photo: a map or a photo of where classes meet.
-#     description: what it shows, read aloud to people who can't see it.
-#     aspectRatio: its shape, width:height, in quotes.
-#     src: the photo file in the public/photos folder, e.g. /photos/map.jpg.
-#          Leave it out until there is one; a labelled panel shows instead.
-#   link: the words of the link to the Where we meet page.
-home:
-  heading: Where we meet
-  photo:
-    description: A map of the ramps, parks and marinas where classes meet
-    aspectRatio: "3:2"
-  link: Directions and parking
 
 # "Where it meets" on each class page, then a link to the place on the Where
 # we meet page. Which place each class meets is in its file in

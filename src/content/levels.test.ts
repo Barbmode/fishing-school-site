@@ -68,6 +68,38 @@ describe("levels", () => {
     });
   });
 
+  test("can each have a mark picture, set in content, and have none until then", () => {
+    const content = withFiles({
+      "content/levels.yaml": validLevels.replace(
+        "    name: Deckhand\n",
+        "    name: Deckhand\n    mark: /photos/marks/deckhand.png\n",
+      ),
+      "public/photos/marks/deckhand.png": "not really a picture",
+    });
+
+    assert.deepEqual(
+      content.levels().map(({ number, mark }) => ({ number, mark })),
+      [
+        { number: 1, mark: "/photos/marks/deckhand.png" },
+        { number: 2, mark: undefined },
+        { number: 3, mark: undefined },
+      ],
+    );
+    assert.doesNotThrow(() => content.validate());
+  });
+
+  test("have no mark picture when it is left empty", () => {
+    const content = withFiles({
+      "content/levels.yaml": validLevels.replace(
+        "    name: Deckhand\n",
+        "    name: Deckhand\n    mark:\n",
+      ),
+    });
+
+    assert.equal(content.levels()[0].mark, undefined);
+    assert.doesNotThrow(() => content.validate());
+  });
+
   test("can be just one", () => {
     const content = withFiles({
       "content/levels.yaml": validLevels.replace(/^ {2}- number: 2[\s\S]*$/m, ""),
@@ -99,6 +131,34 @@ describe("levels", () => {
 
       assert.throws(() => content.validate(), {
         message: /levels\.yaml: "levels\.1\.number" must be a whole number, such as 1\./,
+      });
+    });
+
+    test("a mark picture that does not exist", () => {
+      const content = withFiles({
+        "content/levels.yaml": validLevels.replace(
+          "    name: First mate\n",
+          "    name: First mate\n    mark: /photos/marks/missing.png\n",
+        ),
+      });
+
+      assert.throws(() => content.validate(), {
+        message:
+          /levels\.yaml: "levels\.1\.mark" points at \/photos\/marks\/missing\.png, but there is no such file in the public folder\./,
+      });
+    });
+
+    test("a mark picture outside the photos folder", () => {
+      const content = withFiles({
+        "content/levels.yaml": validLevels.replace(
+          "    name: First mate\n",
+          "    name: First mate\n    mark: marks/first-mate.png\n",
+        ),
+      });
+
+      assert.throws(() => content.validate(), {
+        message:
+          /levels\.yaml: "levels\.1\.mark" must be a picture in the public\/photos folder, written like "\/photos\/marks\/level-1\.png"\./,
       });
     });
 
