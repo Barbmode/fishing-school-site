@@ -240,7 +240,6 @@ export const validLevels = `
 title: How levels work
 intro: Classes build on each other.
 classesLabel: Classes that count toward it
-howToEarnLabel: How you earn it
 home:
   heading: Levels
   intro: Start at Level 1 and move up as you learn.
@@ -252,15 +251,12 @@ levels:
   - number: 1
     name: Deckhand
     canDoAfter: Cast, tie a knot and land a fish.
-    howToEarn: Finish any class.
   - number: 2
     name: First mate
     canDoAfter: Plan a trip and handle the boat at the dock.
-    howToEarn: Pass a check trip.
   - number: 3
     name: Captain
     canDoAfter: Take a boat out on your own.
-    howToEarn: Take your own crew out.
 `;
 
 /** Two places: the ramp, then the park. */

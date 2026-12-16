@@ -15,11 +15,6 @@ type LevelStepsProps = {
    * toward it, as the levels page does. Left out, no classes are listed.
    */
   classesLabel?: string;
-  /**
-   * The words before how each level is earned, to show it, as the levels
-   * page does. Left out, how a level is earned is not shown.
-   */
-  howToEarnLabel?: string;
 };
 
 /**
@@ -28,78 +23,64 @@ type LevelStepsProps = {
  * student can do after it. On desktop the marks sit in a row, each level's
  * words under its mark; on a phone they run down the side, each level's
  * words beside it. On the levels page, each also lists the classes that
- * count toward it and how it is earned.
+ * count toward it.
  */
 export function LevelSteps({
   levels,
   headingLevel,
   classesLabel,
-  howToEarnLabel,
 }: LevelStepsProps) {
   const Heading = `h${headingLevel}` as const;
 
   return (
     // No gap between the levels, so the line from one mark meets the next.
     <ol className="flex flex-col desktop:grid desktop:auto-cols-fr desktop:grid-flow-col">
-      {levels.map(
-        (
-          { number, name, canDoAfter, howToEarn, mark, classes = [] },
-          index,
-        ) => (
-          <li
-            key={number}
-            id={levelId(number)}
-            className="flex scroll-mt-stack gap-gutter desktop:flex-col desktop:gap-stack"
+      {levels.map(({ number, name, canDoAfter, mark, classes = [] }, index) => (
+        <li
+          key={number}
+          id={levelId(number)}
+          className="flex scroll-mt-stack gap-gutter desktop:flex-col desktop:gap-stack"
+        >
+          {/* Only seen: the name says which level it is. */}
+          <div
+            aria-hidden="true"
+            className="flex shrink-0 flex-col items-center desktop:flex-row"
           >
-            {/* Only seen: the name says which level it is. */}
-            <div
-              aria-hidden="true"
-              className="flex shrink-0 flex-col items-center desktop:flex-row"
-            >
-              <Mark number={number} mark={mark} />
-              {index < levels.length - 1 && (
-                // The line to the next level's mark: down the side on a phone,
-                // across on desktop.
-                <div className="flex-1 border-l-2 border-bay desktop:border-t-2 desktop:border-l-0" />
-              )}
-            </div>
-            <div className="flex min-w-flush flex-col items-start gap-snug pb-section desktop:pr-gutter desktop:pb-flush">
-              <Heading className="text-lead font-bold">
-                {/* The mark is only seen, so the name says the number too. */}
-                <span className="sr-only">Level {number}: </span>
-                <ContentText value={name} />
-              </Heading>
-              <p>
-                <ContentText value={canDoAfter} />
-              </p>
-              {howToEarnLabel && (
-                <p>
-                  <strong>
-                    <ContentText value={howToEarnLabel} />:
-                  </strong>{" "}
-                  <ContentText value={howToEarn} />
+            <Mark number={number} mark={mark} />
+            {index < levels.length - 1 && (
+              // The line to the next level's mark: down the side on a phone,
+              // across on desktop.
+              <div className="flex-1 border-l-2 border-bay desktop:border-t-2 desktop:border-l-0" />
+            )}
+          </div>
+          <div className="flex min-w-flush flex-col items-start gap-snug pb-section desktop:pr-gutter desktop:pb-flush">
+            <Heading className="text-lead font-bold">
+              {/* The mark is only seen, so the name says the number too. */}
+              <span className="sr-only">Level {number}: </span>
+              <ContentText value={name} />
+            </Heading>
+            <p>
+              <ContentText value={canDoAfter} />
+            </p>
+            {classesLabel && classes.length > 0 && (
+              <div className="mt-snug">
+                <p className="font-bold">
+                  <ContentText value={classesLabel} />
                 </p>
-              )}
-              {classesLabel && classes.length > 0 && (
-                <div className="mt-snug">
-                  <p className="font-bold">
-                    <ContentText value={classesLabel} />
-                  </p>
-                  <ul>
-                    {classes.map(({ slug, name: className }) => (
-                      <li key={slug}>
-                        <Link href={subjectHref(slug)} className={textLink}>
-                          <ContentText value={className} />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </li>
-        ),
-      )}
+                <ul>
+                  {classes.map(({ slug, name: className }) => (
+                    <li key={slug}>
+                      <Link href={subjectHref(slug)} className={textLink}>
+                        <ContentText value={className} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
     </ol>
   );
 }

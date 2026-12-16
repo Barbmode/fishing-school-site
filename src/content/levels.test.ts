@@ -34,7 +34,6 @@ describe("levels", () => {
         number: 1,
         name: "Deckhand",
         canDoAfter: "Cast, tie a knot and land a fish.",
-        howToEarn: "Finish any class.",
         classes: [
           { slug: "fishing", name: "Fishing" },
           { slug: "gear", name: "Gear" },
@@ -44,14 +43,12 @@ describe("levels", () => {
         number: 2,
         name: "First mate",
         canDoAfter: "Plan a trip and handle the boat at the dock.",
-        howToEarn: "Pass a check trip.",
         classes: [{ slug: "running-a-boat", name: "Running a boat" }],
       },
       {
         number: 3,
         name: "Captain",
         canDoAfter: "Take a boat out on your own.",
-        howToEarn: "Take your own crew out.",
         classes: [],
       },
     ]);
@@ -62,7 +59,6 @@ describe("levels", () => {
       title: "How levels work",
       intro: "Classes build on each other.",
       classesLabel: "Classes that count toward it",
-      howToEarnLabel: "How you earn it",
       home: {
         heading: "Levels",
         intro: "Start at Level 1 and move up as you learn.",
@@ -208,7 +204,6 @@ describe("the level a class counts toward", () => {
       number: 3,
       name: "Captain",
       canDoAfter: "Take a boat out on your own.",
-        howToEarn: "Take your own crew out.",
     });
   });
 
@@ -220,7 +215,6 @@ describe("the level a class counts toward", () => {
         number: 2,
         name: "First mate",
         canDoAfter: "Plan a trip and handle the boat at the dock.",
-        howToEarn: "Pass a check trip.",
       });
     });
   }

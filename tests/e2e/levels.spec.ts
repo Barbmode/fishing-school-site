@@ -5,8 +5,8 @@ import { withLevelMarkSite } from "./servers";
 import { levelWithMark } from "./switches-flipped-content";
 
 // These tests run against the fixture content in tests/fixtures/content:
-//   levels.yaml: three levels, the third's line with a placeholder, each
-//     with how it is earned, and no mark pictures.
+//   levels.yaml: three levels, the third's line with a placeholder, and no
+//     mark pictures.
 //   subjects: Fishing and Conservation count toward level 1, Running a boat
 //     toward level 2, and Gear's level is still the placeholder [LEVEL]. No
 //     class counts toward level 3.
@@ -18,7 +18,6 @@ const levels = [
     number: 1,
     name: "Fixture level one",
     canDoAfter: "Fixture line about what a student can do after level one.",
-    howToEarn: "Fixture line about how to earn level one.",
     classes: [
       { name: "Fishing", href: "/classes/fishing" },
       { name: "Conservation", href: "/classes/conservation" },
@@ -28,14 +27,12 @@ const levels = [
     number: 2,
     name: "Fixture level two",
     canDoAfter: "Fixture line about what a student can do after level two.",
-    howToEarn: "Fixture line about how to earn level two.",
     classes: [{ name: "Running a boat", href: "/classes/running-a-boat" }],
   },
   {
     number: 3,
     name: "Fixture level three",
     canDoAfter: "Fixture line about what a student can do after level [THREE].",
-    howToEarn: "Fixture line about how to earn level three.",
     classes: [],
   },
 ];
@@ -279,15 +276,6 @@ test.describe("the home page's Levels section", () => {
     ).toBe(true);
   });
 
-  test("leaves out how each level is earned, which is on the levels page", async ({
-    page,
-  }) => {
-    await expect(section(page)).not.toContainText("Fixture how you earn it");
-    for (const { howToEarn } of levels) {
-      await expect(section(page)).not.toContainText(howToEarn);
-    }
-  });
-
   test("a level without a mark picture shows its number in a circle", async ({
     page,
   }) => {
@@ -361,18 +349,6 @@ test.describe("the levels page", () => {
       main(page).getByRole("heading", { level: 2 }).first(),
     ]);
   });
-
-  for (const { number, canDoAfter, howToEarn } of levels) {
-    test(`level ${number} says how it is earned, after what a student can do after it`, async ({
-      page,
-    }) => {
-      const earn = level(page, number).getByText(
-        `Fixture how you earn it: ${howToEarn}`,
-      );
-      await expect(earn).toBeVisible();
-      await expectInOrder([level(page, number).getByText(canDoAfter), earn]);
-    });
-  }
 
   for (const { number, canDoAfter, classes } of levels) {
     test(`level ${number} says what a student can do after it, and ${classes.length === 0 ? "lists no classes, as none counts toward it" : "links to each class that counts toward it"}`, async ({

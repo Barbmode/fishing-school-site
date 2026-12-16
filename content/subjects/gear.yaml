@@ -17,9 +17,10 @@ photo:
   aspectRatio: "4:3"
   src: /photos/rod-and-wake.jpg
 
-# The level this class earns: its number in content/levels.yaml, written
-# alone, such as "level: 1" with no brackets. Every class earns Learn (1).
-level: 1
+# The level this class counts toward: its number in content/levels.yaml,
+# written alone, such as "level: 1" with no brackets. Not decided yet, so it
+# is a placeholder for now.
+level: "[LEVEL]"
 
 # Where this class meets: the id of a place in content/locations.yaml.
 # Not decided yet, so it is a placeholder for now.

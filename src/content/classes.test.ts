@@ -33,7 +33,6 @@ describe("subjects and class versions", () => {
         number: 1,
         name: "Deckhand",
         canDoAfter: "Cast, tie a knot and land a fish.",
-        howToEarn: "Finish any class.",
       },
       location: {
         id: "ramp",
