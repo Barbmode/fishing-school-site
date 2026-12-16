@@ -86,6 +86,9 @@
   --spacing-touch: 2.75rem;
   /* A level's mark: its picture, or its number in a circle */
   --spacing-mark: 4rem;
+  /* The instructor's face in its circle on the home page: a phone, then desktop */
+  --spacing-face: 5rem;
+  --spacing-face-wide: 8rem;
   /* Room kept clear above a bar pinned to the bottom of the screen; at least its height */
   --spacing-pinned-bar: 5rem;
 

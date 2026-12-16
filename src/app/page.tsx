@@ -53,7 +53,7 @@ export default function Home() {
 
       <section
         aria-labelledby="whos-learning"
-        className="mx-auto max-w-page px-gutter py-section desktop:pb-section-wide"
+        className="mx-auto max-w-page px-gutter py-section"
       >
         <h2 id="whos-learning" className="mb-stack text-heading font-heavy">
           <ContentText value={whosLearning.heading} />
