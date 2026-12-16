@@ -249,7 +249,12 @@ test.describe("the header's rows on desktop", () => {
 
   // From the desktop breakpoint up: --breakpoint-desktop, 60rem, in
   // src/app/globals.css.
-  for (const width of [960, 1280]) {
+  // The name has the school's mark beside it, so at the narrowest desktop
+  // width it takes a row of its own; from a laptop's width it shares one.
+  for (const { width, nameSharesRow } of [
+    { width: 960, nameSharesRow: false },
+    { width: 1280, nameSharesRow: true },
+  ]) {
     test.describe(`at ${width}px wide`, () => {
       test.use({ viewport: { width, height: 800 } });
 
@@ -258,14 +263,16 @@ test.describe("the header's rows on desktop", () => {
         await page.goto("/");
       });
 
-      test('a name as long as "Tampa Bay Fishing School" shares one row with the five pages and See all dates', async ({
+      test(`a name as long as "Tampa Bay Fishing School", with the mark, ${nameSharesRow ? "shares one row with" : "takes a row, with"} the five pages and See all dates${nameSharesRow ? "" : " together under it"}`, async ({
         page,
       }) => {
         await nameTheSchool(page, "Tampa Bay Fishing School");
 
-        expect(await headerRows(page)).toEqual([
-          ["Tampa Bay Fishing School", ...pagesAndButton],
-        ]);
+        expect(await headerRows(page)).toEqual(
+          nameSharesRow
+            ? [["Tampa Bay Fishing School", ...pagesAndButton]]
+            : [["Tampa Bay Fishing School"], pagesAndButton],
+        );
       });
 
       test("a name too long to share the row puts the five pages and See all dates together on one row under it", async ({
@@ -286,7 +293,9 @@ async function nameTheSchool(page: Page, name: string) {
   await mainMenu(page)
     .getByRole("link", { name: school })
     .evaluate((link, name) => {
-      link.textContent = name;
+      // Only the words: the mark beside them stays.
+      const words = link.querySelector("span") ?? link;
+      words.textContent = name;
     }, name);
   // Measure in the site's typeface, not the one shown while it loads.
   await page.evaluate(async () => {
@@ -342,7 +351,9 @@ test.describe("footer", () => {
 
       await expect(footer.getByText(school)).toBeVisible();
       await expect(footer.getByText("Tampa Bay, Florida")).toBeVisible();
-      await expect(footer.getByText("Text or call (813) 555-0100")).toBeVisible();
+      await expect(
+        footer.getByText("Text or call (813) 555-0100"),
+      ).toBeVisible();
       await expect(
         footer.getByRole("link", { name: "Call (813) 555-0100" }),
       ).toHaveAttribute("href", "tel:+18135550100");
@@ -399,11 +410,12 @@ test.describe("not-found page", () => {
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(
       "Fixture heading for a missing page",
     );
-    await expect(main.getByText("Fixture message for a missing page.")).toBeVisible();
-    await expect(main.getByRole("link", { name: /home page/i })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    await expect(
+      main.getByText("Fixture message for a missing page."),
+    ).toBeVisible();
+    await expect(
+      main.getByRole("link", { name: /home page/i }),
+    ).toHaveAttribute("href", "/");
     await expect(main.getByRole("link", { name: /classes/i })).toHaveAttribute(
       "href",
       "/classes",
@@ -460,19 +472,17 @@ test.describe("touch targets", () => {
       await page.goto(url);
       if (onPhone(testInfo.project.name)) await menuButton(page).click();
 
-      const tooSmall = await page
-        .locator("a, button")
-        .evaluateAll((targets) =>
-          targets
-            .map((target) => ({
-              name: target.textContent?.trim(),
-              box: target.getBoundingClientRect(),
-            }))
-            // Skip what isn't on screen, such as the skip link until it has focus.
-            .filter(({ box }) => box.width > 1 && box.height > 1)
-            .filter(({ box }) => box.width < 44 || box.height < 44)
-            .map(({ name, box }) => `${name} (${box.width}x${box.height})`),
-        );
+      const tooSmall = await page.locator("a, button").evaluateAll((targets) =>
+        targets
+          .map((target) => ({
+            name: target.textContent?.trim(),
+            box: target.getBoundingClientRect(),
+          }))
+          // Skip what isn't on screen, such as the skip link until it has focus.
+          .filter(({ box }) => box.width > 1 && box.height > 1)
+          .filter(({ box }) => box.width < 44 || box.height < 44)
+          .map(({ name, box }) => `${name} (${box.width}x${box.height})`),
+      );
       expect(tooSmall).toEqual([]);
     });
   }

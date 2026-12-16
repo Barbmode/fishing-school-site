@@ -179,9 +179,10 @@ test.describe("the home page's Who's teaching block", () => {
         .getByRole("region", { name: "Fixture who's learning?" })
         .getByRole("list"),
     );
-    const heading = await box(block(page).getByRole("heading", { level: 2 }));
-    expect(heading.x).toBeCloseTo(fullWidth.x, 0);
-    expect(heading.width).toBeCloseTo(fullWidth.width, 0);
+    // The row, between its rules.
+    const row = await box(block(page).locator(":scope > div"));
+    expect(row.x).toBeCloseTo(fullWidth.x, 0);
+    expect(row.width).toBeCloseTo(fullWidth.width, 0);
 
     // The fixture's fresh report shows on the home page, on a row of its own.
     const teaching = await box(block(page));
@@ -191,23 +192,27 @@ test.describe("the home page's Who's teaching block", () => {
     expect(report.y).toBeGreaterThanOrEqual(teaching.y + teaching.height);
   });
 
-  test("puts the photo on one side and the words on the other on desktop, and stacks them on a phone", async ({
+  test("shows the photo as a small circle beside the words, on desktop and on a phone", async ({
     page,
   }, testInfo) => {
-    const photo = await box(block(page).getByRole("img"));
+    const slot = block(page).getByRole("img");
+    const photo = await box(slot);
     const wordsBox = await box(words(page));
+    const row = await box(block(page).locator(":scope > div"));
 
-    if (onPhone(testInfo.project.name)) {
-      expect(wordsBox.y).toBeGreaterThanOrEqual(photo.y + photo.height);
-      await expectNoSidewaysScrolling(page);
-    } else {
-      expect(wordsBox.x).toBeGreaterThanOrEqual(photo.x + photo.width);
-      expect(wordsBox.y).toBeLessThan(photo.y + photo.height);
-      // The photo takes about half the page.
-      const heading = await box(block(page).getByRole("heading", { level: 2 }));
-      expect(photo.width / heading.width).toBeGreaterThan(0.4);
-      expect(photo.width / heading.width).toBeLessThan(0.6);
-    }
+    expect(wordsBox.x).toBeGreaterThanOrEqual(photo.x + photo.width);
+    expect(wordsBox.y).toBeLessThan(photo.y + photo.height);
+    // Small: a slim row, not a half-page photo.
+    expect(photo.width / row.width).toBeLessThan(0.25);
+    // Round: its frame is a circle.
+    expect(Math.abs(photo.width - photo.height)).toBeLessThanOrEqual(1);
+    expect(
+      await slot.evaluate(
+        (element) =>
+          getComputedStyle(element.parentElement!).borderTopLeftRadius,
+      ),
+    ).toBe("50%");
+    if (onPhone(testInfo.project.name)) await expectNoSidewaysScrolling(page);
   });
 
   test("with no proof lines, shows nothing for them: no heading, no list and no gap", async ({
@@ -319,7 +324,11 @@ test.describe("the About us page", () => {
       await expectInOrder([names.nth(0), names.nth(1)]);
       await expectNoSidewaysScrolling(page);
     } else {
-      expect((await box(names.nth(0))).y).toBe((await box(names.nth(1))).y);
+      // The same row, to within a pixel's rounding.
+      expect((await box(names.nth(0))).y).toBeCloseTo(
+        (await box(names.nth(1))).y,
+        0,
+      );
     }
   });
 

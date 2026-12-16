@@ -50,7 +50,7 @@ export function LevelSteps({
             {index < levels.length - 1 && (
               // The line to the next level's mark: down the side on a phone,
               // across on desktop.
-              <div className="flex-1 border-l border-ink desktop:border-t desktop:border-l-0" />
+              <div className="flex-1 border-l-2 border-bay desktop:border-t-2 desktop:border-l-0" />
             )}
           </div>
           <div className="flex min-w-flush flex-col items-start gap-snug pb-section desktop:pr-gutter desktop:pb-flush">
@@ -93,7 +93,7 @@ function Mark({ number, mark }: Pick<Level, "number" | "mark">) {
       <Image src={mark} alt="" fill sizes="4rem" className="object-contain" />
     </div>
   ) : (
-    <div className="flex size-mark shrink-0 items-center justify-center rounded-round border border-ink text-heading font-bold">
+    <div className="flex size-mark shrink-0 items-center justify-center rounded-round bg-bay font-display text-heading font-heavy text-action-ink">
       {number}
     </div>
   );

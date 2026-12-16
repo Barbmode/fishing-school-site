@@ -23,11 +23,14 @@ export function ClosingSection() {
   return (
     <section
       aria-labelledby={hasQuestions ? "common-questions" : "pick-a-date"}
-      className={`mx-auto grid max-w-page items-start gap-section px-gutter py-section ${hasQuestions ? "desktop:grid-cols-3" : ""}`}
+      className={`mx-auto grid max-w-page items-start gap-section px-gutter py-section desktop:py-section-wide ${hasQuestions ? "desktop:grid-cols-3" : ""}`}
     >
       {hasQuestions && (
         <div className="desktop:col-span-2">
-          <h2 id="common-questions" className="mb-stack text-heading font-bold">
+          <h2
+            id="common-questions"
+            className="mb-stack text-heading font-heavy"
+          >
             <ContentText value={onHome.heading} />
           </h2>
           <QuestionList questions={featured} />
@@ -58,9 +61,9 @@ function DateBox() {
     <div
       role="group"
       aria-labelledby="pick-a-date"
-      className="flex flex-col items-start gap-stack rounded-panel bg-band-tint p-gutter"
+      className="flex flex-col items-start gap-stack rounded-panel border-t-4 border-bay bg-band-tint p-gutter desktop:p-section"
     >
-      <h2 id="pick-a-date" className="text-heading font-bold">
+      <h2 id="pick-a-date" className="text-heading font-heavy">
         <ContentText value={heading} />
       </h2>
       <p className="text-lead">

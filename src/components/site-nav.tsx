@@ -36,7 +36,7 @@ export function SiteNav({ brand, children }: SiteNavProps) {
   return (
     <nav
       aria-label="Main"
-      className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-gutter px-gutter py-snug"
+      className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-snug px-gutter py-snug desktop:gap-x-gutter desktop:py-stack"
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           close();
@@ -51,7 +51,7 @@ export function SiteNav({ brand, children }: SiteNavProps) {
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpenOn(open ? null : pathname)}
-        className="min-h-touch rounded-button border border-ink px-stack font-bold desktop:hidden"
+        className="min-h-touch rounded-button border-2 border-ink px-stack font-bold desktop:hidden"
       >
         Menu
       </button>
