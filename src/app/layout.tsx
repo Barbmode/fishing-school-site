@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -11,11 +11,12 @@ import "./globals.css";
 // Every page is built ahead of time. The build fails if one would need a server.
 export const ensureStatic = "navigation";
 
-// The one typeface. A stand-in until the brand is chosen; see globals.css.
-const standIn = Inter({
+// The one typeface, with its width axis for the wide headings; see globals.css.
+const archivo = Archivo({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-stand-in",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 /**
@@ -36,7 +37,7 @@ export function generateMetadata(): Metadata {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={standIn.variable}>
+    <html lang="en" className={archivo.variable}>
       <body>
         <a
           href="#main"

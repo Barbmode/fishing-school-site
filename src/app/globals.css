@@ -27,28 +27,39 @@
 
   /* Colour */
   --color-ground: #ffffff;
-  --color-ink: #17303d;
-  --color-photo-tint: #dde6ea;
-  --color-band-tint: #f2f6f7;
-  --color-rule: #c9d4d9;
+  /* The logo's slate navy: words, and the deep bands */
+  --color-ink: #30445b;
+  /* The logo's light teal: marks, lines and underlines. Never words on white. */
+  --color-bay: #7ab7c5;
+  /* Words that sit quieter than the ink on a deep band */
+  --color-on-ink-soft: #cfe3e9;
+  /* Life jacket orange, for the one solid button, with the dark words on it */
+  --color-action: #f6813a;
+  --color-action-ink: #1c2a39;
+  --color-photo-tint: #d6e7ec;
+  --color-band-tint: #edf5f7;
+  --color-rule: #c3dde3;
+  /* A rule on a deep band */
+  --color-ink-line: #4a6078;
   --color-placeholder: #ffe25c;
 
   /* Type sizes, each with its line height */
-  --text-display: 2.25rem;
-  --text-display--line-height: 1.15;
-  --text-display-wide: 3.25rem;
-  --text-display-wide--line-height: 1.1;
-  --text-heading: 1.75rem;
-  --text-heading--line-height: 1.2;
+  --text-display: 2.125rem;
+  --text-display--line-height: 1.05;
+  --text-display-wide: 3.75rem;
+  --text-display-wide--line-height: 1;
+  --text-heading: 1.875rem;
+  --text-heading--line-height: 1.1;
   --text-lead: 1.25rem;
-  --text-lead--line-height: 1.5;
-  --text-body: 1rem;
+  --text-lead--line-height: 1.45;
+  --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
   --text-label: 0.875rem;
   --text-label--line-height: 1.4;
 
   --font-weight-regular: 400;
   --font-weight-bold: 700;
+  --font-weight-heavy: 850;
 
   /* Spacing */
   /* No space at all, for something laid flush over another, such as a tile's link */
@@ -58,6 +69,10 @@
   --spacing-stack: 1rem;
   --spacing-gutter: 1.25rem;
   --spacing-section: 3rem;
+  /* Bigger space between the home page's sections on desktop */
+  --spacing-section-wide: 5.5rem;
+  /* How far the headline's panel rides up over the top photo on desktop */
+  --spacing-overlap: 9rem;
   /* The smallest height or width of anything tapped, such as links and buttons */
   --spacing-touch: 2.75rem;
   /* A level's mark: its picture, or its number in a circle */
@@ -67,6 +82,10 @@
 
   /* Widths */
   --container-measure: 70ch;
+  /* The headline's panel over the home page's top photo, on desktop */
+  --container-headline: 46rem;
+  /* The school's name in the header on a phone: two lines beside the mark */
+  --container-brand: 8.75rem;
   --container-page: 72rem;
   /* The box beside a page's main column on desktop, such as the sign-up box */
   --container-aside: 20rem;
@@ -80,8 +99,8 @@
 
   /* Corner radius */
   --radius-mark: 0.2rem;
-  --radius-button: 0.375rem;
-  --radius-panel: 0.5rem;
+  --radius-button: 999px;
+  --radius-panel: 0.75rem;
   /* Something drawn as a circle, such as a level's number in its mark */
   --radius-round: 50%;
 
@@ -90,9 +109,19 @@
   --focus-ring-offset: 2px;
 }
 
-/* The one typeface, loaded in the root layout. A stand-in until the brand is chosen. */
+/*
+ * The one typeface, Archivo, loaded in the root layout. Body words are its
+ * normal width; headings and the school's name use it wide and heavy, like a
+ * name painted on a hull (the `font-display` utility below).
+ */
 @theme inline {
-  --font-body: var(--font-stand-in), system-ui, sans-serif;
+  --font-body: var(--font-archivo), system-ui, sans-serif;
+}
+
+@utility font-display {
+  font-family: var(--font-body);
+  font-variation-settings: "wdth" 118;
+  letter-spacing: -0.015em;
 }
 
 @layer base {
@@ -104,8 +133,16 @@
     background-color: var(--color-ground);
   }
 
+  h1,
+  h2,
+  h3 {
+    font-variation-settings: "wdth" 112;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
   :focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-ink);
+    outline: var(--focus-ring-width) solid currentColor;
     outline-offset: var(--focus-ring-offset);
   }
 

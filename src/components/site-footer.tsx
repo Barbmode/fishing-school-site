@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
 import { textLink } from "@/components/link-styles";
+import { SchoolMark } from "@/components/school-mark";
 import { TextOrCall } from "@/components/text-or-call";
 import { content } from "@/content";
 import { pages } from "@/navigation";
@@ -12,25 +13,28 @@ export function SiteFooter() {
     content.siteSettings();
 
   return (
-    <footer className="border-t border-rule bg-band-tint">
+    <footer className="bg-ink text-ground">
       <div className="mx-auto grid max-w-page gap-gutter px-gutter py-section desktop:grid-cols-3 desktop:gap-section">
         <div className="flex flex-col gap-tight">
+          <SchoolMark onDark className="mb-snug h-mark w-auto self-start" />
           <p>
-            <span className="font-bold">
+            <span className="font-display text-lead font-heavy">
               <ContentText value={schoolName} />
             </span>
             {schoolLine && (
               <>
                 {" "}
                 {/* Moves whole to the next line when it doesn't fit beside the name. */}
-                <span className="inline-block">
+                <span className="inline-block font-display text-lead font-heavy text-bay">
                   <ContentText value={schoolLine} />
                 </span>
               </>
             )}
           </p>
           <p>
-            <ContentText value={area} />
+            <span className="text-on-ink-soft">
+              <ContentText value={area} />
+            </span>
           </p>
         </div>
 
@@ -46,7 +50,7 @@ export function SiteFooter() {
         </address>
 
         <nav aria-label="Footer">
-          <ul className="flex flex-col gap-tight">
+          <ul className="grid grid-cols-2 gap-x-gutter">
             {pages.map(({ href, label }) => (
               <li key={href}>
                 <Link href={href} className={textLink}>
@@ -57,7 +61,7 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <p className="text-label desktop:col-span-3">
+        <p className="border-t border-ink-line pt-stack text-label text-on-ink-soft desktop:col-span-3">
           <ContentText value={merchandiseLine} />
         </p>
       </div>

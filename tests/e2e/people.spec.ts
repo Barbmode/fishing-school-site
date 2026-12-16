@@ -319,7 +319,11 @@ test.describe("the About us page", () => {
       await expectInOrder([names.nth(0), names.nth(1)]);
       await expectNoSidewaysScrolling(page);
     } else {
-      expect((await box(names.nth(0))).y).toBe((await box(names.nth(1))).y);
+      // The same row, to within a pixel's rounding.
+      expect((await box(names.nth(0))).y).toBeCloseTo(
+        (await box(names.nth(1))).y,
+        0,
+      );
     }
   });
 

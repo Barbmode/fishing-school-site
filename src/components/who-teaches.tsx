@@ -19,7 +19,7 @@ export function WhoTeaches({
 
   return (
     <section aria-labelledby="who-teaches" className="mt-section">
-      <h2 id="who-teaches" className="mb-stack text-heading font-bold">
+      <h2 id="who-teaches" className="mb-stack text-heading font-heavy">
         <ContentText value={heading} />
       </h2>
       <InstructorRows instructors={instructors} />

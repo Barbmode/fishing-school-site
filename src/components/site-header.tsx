@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ContentLink } from "@/components/content-link";
 import { ContentText } from "@/components/content-text";
 import { solidButton } from "@/components/link-styles";
+import { SchoolMark } from "@/components/school-mark";
 import { SiteNav } from "@/components/site-nav";
 import { content } from "@/content";
 import { menuPages } from "@/navigation";
@@ -11,14 +12,18 @@ export function SiteHeader() {
   const { schoolName, signUpUrl } = content.siteSettings();
 
   return (
-    <header className="border-b border-rule">
+    <header className="border-b border-rule bg-ground">
       <SiteNav
         brand={
           <Link
             href="/"
-            className="flex min-h-touch items-center text-lead font-bold"
+            className="flex min-h-touch items-center gap-snug text-lead leading-none font-heavy max-desktop:text-body"
           >
-            <ContentText value={schoolName} />
+            <SchoolMark className="h-touch w-auto shrink-0" />
+            {/* On a phone the name takes two lines beside the mark, so the Menu button keeps its row. */}
+            <span className="max-w-brand text-balance desktop:max-w-none">
+              <ContentText value={schoolName} />
+            </span>
           </Link>
         }
       >
@@ -37,7 +42,7 @@ export function SiteHeader() {
             >
               <Link
                 href={href}
-                className="flex min-h-touch min-w-touch items-center whitespace-nowrap hover:underline"
+                className="flex min-h-touch min-w-touch items-center whitespace-nowrap decoration-bay decoration-2 underline-offset-8 hover:underline"
               >
                 {label}
               </Link>

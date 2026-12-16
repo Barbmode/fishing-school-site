@@ -14,12 +14,17 @@ type ClassDetailProps = {
  * over a list from the subject's file. A subject with nothing in the list
  * has no such section.
  */
-export function ClassDetail({ id, heading, items, className }: ClassDetailProps) {
+export function ClassDetail({
+  id,
+  heading,
+  items,
+  className,
+}: ClassDetailProps) {
   if (items.length === 0) return null;
 
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={className}>
-      <h2 id={`${id}-heading`} className="mb-stack text-heading font-bold">
+      <h2 id={`${id}-heading`} className="mb-stack text-heading font-heavy">
         <ContentText value={heading} />
       </h2>
       <ul className="max-w-measure list-disc space-y-snug pl-gutter">

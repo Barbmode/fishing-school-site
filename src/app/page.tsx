@@ -29,36 +29,33 @@ export default function Home() {
 
   return (
     <>
-      {/* One wide photo across the page, then the headline and its line under it. */}
-      <section
-        aria-labelledby="headline"
-        className="mx-auto flex max-w-page flex-col gap-gutter px-gutter py-section"
-      >
-        <PhotoSlot
-          photo={hero}
-          // The page width, less a gutter each side. Keep in step with
-          // --container-page and --spacing-gutter in globals.css.
-          sizes="(min-width: 72rem) 69.5rem, calc(100vw - 2.5rem)"
-          preload
-        />
-        <div className="max-w-measure">
-          <h1
-            id="headline"
-            className="text-display font-bold desktop:text-display-wide"
-          >
-            <ContentText value={headline} />
-          </h1>
-          <p className="mt-stack text-lead">
-            <ContentText value={supportingLine} />
-          </p>
+      {/*
+        One photo edge to edge, then the headline on a slate panel. On
+        desktop the panel rides up over the photo's bottom edge; on a phone it
+        sits under it, full width.
+      */}
+      <section aria-labelledby="headline">
+        <PhotoSlot photo={hero} sizes="100vw" bleed preload />
+        <div className="mx-auto max-w-page desktop:px-gutter">
+          <div className="relative bg-ink px-gutter py-section text-ground desktop:-mt-overlap desktop:max-w-headline desktop:rounded-panel desktop:px-section">
+            <h1
+              id="headline"
+              className="font-display text-display font-heavy desktop:text-display-wide"
+            >
+              <ContentText value={headline} />
+            </h1>
+            <p className="mt-stack text-lead text-on-ink-soft">
+              <ContentText value={supportingLine} />
+            </p>
+          </div>
         </div>
       </section>
 
       <section
         aria-labelledby="whos-learning"
-        className="mx-auto max-w-page px-gutter pb-section"
+        className="mx-auto max-w-page px-gutter py-section desktop:pb-section-wide"
       >
-        <h2 id="whos-learning" className="mb-stack text-heading font-bold">
+        <h2 id="whos-learning" className="mb-stack text-heading font-heavy">
           <ContentText value={whosLearning.heading} />
         </h2>
         <DoorList doors={whosLearning.doors} />

@@ -20,7 +20,7 @@ type TakeNextProps = {
 export function TakeNext({ id, heading, subject, className }: TakeNextProps) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className={className}>
-      <h2 id={`${id}-heading`} className="mb-stack text-heading font-bold">
+      <h2 id={`${id}-heading`} className="mb-stack text-heading font-heavy">
         <ContentText value={heading} />
       </h2>
       {/* The link is on the name, so a screen reader hears just the name,

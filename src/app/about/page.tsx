@@ -41,7 +41,7 @@ export default function AboutPage() {
       </div>
 
       <section aria-labelledby="about-instructors">
-        <h2 id="about-instructors" className="mb-stack text-heading font-bold">
+        <h2 id="about-instructors" className="mb-stack text-heading font-heavy">
           <ContentText
             value={forHowMany(instructorWords.heading, instructors.length)}
           />
@@ -50,7 +50,7 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="about-safety" className="max-w-measure">
-        <h2 id="about-safety" className="mb-stack text-heading font-bold">
+        <h2 id="about-safety" className="mb-stack text-heading font-heavy">
           <ContentText value={safety.heading} />
         </h2>
         <ul className="flex list-disc flex-col gap-tight pl-gutter">

@@ -19,9 +19,9 @@ export function WhosTeaching() {
   return (
     <section
       aria-labelledby="whos-teaching"
-      className="mx-auto max-w-page px-gutter pb-section"
+      className="mx-auto max-w-page px-gutter pb-section desktop:pb-section-wide"
     >
-      <h2 id="whos-teaching" className="mb-stack text-heading font-bold">
+      <h2 id="whos-teaching" className="mb-stack text-heading font-heavy">
         <ContentText value={heading} />
       </h2>
       <div className="grid gap-stack desktop:grid-cols-2 desktop:items-start desktop:gap-section">

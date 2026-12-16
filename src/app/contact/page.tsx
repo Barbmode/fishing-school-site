@@ -33,8 +33,11 @@ export default function ContactPage() {
       </div>
 
       <div className="grid gap-section desktop:grid-cols-2">
-        <section aria-labelledby="contact-phone" className="flex flex-col gap-stack">
-          <h2 id="contact-phone" className="text-heading font-bold">
+        <section
+          aria-labelledby="contact-phone"
+          className="flex flex-col gap-stack"
+        >
+          <h2 id="contact-phone" className="text-heading font-heavy">
             <ContentText value={headings.phone.heading} />
           </h2>
           <p className="text-lead">
@@ -47,8 +50,11 @@ export default function ContactPage() {
           />
         </section>
 
-        <section aria-labelledby="contact-email" className="flex flex-col gap-stack">
-          <h2 id="contact-email" className="text-heading font-bold">
+        <section
+          aria-labelledby="contact-email"
+          className="flex flex-col gap-stack"
+        >
+          <h2 id="contact-email" className="text-heading font-heavy">
             <ContentText value={headings.email.heading} />
           </h2>
           <p className="text-lead">
