@@ -18,7 +18,11 @@ type PhotoSlotProps = {
    * is to come; what it will show is still read aloud.
    */
   small?: boolean | "on a phone";
-  /** Run edge to edge with square corners, such as the home page's top photo. */
+  /**
+   * The home page's top photo: edge to edge with square corners, and on
+   * desktop capped in height so the headline under it is on the first
+   * screen. Capped, it keeps its width and shows less top and bottom.
+   */
   bleed?: boolean;
 };
 
@@ -39,7 +43,7 @@ export function PhotoSlot({
 
   return (
     <div
-      className={`relative overflow-hidden bg-photo-tint ${bleed ? "" : "rounded-panel"} ${className}`}
+      className={`relative overflow-hidden bg-photo-tint ${bleed ? "w-full desktop:max-h-hero-photo desktop:min-h-hero-photo-least" : "rounded-panel"} ${className}`}
       style={style}
       {...(src
         ? {}

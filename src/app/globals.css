@@ -46,7 +46,7 @@
   /* Type sizes, each with its line height */
   --text-display: 2.125rem;
   --text-display--line-height: 1.05;
-  --text-display-wide: 3.75rem;
+  --text-display-wide: 3.5rem;
   --text-display-wide--line-height: 1;
   --text-heading: 1.875rem;
   --text-heading--line-height: 1.1;
@@ -72,7 +72,16 @@
   /* Bigger space between the home page's sections on desktop */
   --spacing-section-wide: 5.5rem;
   /* How far the headline's panel rides up over the top photo on desktop */
-  --spacing-overlap: 9rem;
+  --spacing-overlap: 6rem;
+  /*
+   * The home page's top photo on desktop is no taller than this, so the
+   * header, the photo and the headline's panel all fit on one screen, even
+   * a short laptop window. The rem is room for the header and the part of
+   * the panel below the photo.
+   */
+  --spacing-hero-photo: calc(100svh - 14rem);
+  /* ...but never shorter than this, on a very short window */
+  --spacing-hero-photo-least: 18rem;
   /* The smallest height or width of anything tapped, such as links and buttons */
   --spacing-touch: 2.75rem;
   /* A level's mark: its picture, or its number in a circle */
@@ -83,7 +92,7 @@
   /* Widths */
   --container-measure: 70ch;
   /* The headline's panel over the home page's top photo, on desktop */
-  --container-headline: 46rem;
+  --container-headline: 56rem;
   /* The school's name in the header on a phone: two lines beside the mark */
   --container-brand: 8.75rem;
   --container-page: 72rem;

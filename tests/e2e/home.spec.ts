@@ -249,6 +249,35 @@ test.describe("the top", () => {
   }
 });
 
+test.describe("the top, in a short laptop window", () => {
+  // A laptop browser with its toolbars and a bar along the bottom of the page.
+  test.use({ viewport: { width: 1288, height: 582 } });
+
+  test.beforeEach(async ({ page }, testInfo) => {
+    test.skip(onPhone(testInfo), "desktop layout");
+    await page.goto(`${withHomePhotosSite}/`);
+  });
+
+  test("the photo is shorter, still edge to edge, and the whole headline is on the first screen, with its line starting there", async ({
+    page,
+  }) => {
+    const top = await box(
+      page.getByRole("img", { name: topPhoto, exact: true }),
+    );
+    const line = await box(
+      page.getByText("Fixture supporting line for classes of up to"),
+    );
+
+    expectLinedUp(top.x, 0);
+    expectLinedUp(top.width, 1288);
+    expect(top.width / top.height).toBeGreaterThan(topPhotoShape.desktop);
+    const headline = await box(page.getByRole("heading", { level: 1 }));
+    expect(headline.y + headline.height).toBeLessThanOrEqual(582);
+    // A long line, as the fixture's is, may run on past the first screen.
+    expect(line.y).toBeLessThan(582);
+  });
+});
+
 for (const placeholder of ["[GROUP SIZE]", "[LOCATION 1]"]) {
   test(`highlights the placeholder ${placeholder} so nobody mistakes it for real content`, async ({
     page,
