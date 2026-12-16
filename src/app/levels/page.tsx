@@ -11,9 +11,9 @@ export function generateMetadata(): Metadata {
   return pageMetadata({ title, description: intro, href: levelsHref });
 }
 
-/** The levels page: each level, what a student can do after it, and the classes that count toward it. */
+/** The levels page: each level, what a student can do after it, and the classes that count toward it, and how it is earned. */
 export default function LevelsPage() {
-  const { title, intro, classesLabel } = content.levelsPage();
+  const { title, intro, classesLabel, howToEarnLabel } = content.levelsPage();
 
   return (
     <div className="mx-auto flex max-w-page flex-col gap-section px-gutter py-section">
@@ -29,6 +29,7 @@ export default function LevelsPage() {
         levels={content.levels()}
         headingLevel={2}
         classesLabel={classesLabel}
+        howToEarnLabel={howToEarnLabel}
       />
     </div>
   );

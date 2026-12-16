@@ -4,6 +4,7 @@
 title: Fixture levels
 intro: Fixture line about how the levels work.
 classesLabel: Fixture classes that count toward it
+howToEarnLabel: Fixture how you earn it
 home:
   heading: Fixture levels
   intro: Fixture line introducing the levels.
@@ -15,9 +16,12 @@ levels:
   - number: 1
     name: Fixture level one
     canDoAfter: Fixture line about what a student can do after level one.
+    howToEarn: Fixture line about how to earn level one.
   - number: 2
     name: Fixture level two
     canDoAfter: Fixture line about what a student can do after level two.
+    howToEarn: Fixture line about how to earn level two.
   - number: 3
     name: Fixture level three
     canDoAfter: Fixture line about what a student can do after level [THREE].
+    howToEarn: Fixture line about how to earn level three.

@@ -2,11 +2,14 @@
 # on the levels page (/levels), and on each class page as "Counts toward ...".
 # Anything in [CAPITALS] is a placeholder for a fact that is not decided yet.
 
-# The levels page: its title, a line or two under it, and the words above
-# each level's list of classes.
+# The levels page: its title, a line or two under it, the words above each
+# level's list of classes, and the words before how each level is earned.
 title: Levels
-intro: Classes build on each other. Start at Level 1 and move up as you learn.
-classesLabel: Classes that count toward it
+intro: >-
+  Three levels, named for the line on our logo: learn with us, catch on your
+  own, then teach your own crew. You earn each one on the water.
+classesLabel: Classes that earn it
+howToEarnLabel: How you earn it
 
 # The home page's Levels section.
 #   heading: the line above it.
@@ -14,16 +17,16 @@ classesLabel: Classes that count toward it
 #   link: the words of the link to the levels page.
 home:
   heading: Levels
-  intro: Classes build on each other. Start at Level 1 and move up as you learn.
+  intro: Learn with us. Catch on your own. Teach your crew.
   link: How levels work
 
 # The line on each class page saying which level the class counts toward,
-# such as "Counts toward Level 1: [NAME]", then a link to the levels page.
+# such as "Finish it to earn Level 1: Learn", then a link to the levels page.
 #   countsToward: the words before the level.
 #   link: the words of the link to the levels page.
 # Which level each class counts toward is in its file in content/subjects.
 classPage:
-  countsToward: Counts toward
+  countsToward: Finish it to earn
   link: How levels work
 
 # The levels, in order. Each has:
@@ -31,20 +34,36 @@ classPage:
 #     A class's file names its level by this number.
 #   name: the level's name.
 #   canDoAfter: what a student can do after this level.
+#   howToEarn: how a student earns this level. Shown on the levels page.
 #   mark: the level's mark picture, such as a badge, if it has one: a file
 #     in the public/photos folder, e.g. /photos/marks/level-1.png, ideally
 #     square with a see-through background. It shows in place of the
 #     level's number on the home page and the levels page. It is only seen,
 #     not read aloud: the level's name says which level it is. Leave it out
 #     and the level's number shows in a circle instead.
-# Not decided yet: how many levels, their names and what each one means.
+# The names come from the logo's line, "Learn. Catch. Teach." (Pat agreed,
+# 2026-12-16). The rest is a first draft for Pat to change.
 levels:
   - number: 1
-    name: "[LEVEL 1 NAME]"
-    canDoAfter: "[WHAT A STUDENT CAN DO AFTER LEVEL 1]"
+    name: Learn
+    canDoAfter: >-
+      You know the safety basics, you have steered a boat with an instructor
+      beside you, and you have cast, caught and let go a fish the right way.
+    howToEarn: Finish any one of our classes.
   - number: 2
-    name: "[LEVEL 2 NAME]"
-    canDoAfter: "[WHAT A STUDENT CAN DO AFTER LEVEL 2]"
+    name: Catch
+    canDoAfter: >-
+      You can launch a boat from a trailer, run it out and back, and find and
+      catch fish within the rules.
+    howToEarn: >-
+      Take Running a boat and Fishing, and get your Florida boating safety
+      card. Then come out for a half-day check trip: you run the boat and fish,
+      and we watch.
   - number: 3
-    name: "[LEVEL 3 NAME]"
-    canDoAfter: "[WHAT A STUDENT CAN DO AFTER LEVEL 3]"
+    name: Teach
+    canDoAfter: >-
+      You can take your family or friends out, plan the day around the weather
+      and the tide, and teach a beginner to cast and let a fish go.
+    howToEarn: >-
+      Bring your own crew on a trip with us aboard. You run the day and teach
+      them, and we step in only if we need to.

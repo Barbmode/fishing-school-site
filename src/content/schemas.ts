@@ -703,8 +703,8 @@ export const questionsSchema = ({ subjects }: QuestionsContext) =>
       }
     });
 /**
- * One level: its number, its name and what a student can do after it, and
- * the picture of its mark, if it has one. Without one, the page draws its
+ * One level: its number, its name, what a student can do after it, how a
+ * student earns it, and the picture of its mark, if it has one. Without one, the page draws its
  * number in a circle. Left empty, it has none.
  */
 const level = (context: SchemaContext) =>
@@ -714,6 +714,7 @@ const level = (context: SchemaContext) =>
       .refine(Number.isInteger, "must be a whole number, such as 1"),
     name: text,
     canDoAfter: text,
+    howToEarn: text,
     mark: emptyMeansNone(
       pictureFile(context, {
         what: "picture",
@@ -731,6 +732,7 @@ export const levelsSchema = (context: SchemaContext) =>
     title: text,
     intro: text,
     classesLabel: text,
+    howToEarnLabel: text,
     home: z.strictObject({ heading: text, intro: text, link: text }),
     classPage: z.strictObject({ countsToward: text, link: text }),
     levels: z
