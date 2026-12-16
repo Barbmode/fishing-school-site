@@ -31,7 +31,9 @@ async function subjectFor({ params }: ClassPageProps) {
   return subject;
 }
 
-export async function generateMetadata(props: ClassPageProps): Promise<Metadata> {
+export async function generateMetadata(
+  props: ClassPageProps,
+): Promise<Metadata> {
   const { slug, name, summary } = await subjectFor(props);
   return pageMetadata({
     title: name,
@@ -95,7 +97,7 @@ export default async function ClassPage(props: ClassPageProps) {
         >
           <h2
             id={`${pickYourClassId}-heading`}
-            className="mb-stack text-heading font-bold"
+            className="mb-stack text-heading font-heavy"
           >
             <ContentText value={pickYourClass.heading} />
           </h2>

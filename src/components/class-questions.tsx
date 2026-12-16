@@ -16,10 +16,13 @@ export function ClassQuestions({ slug }: { slug: string }) {
   if (questions.length === 0) return null;
 
   return (
-    <section aria-labelledby="questions-about-this-class" className="mt-section">
+    <section
+      aria-labelledby="questions-about-this-class"
+      className="mt-section"
+    >
       <h2
         id="questions-about-this-class"
-        className="mb-stack text-heading font-bold"
+        className="mb-stack text-heading font-heavy"
       >
         <ContentText value={onClassPage.heading} />
       </h2>

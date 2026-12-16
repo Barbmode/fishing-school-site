@@ -166,20 +166,31 @@ test.describe("the top", () => {
       });
 
       function photo(page: Page) {
-        return page.getByRole("img", { name: photoName(topPhoto), exact: true });
+        return page.getByRole("img", {
+          name: photoName(topPhoto),
+          exact: true,
+        });
       }
 
-      test("the photo spans the page width, above the headline", async ({
+      test("the photo runs edge to edge across the screen, above the headline", async ({
         page,
-      }) => {
+      }, testInfo) => {
         const top = await box(photo(page));
-        // The doors' list spans the page width, as every section does.
-        const pageWidth = await box(whosLearning(page).getByRole("list"));
+        const screenWidth = await page.evaluate(
+          () => document.documentElement.clientWidth,
+        );
         const headline = await box(page.getByRole("heading", { level: 1 }));
 
-        expectLinedUp(top.x, pageWidth.x);
-        expectLinedUp(top.x + top.width, pageWidth.x + pageWidth.width);
-        expect(headline.y).toBeGreaterThanOrEqual(top.y + top.height);
+        expectLinedUp(top.x, 0);
+        expectLinedUp(top.x + top.width, screenWidth);
+        if (onPhone(testInfo)) {
+          // On a phone the headline's panel sits under the photo.
+          expect(headline.y).toBeGreaterThanOrEqual(top.y + top.height);
+        } else {
+          // On desktop its panel rides up over the photo's bottom edge, but
+          // the headline starts in the photo's lower half, so the photo shows.
+          expect(headline.y).toBeGreaterThan(top.y + top.height / 2);
+        }
       });
 
       test("the photo is taller on a phone and wide and short on desktop, each shape from content", async ({
@@ -192,25 +203,37 @@ test.describe("the top", () => {
         expect(width / height).toBeCloseTo(shape, 1);
       });
 
-      test("the headline and its line sit under the photo, left-aligned, at the reading width", async ({
+      test("the headline and its line are left-aligned in the page column, at the reading width", async ({
         page,
       }, testInfo) => {
-        const top = await box(photo(page));
+        // The doors' list spans the page column, as every section does.
+        const pageWidth = await box(whosLearning(page).getByRole("list"));
         const headline = page.getByRole("heading", { level: 1 });
-        const line = page.getByText("Fixture supporting line for classes of up to");
+        const line = page.getByText(
+          "Fixture supporting line for classes of up to",
+        );
 
+        // On a phone the words line up with the page column; on desktop they
+        // sit inside the headline's panel, which starts there.
+        const leftEdge = onPhone(testInfo) ? pageWidth.x : null;
+        let firstX: number | null = null;
         for (const words of [headline, line]) {
           const { x, width } = await box(words);
-          expectLinedUp(x, top.x);
-          expect(width).toBeLessThanOrEqual(top.width);
+          if (leftEdge !== null) expectLinedUp(x, leftEdge);
+          else expect(x).toBeGreaterThan(pageWidth.x);
+          if (firstX === null) firstX = x;
+          else expectLinedUp(x, firstX);
+          expect(width).toBeLessThanOrEqual(pageWidth.width);
           expect(
-            await words.evaluate((element) => getComputedStyle(element).textAlign),
+            await words.evaluate(
+              (element) => getComputedStyle(element).textAlign,
+            ),
           ).toMatch(/^(start|left)$/);
         }
         expect((await box(line)).y).toBeGreaterThan((await box(headline)).y);
         // On desktop the words stop well short of the photo's far edge.
         if (!onPhone(testInfo)) {
-          expect((await box(line)).width).toBeLessThan(top.width * 0.75);
+          expect((await box(line)).width).toBeLessThan(pageWidth.width * 0.75);
         }
       });
 
@@ -224,6 +247,35 @@ test.describe("the top", () => {
       });
     });
   }
+});
+
+test.describe("the top, in a short laptop window", () => {
+  // A laptop browser with its toolbars and a bar along the bottom of the page.
+  test.use({ viewport: { width: 1288, height: 582 } });
+
+  test.beforeEach(async ({ page }, testInfo) => {
+    test.skip(onPhone(testInfo), "desktop layout");
+    await page.goto(`${withHomePhotosSite}/`);
+  });
+
+  test("the photo is shorter, still edge to edge, and the whole headline is on the first screen, with its line starting there", async ({
+    page,
+  }) => {
+    const top = await box(
+      page.getByRole("img", { name: topPhoto, exact: true }),
+    );
+    const line = await box(
+      page.getByText("Fixture supporting line for classes of up to"),
+    );
+
+    expectLinedUp(top.x, 0);
+    expectLinedUp(top.width, 1288);
+    expect(top.width / top.height).toBeGreaterThan(topPhotoShape.desktop);
+    const headline = await box(page.getByRole("heading", { level: 1 }));
+    expect(headline.y + headline.height).toBeLessThanOrEqual(582);
+    // A long line, as the fixture's is, may run on past the first screen.
+    expect(line.y).toBeLessThan(582);
+  });
 });
 
 for (const placeholder of ["[GROUP SIZE]", "[LOCATION 1]"]) {
@@ -323,7 +375,7 @@ test.describe("who's learning", () => {
       );
     });
 
-    test("shows a \"Photo to come\" panel on each door until it has a photo, saying what it will show on desktop", async ({
+    test('shows a "Photo to come" panel on each door until it has a photo, saying what it will show on desktop', async ({
       page,
     }, testInfo) => {
       for (const { title, photo } of doors) {
@@ -389,7 +441,9 @@ test.describe("who's learning", () => {
         const found = await doorBoxes(page);
         for (const { card, photo: shown, title } of found) {
           expect(shown.x).toBeGreaterThanOrEqual(card.x);
-          expect(shown.x + shown.width).toBeLessThanOrEqual(card.x + card.width);
+          expect(shown.x + shown.width).toBeLessThanOrEqual(
+            card.x + card.width,
+          );
           expect(title.y).toBeGreaterThanOrEqual(shown.y + shown.height);
           expect(shown.width / shown.height).toBeCloseTo(doorPhotoShape, 1);
         }
@@ -545,7 +599,9 @@ test.describe("what we teach", () => {
       for (const { name, path } of subjects) {
         await expect(subjectLink(page, name)).toHaveAttribute("href", path);
         await expect(
-          item(page, name).getByText(`Fixture line about ${name.toLowerCase()}.`),
+          item(page, name).getByText(
+            `Fixture line about ${name.toLowerCase()}.`,
+          ),
         ).toBeVisible();
         await expect(
           item(page, name).getByRole("img", {
@@ -588,7 +644,9 @@ test.describe("what we teach", () => {
           leading.item.x + leading.item.width,
         );
         expect(row.photo.width).toBeLessThan(leading.photo.width / 2);
-        expect(row.name.x).toBeGreaterThanOrEqual(row.photo.x + row.photo.width);
+        expect(row.name.x).toBeGreaterThanOrEqual(
+          row.photo.x + row.photo.width,
+        );
         expect(row.name.y).toBeLessThan(row.photo.y + row.photo.height);
       }
       // One under another, the first level with the top of the lead.
@@ -615,7 +673,9 @@ test.describe("what we teach", () => {
         const row = await subjectBoxes(page, name);
         expect(row.item.y).toBeGreaterThanOrEqual(above.y + above.height);
         expect(row.photo.width).toBeLessThan(row.item.width / 3);
-        expect(row.name.x).toBeGreaterThanOrEqual(row.photo.x + row.photo.width);
+        expect(row.name.x).toBeGreaterThanOrEqual(
+          row.photo.x + row.photo.width,
+        );
         expect(row.name.y).toBeLessThan(row.photo.y + row.photo.height);
         above = row.item;
       }

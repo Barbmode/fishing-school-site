@@ -16,7 +16,7 @@ export function WhereItMeets({ location }: { location: Location | Undecided }) {
 
   return (
     <section aria-labelledby="where-it-meets" className="mt-section">
-      <h2 id="where-it-meets" className="mb-stack text-heading font-bold">
+      <h2 id="where-it-meets" className="mb-stack text-heading font-heavy">
         <ContentText value={heading} />
       </h2>
       <p className="text-lead">

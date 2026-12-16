@@ -36,7 +36,7 @@ export default function PoliciesPage() {
           aria-labelledby={`${id}-heading`}
           className="flex flex-col gap-stack"
         >
-          <h2 id={`${id}-heading`} className="text-heading font-bold">
+          <h2 id={`${id}-heading`} className="text-heading font-heavy">
             <ContentText value={title} />
           </h2>
           <Markdown text={body} headingLevel={3} />

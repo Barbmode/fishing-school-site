@@ -28,7 +28,7 @@ export default function QuestionsPage() {
         const id = `topic-${index + 1}`;
         return (
           <section key={id} aria-labelledby={id} className="mt-section">
-            <h2 id={id} className="mb-stack text-heading font-bold">
+            <h2 id={id} className="mb-stack text-heading font-heavy">
               <ContentText value={topic} />
             </h2>
             <QuestionList questions={questions} />

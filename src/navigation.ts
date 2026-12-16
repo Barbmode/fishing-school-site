@@ -40,9 +40,11 @@ type Page = {
  * found". A subject's class page is not listed: it is reached from the
  * classes list.
  *
- * On desktop the school name, the `"always"` pages and "See all dates" share
- * one row, which has room for five pages beside a name as long as "Tampa Bay
- * Fishing School" (tests/e2e/site-shell.spec.ts checks it). Home is never in
+ * On desktop the school's mark and name, the `"always"` pages and "See all
+ * dates" share one row from a laptop's width, which has room for five pages
+ * beside a name as long as "Tampa Bay Fishing School"; at the narrowest
+ * desktop width the pages take a row of their own under the name
+ * (tests/e2e/site-shell.spec.ts checks both). Home is never in
  * the menu: the school name links home.
  */
 export const pages: readonly Page[] = [

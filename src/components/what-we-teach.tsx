@@ -20,8 +20,8 @@ export function WhatWeTeach() {
 
   return (
     <section aria-labelledby="what-we-teach" className="bg-band-tint">
-      <div className="mx-auto max-w-page px-gutter py-section">
-        <h2 id="what-we-teach" className="mb-stack text-heading font-bold">
+      <div className="mx-auto max-w-page px-gutter py-section desktop:py-section-wide">
+        <h2 id="what-we-teach" className="mb-stack text-heading font-heavy">
           <ContentText value={heading} />
         </h2>
         <ul
@@ -42,7 +42,10 @@ export function WhatWeTeach() {
             <SubjectWords subject={lead} />
           </li>
           {others.map((subject) => (
-            <li key={subject.slug} className="relative flex items-start gap-gutter">
+            <li
+              key={subject.slug}
+              className="relative flex items-start gap-gutter"
+            >
               {/* Keep in step with --container-thumbnail and --container-portrait in globals.css. */}
               <div className="w-thumbnail shrink-0 desktop:w-portrait">
                 <PhotoSlot

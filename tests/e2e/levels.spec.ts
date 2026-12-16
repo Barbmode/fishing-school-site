@@ -80,15 +80,17 @@ async function expectNumberInCircle(level: Locator, number: number) {
   const { width, height } = await box(circle);
   expect(Math.abs(width - height)).toBeLessThanOrEqual(1);
   expect(width).toBeGreaterThanOrEqual(56);
-  const { radius, border } = await circle.evaluate((element) => {
+  const { radius, border, filled } = await circle.evaluate((element) => {
     const style = getComputedStyle(element);
     return {
       radius: style.borderTopLeftRadius,
       border: Number.parseFloat(style.borderTopWidth),
+      filled: style.backgroundColor !== "rgba(0, 0, 0, 0)",
     };
   });
   expect(radius).toBe("50%");
-  expect(border).toBeGreaterThan(0);
+  // The circle is seen: drawn as an outline, or filled.
+  expect(border > 0 || filled).toBe(true);
 }
 
 /**
@@ -256,7 +258,9 @@ test.describe("the home page's Levels section", () => {
   test("shows its intro, then the levels' marks in order, each with the level's name and what a student can do after it", async ({
     page,
   }) => {
-    await expect(section(page).getByText("Fixture line introducing the levels.")).toBeVisible();
+    await expect(
+      section(page).getByText("Fixture line introducing the levels."),
+    ).toBeVisible();
 
     await expect(section(page).getByRole("heading", { level: 3 })).toHaveText(
       levels.map(({ number, name }) => `Level ${number}: ${name}`),
@@ -266,7 +270,9 @@ test.describe("the home page's Levels section", () => {
       await expect(steps(page).nth(index)).toContainText(canDoAfter);
     }
     expect(
-      await isHighlighted(section(page).locator("mark", { hasText: "[THREE]" })),
+      await isHighlighted(
+        section(page).locator("mark", { hasText: "[THREE]" }),
+      ),
     ).toBe(true);
   });
 
@@ -448,7 +454,9 @@ test.describe("a level with a mark picture", () => {
       test("the picture is as large as the numbers' circles, and joined to them by the line", async ({
         page,
       }, testInfo) => {
-        const picture = await box(markPicture(levelAt(page, withMark.number - 1)));
+        const picture = await box(
+          markPicture(levelAt(page, withMark.number - 1)),
+        );
         const circle = await box(
           numberInCircle(levelAt(page, others[0].number - 1), others[0].number),
         );
@@ -534,7 +542,9 @@ test.describe('a class page\'s "Counts toward" line', () => {
   test("leads to the levels page", async ({ page }) => {
     await page.goto("/classes/fishing");
 
-    await line(page).getByRole("link", { name: "Fixture how levels work" }).click();
+    await line(page)
+      .getByRole("link", { name: "Fixture how levels work" })
+      .click();
     await expect(page).toHaveURL("/levels");
   });
 

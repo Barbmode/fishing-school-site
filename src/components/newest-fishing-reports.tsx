@@ -61,7 +61,7 @@ async function ReportsToday({ newestFirst, words }: ReportsTodayProps) {
   return (
     <section aria-labelledby="fishing-report" className="bg-band-tint">
       <div className="mx-auto flex max-w-page flex-col items-start gap-stack px-gutter py-section">
-        <h2 id="fishing-report" className="text-heading font-bold">
+        <h2 id="fishing-report" className="text-heading font-heavy">
           <ContentText value={words.heading} />
         </h2>
         {/*
@@ -71,7 +71,11 @@ async function ReportsToday({ newestFirst, words }: ReportsTodayProps) {
          */}
         <ul className="grid w-full grid-cols-2 gap-gutter desktop:grid-cols-3">
           {reports.map((report, index) => (
-            <ReportCard key={report.slug} report={report} newest={index === 0} />
+            <ReportCard
+              key={report.slug}
+              report={report}
+              newest={index === 0}
+            />
           ))}
         </ul>
         <Link href={fishingReportsHref} className={textLink}>

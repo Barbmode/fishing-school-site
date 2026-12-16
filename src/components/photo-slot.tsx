@@ -18,6 +18,12 @@ type PhotoSlotProps = {
    * is to come; what it will show is still read aloud.
    */
   small?: boolean | "on a phone";
+  /**
+   * The home page's top photo: edge to edge with square corners, and on
+   * desktop capped in height so the headline under it is on the first
+   * screen. Capped, it keeps its width and shows less top and bottom.
+   */
+  bleed?: boolean;
 };
 
 /**
@@ -30,13 +36,14 @@ export function PhotoSlot({
   sizes,
   preload = false,
   small = false,
+  bleed = false,
 }: PhotoSlotProps) {
   const { description, aspectRatio, src } = photo;
   const { className, style } = shape(aspectRatio);
 
   return (
     <div
-      className={`relative overflow-hidden rounded-panel bg-photo-tint ${className}`}
+      className={`relative overflow-hidden bg-photo-tint ${bleed ? "w-full desktop:max-h-hero-photo desktop:min-h-hero-photo-least" : "rounded-panel"} ${className}`}
       style={style}
       {...(src
         ? {}
@@ -87,9 +94,10 @@ function ratio({ width, height }: AspectRatio) {
  * The slot's shape: one for every screen, or the phone's shape changing to
  * desktop's at the desktop breakpoint.
  */
-function shape(
-  aspectRatio: AspectRatio | PhotoWithTwoShapes["aspectRatio"],
-): { className: string; style: CSSProperties } {
+function shape(aspectRatio: AspectRatio | PhotoWithTwoShapes["aspectRatio"]): {
+  className: string;
+  style: CSSProperties;
+} {
   if (!("phone" in aspectRatio)) {
     return { className: "", style: { aspectRatio: ratio(aspectRatio) } };
   }
