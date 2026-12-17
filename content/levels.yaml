@@ -6,8 +6,7 @@
 # each level's list of classes.
 title: Levels
 intro: >-
-  Three levels, named for the line on our logo: learn with us, catch on your
-  own, then teach your own crew.
+  Three levels, from your first time out with us to taking your own crew out.
 classesLabel: Classes that count toward it
 
 # The home page's Levels section.
@@ -16,7 +15,9 @@ classesLabel: Classes that count toward it
 #   link: the words of the link to the levels page.
 home:
   heading: Levels
-  intro: Learn with us. Catch on your own. Teach your crew.
+  intro: >-
+    Classes build on each other: start with the basics and work up to taking
+    out your own crew.
   link: How levels work
 
 # The line on each class page saying which level the class counts toward,
@@ -40,16 +41,17 @@ classPage:
 #     not read aloud: the level's name says which level it is. Leave it out
 #     and the level's number shows in a circle instead.
 # The names come from the logo's line, "Learn. Catch. Teach." (Pat agreed,
-# 2026-12-16). Each level's line says what it means in general. The skills
-# for each level, how it is earned and which classes count toward it are
-# not decided yet: that waits on the curriculum.
+# 2026-12-16). Each level's line says, in general, what a student can do
+# after it; the three are written the same way. The skills for each level,
+# how it is earned and which classes count toward it are not decided yet:
+# that waits on the curriculum.
 levels:
   - number: 1
     name: Learn
-    canDoAfter: Out on the water with us, learning the basics.
+    canDoAfter: Learn the basics on the water, with us beside you.
   - number: 2
     name: Catch
-    canDoAfter: Doing it on your own.
+    canDoAfter: Run the boat and find fish on your own.
   - number: 3
     name: Teach
-    canDoAfter: Taking your own crew out and passing it on.
+    canDoAfter: Take your own crew out and pass it on.
