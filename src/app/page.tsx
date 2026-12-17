@@ -19,9 +19,9 @@ export function generateMetadata(): Metadata {
 }
 
 /**
- * The home page: the top (its photo, headline and doors), then Who's
- * teaching, What we teach, Levels, the newest fishing reports while they
- * are recent, and the closing section.
+ * The home page: the top (its photo, headline and doors), then What we
+ * teach, Who's teaching, Levels, the newest fishing reports while they are
+ * recent, and the closing section.
  */
 export default function Home() {
   const { headline, supportingLine, hero, whosLearning } = content.homePage();
@@ -66,9 +66,9 @@ export default function Home() {
         </p>
       </section>
 
-      <WhosTeaching />
-
       <WhatWeTeach />
+
+      <WhosTeaching />
 
       <LevelsSection />
 

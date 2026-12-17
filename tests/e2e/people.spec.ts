@@ -128,6 +128,21 @@ test.describe("the home page's Who's teaching block", () => {
     return block(page).getByRole("link", { name: "Fixture more about us" });
   }
 
+  /** The row: the photo and the words beside it. */
+  function row(page: Page) {
+    return block(page).locator(":scope > div");
+  }
+
+  /** The section above it, on a band of its own. */
+  function whatWeTeach(page: Page) {
+    return page.getByRole("region", { name: "Fixture what we teach" });
+  }
+
+  /** The section below it, on a band of its own. */
+  function levels(page: Page) {
+    return page.getByRole("region", { name: "Fixture levels" });
+  }
+
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
   });
@@ -149,25 +164,27 @@ test.describe("the home page's Who's teaching block", () => {
     );
   });
 
-  test('is the second section, directly after the top and before "What we teach"', async ({
+  // The whole page's order is in home.spec.ts; this is the block's place in it.
+  test('comes after "What we teach" and before Levels', async ({ page }) => {
+    await expectInOrder([whatWeTeach(page), block(page), levels(page)]);
+  });
+
+  test('sits apart from the bands of "What we teach" above and Levels below, by the space a band gives its own words', async ({
     page,
   }) => {
-    // The top is the photo, the headline and the doors under it.
-    const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
-    const sections = await main
-      .getByRole("heading", { level: 2 })
-      .allTextContents();
-    expect(sections.slice(0, 3)).toEqual([
-      "Fixture who's learning?",
-      "Fixture who's teaching",
-      "Fixture what we teach",
-    ]);
-    await expectInOrder([
-      page.getByRole("region", { name: "Fixture who's learning?" }),
-      block(page),
-      page.getByRole("region", { name: "Fixture what we teach" }),
-    ]);
+    // The space between What we teach's band and its own words.
+    const bandSpace = await whatWeTeach(page)
+      .locator(":scope > div")
+      .evaluate((element) =>
+        Number.parseFloat(getComputedStyle(element).paddingTop),
+      );
+    expect(bandSpace).toBeGreaterThan(0);
+
+    const above = await box(whatWeTeach(page));
+    const below = await box(levels(page));
+    const ours = await box(row(page));
+    expect(ours.y - (above.y + above.height)).toBeCloseTo(bandSpace, 0);
+    expect(below.y - (ours.y + ours.height)).toBeCloseTo(bandSpace, 0);
   });
 
   test("takes the full page width, sharing its row with nothing, not even the fishing report", async ({
@@ -179,10 +196,9 @@ test.describe("the home page's Who's teaching block", () => {
         .getByRole("region", { name: "Fixture who's learning?" })
         .getByRole("list"),
     );
-    // The row, between its rules.
-    const row = await box(block(page).locator(":scope > div"));
-    expect(row.x).toBeCloseTo(fullWidth.x, 0);
-    expect(row.width).toBeCloseTo(fullWidth.width, 0);
+    const ours = await box(row(page));
+    expect(ours.x).toBeCloseTo(fullWidth.x, 0);
+    expect(ours.width).toBeCloseTo(fullWidth.width, 0);
 
     // The fixture's fresh report shows on the home page, on a row of its own.
     const teaching = await box(block(page));
@@ -198,12 +214,12 @@ test.describe("the home page's Who's teaching block", () => {
     const slot = block(page).getByRole("img");
     const photo = await box(slot);
     const wordsBox = await box(words(page));
-    const row = await box(block(page).locator(":scope > div"));
+    const ours = await box(row(page));
 
     expect(wordsBox.x).toBeGreaterThanOrEqual(photo.x + photo.width);
     expect(wordsBox.y).toBeLessThan(photo.y + photo.height);
     // Small: a slim row, not a half-page photo.
-    expect(photo.width / row.width).toBeLessThan(0.25);
+    expect(photo.width / ours.width).toBeLessThan(0.25);
     // Round: its frame is a circle.
     expect(Math.abs(photo.width - photo.height)).toBeLessThanOrEqual(1);
     expect(
