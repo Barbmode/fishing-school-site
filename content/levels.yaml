@@ -45,13 +45,19 @@ classPage:
 # after it; the three are written the same way. The skills for each level,
 # how it is earned and which classes count toward it are not decided yet:
 # that waits on the curriculum.
+# The marks are drafts drawn to match the logo: a cap for Learn, a fish for
+# Catch, a ship's wheel for Teach. A designer's versions can replace them
+# under the same file names.
 levels:
   - number: 1
     name: Learn
+    mark: /photos/marks/level-1.png
     canDoAfter: Learn the basics on the water, with us beside you.
   - number: 2
     name: Catch
+    mark: /photos/marks/level-2.png
     canDoAfter: Run the boat and find fish on your own.
   - number: 3
     name: Teach
+    mark: /photos/marks/level-3.png
     canDoAfter: Take your own crew out and pass it on.
