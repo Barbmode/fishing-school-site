@@ -8,10 +8,12 @@ import { content } from "@/content";
 import { aboutHref } from "@/navigation";
 
 /**
- * The home page's "Who's teaching", straight after the doors: one slim row
- * that answers a parent's first question. The instructor's face in a small
- * circle, and beside it a heading, a sentence or two about who teaches, the
- * proof lines and a link to About us. The same on a phone, smaller.
+ * The home page's "Who's teaching", after "What we teach" and before
+ * Levels: one slim row that tells a parent who teaches, once they have seen
+ * what's on offer. The instructor's face in a small circle, and
+ * beside it a heading, a sentence or two about who teaches, the proof lines
+ * and a link to About us. The same on a phone, smaller. The bands of the
+ * sections either side frame it, so it needs no rules of its own.
  */
 export function WhosTeaching() {
   const { heading, text, photo, aboutLink } = content.homePage().whosTeaching;
@@ -19,9 +21,9 @@ export function WhosTeaching() {
   return (
     <section
       aria-labelledby="whos-teaching"
-      className="mx-auto max-w-page px-gutter pb-section desktop:pb-section-wide"
+      className="mx-auto max-w-page px-gutter py-section desktop:py-section-wide"
     >
-      <div className="flex items-start gap-gutter border-y border-rule py-gutter desktop:items-center desktop:gap-section desktop:py-section">
+      <div className="flex items-start gap-gutter desktop:items-center desktop:gap-section">
         {/* A circle crop of the photo. Keep in step with --spacing-face in globals.css. */}
         <div className="size-face shrink-0 overflow-hidden rounded-round desktop:size-face-wide *:size-full">
           <PhotoSlot

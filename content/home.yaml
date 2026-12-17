@@ -72,7 +72,7 @@ whosLearning:
 whatWeTeach:
   heading: What we teach
 
-# "Who's teaching": one slim row straight after the doors: the instructor's
+# "Who's teaching": one slim row after "What we teach": the instructor's
 # face in a small circle, and beside it a sentence or two. Its proof lines,
 # short sentences a parent can check, are in content/proof-lines.yaml.
 #   heading: the line above it.
