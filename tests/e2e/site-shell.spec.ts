@@ -248,13 +248,10 @@ test.describe("the header's rows on desktop", () => {
   ];
 
   // From the desktop breakpoint up: --breakpoint-desktop, 60rem, in
-  // src/app/globals.css.
-  // The name has the school's mark beside it, so at the narrowest desktop
-  // width it takes a row of its own; from a laptop's width it shares one.
-  for (const { width, nameSharesRow } of [
-    { width: 960, nameSharesRow: false },
-    { width: 1280, nameSharesRow: true },
-  ]) {
+  // src/app/globals.css. Below --breakpoint-wide, 75rem, the name takes two
+  // lines beside the mark, as on a phone, so it shares the row from the
+  // narrowest desktop width; from there it takes one line and still shares it.
+  for (const width of [960, 1100, 1199, 1200, 1280]) {
     test.describe(`at ${width}px wide`, () => {
       test.use({ viewport: { width, height: 800 } });
 
@@ -263,30 +260,48 @@ test.describe("the header's rows on desktop", () => {
         await page.goto("/");
       });
 
-      test(`a name as long as "Tampa Bay Fishing School", with the mark, ${nameSharesRow ? "shares one row with" : "takes a row, with"} the five pages and See all dates${nameSharesRow ? "" : " together under it"}`, async ({
+      test('a name as long as "Tampa Bay Fishing School", with the mark, shares one row with the five pages and See all dates', async ({
         page,
       }) => {
         await nameTheSchool(page, "Tampa Bay Fishing School");
 
-        expect(await headerRows(page)).toEqual(
-          nameSharesRow
-            ? [["Tampa Bay Fishing School", ...pagesAndButton]]
-            : [["Tampa Bay Fishing School"], pagesAndButton],
-        );
-      });
-
-      test("a name too long to share the row puts the five pages and See all dates together on one row under it", async ({
-        page,
-      }) => {
-        const longName =
-          "The Tampa Bay and Gulf Coast School of Fishing and Boating";
-        await nameTheSchool(page, longName);
-
-        expect(await headerRows(page)).toEqual([[longName], pagesAndButton]);
+        expect(await headerRows(page)).toEqual([
+          ["Tampa Bay Fishing School", ...pagesAndButton],
+        ]);
+        expect(await nameLines(page)).toBe(width < 1200 ? 2 : 1);
       });
     });
   }
+
+  test.describe("at 1280px wide", () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test("a name too long to share the row puts the five pages and See all dates together on one row under it", async ({
+      page,
+    }, testInfo) => {
+      test.skip(onPhone(testInfo.project.name), "desktop layout");
+      await page.goto("/");
+      const longName =
+        "The Tampa Bay and Gulf Coast School of Fishing and Boating";
+      await nameTheSchool(page, longName);
+
+      expect(await headerRows(page)).toEqual([[longName], pagesAndButton]);
+    });
+  });
 });
+
+/** How many lines the school's name takes in the header. */
+async function nameLines(page: Page) {
+  // Found by where it goes: nameTheSchool may have changed its words.
+  return mainMenu(page)
+    .locator('a[href="/"]')
+    .first()
+    .evaluate((link) => {
+      const words = link.querySelector("span") ?? link;
+      const lineHeight = Number.parseFloat(getComputedStyle(words).lineHeight);
+      return Math.round(words.getBoundingClientRect().height / lineHeight);
+    });
+}
 
 /** Shows the school under another name in the header, as if site settings gave it. */
 async function nameTheSchool(page: Page, name: string) {

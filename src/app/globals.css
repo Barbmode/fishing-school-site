@@ -24,6 +24,12 @@
    * in pixels; change them together.
    */
   --breakpoint-desktop: 60rem;
+  /*
+   * From here the school's name in the header fits on one line beside the
+   * menu. Between desktop and here it takes two lines, as on a phone, so the
+   * links and "See all dates" keep one row beside it.
+   */
+  --breakpoint-wide: 75rem;
 
   /* Colour */
   --color-ground: #ffffff;
@@ -96,8 +102,10 @@
   --container-measure: 70ch;
   /* The headline's panel over the home page's top photo, on desktop */
   --container-headline: 56rem;
-  /* The school's name in the header on a phone: two lines beside the mark */
+  /* The school's name in the header on a phone and a small laptop: two lines beside the mark */
   --container-brand: 8.75rem;
+  /* The same on a small laptop, where the name's letters are larger */
+  --container-brand-laptop: 11rem;
   --container-page: 72rem;
   /* The box beside a page's main column on desktop, such as the sign-up box */
   --container-aside: 20rem;
