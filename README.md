@@ -122,11 +122,11 @@ wide and short, such as `"5:2"`. Every other slot has one shape for both.
 - `content/home.yaml`: the wide photo across the top of the home page
   (`hero`, with a shape for a phone and one for desktop), the headline and
   the line under it; the "Who's learning?" doors (Just me, My family, My
-  kid, each with its photo, and the kids' age range); the "Who's teaching"
-  block, the second section, straight after the doors (its heading, three
-  or four sentences about who runs the school and what it believes, photo
-  and the words of its link to About us; its proof lines are in
-  `content/proof-lines.yaml`); the "What we teach" heading; and "Pick a
+  kid, each with its photo, and the kids' age range); the "What we teach"
+  heading; the "Who's teaching" block, the third section, after "What we
+  teach" (its heading, three or four sentences about who runs the school
+  and what it believes, photo and the words of its link to About us; its
+  proof lines are in `content/proof-lines.yaml`); and "Pick a
   date", the heading and one line at the top of the box that closes the
   page, above the "See all dates" button (see **The home page** below).
 - `content/classes.yaml`: the classes list's words for each of its four
@@ -284,13 +284,13 @@ From top to bottom:
 
 1. The wide photo, the headline and its line, then the "Who's learning?"
    doors and the "See all dates" link (`content/home.yaml`).
-2. "Who's teaching", with its proof lines (`content/home.yaml`,
-   `content/proof-lines.yaml`).
-3. "What we teach": the first subject in the `subjects` list in
+2. "What we teach": the first subject in the `subjects` list in
    `content/classes.yaml` leads, with a large photo, its name and line,
    taking about half the row on a computer; the others sit beside it as
    rows, each a small photo with its name and line. On a phone the lead
    comes first, then the rows. Each links to its class page.
+3. "Who's teaching", with its proof lines (`content/home.yaml`,
+   `content/proof-lines.yaml`).
 4. Levels: each level's mark, or its number in a circle, in order, joined
    by a line, with its name and what a student can do after it
    (`content/levels.yaml`).

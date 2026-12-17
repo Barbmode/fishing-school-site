@@ -709,7 +709,7 @@ test.describe("what we teach", () => {
   });
 });
 
-test("runs: the top, Who's teaching, What we teach, Levels, Fishing reports and the closing section, and nothing after it", async ({
+test("runs: the top, What we teach, Who's teaching, Levels, Fishing reports and the closing section, and nothing after it", async ({
   page,
 }) => {
   await page.goto("/");
@@ -718,8 +718,8 @@ test("runs: the top, Who's teaching, What we teach, Levels, Fishing reports and 
   // Each section's heading, then the box beside the closing section's questions.
   await expect(main.getByRole("heading", { level: 2 })).toHaveText([
     "Fixture who's learning?",
-    "Fixture who's teaching",
     "Fixture what we teach",
+    "Fixture who's teaching",
     "Fixture levels",
     "Fixture fishing report",
     "Fixture common questions",
@@ -728,8 +728,8 @@ test("runs: the top, Who's teaching, What we teach, Levels, Fishing reports and 
 
   const sections = [
     "Fixture who's learning?",
-    "Fixture who's teaching",
     "Fixture what we teach",
+    "Fixture who's teaching",
     "Fixture levels",
     "Fixture fishing report",
     "Fixture common questions",
