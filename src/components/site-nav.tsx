@@ -58,7 +58,7 @@ export function SiteNav({ brand, children }: SiteNavProps) {
       <div
         ref={list}
         id={listId}
-        className={`${open ? "block" : "hidden"} basis-full pb-snug desktop:block desktop:basis-auto`}
+        className={`${open ? "block" : "hidden"} basis-full max-desktop:pb-snug desktop:block desktop:basis-auto`}
         onClick={(event) => {
           // Choosing a page closes the menu, even the page already showing.
           // Opening a link in a new tab or window leaves it open.

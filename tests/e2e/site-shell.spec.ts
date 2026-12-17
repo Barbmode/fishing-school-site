@@ -276,6 +276,34 @@ test.describe("the header's rows on desktop", () => {
   test.describe("at 1280px wide", () => {
     test.use({ viewport: { width: 1280, height: 800 } });
 
+    test("the name, the five pages and See all dates sit on one centre line", async ({
+      page,
+    }, testInfo) => {
+      test.skip(onPhone(testInfo.project.name), "desktop layout");
+      await page.goto("/");
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      const middles = await mainMenu(page).evaluate((nav) => {
+        const middle = (element: Element) => {
+          const words = document.createRange();
+          words.selectNodeContents(element);
+          const { top, height } = words.getBoundingClientRect();
+          return top + height / 2;
+        };
+        const links = [...nav.querySelectorAll("a, span")].filter((element) =>
+          ["Classes", "Questions", "See all dates"].includes(
+            element.textContent?.trim() ?? "",
+          ),
+        );
+        const name = nav.querySelector('a[href="/"] span');
+        return [name, ...links].map((element) => middle(element!));
+      });
+      for (const middle of middles) {
+        expect(Math.abs(middle - middles[0])).toBeLessThanOrEqual(1);
+      }
+    });
+
     test("a name too long to share the row puts the five pages and See all dates together on one row under it", async ({
       page,
     }, testInfo) => {
