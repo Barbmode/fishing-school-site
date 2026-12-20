@@ -52,17 +52,15 @@ whosLearning:
       title: My family
       description: Classes you and your kids take together.
       photo:
-        description: A woman and a smiling boy in a life jacket holding up a small shark they caught on a boat
+        description: A parent and child fishing together on a boat, both in life jackets
         aspectRatio: "4:5"
-        src: /photos/woman-and-boy-with-shark.jpg
     kids:
       title: My kid
       description: Camps where kids learn with other kids.
       ageRange: "[AGE RANGE]"
       photo:
-        description: A smiling boy in a life jacket holding his fishing rod, with a man beside him and a small fish on the line
+        description: Kids fishing together at camp, in life jackets
         aspectRatio: "4:5"
-        src: /photos/man-and-boy-with-fish.jpg
 
 # "What we teach": the subjects, each with its photo, name and one line.
 # The first leads, with a large photo, and the others sit beside it, each
