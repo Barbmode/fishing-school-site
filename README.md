@@ -7,6 +7,36 @@ facts not decided yet are placeholders for now.
 Class sign-up, payments and waivers do not live here. They run on a separate
 sign-up platform, and this site links out to it.
 
+## Why this repo is worth a look
+
+The site is built so that an owner who isn't technical can keep it current by
+asking an AI assistant, without being able to break it.
+
+- **Content is data, not code.** Every word and photo lives in 23 YAML and
+  Markdown files under `content/`. Pages never read them directly: a typed
+  content module (`src/content`) checks each file against a Zod schema, and
+  a build with broken content fails with a plain message instead of
+  publishing a broken page.
+- **The assistant has written rules.** `docs/agents/owner-assistant.md` says
+  what it may change (content and photos), what it must refuse (layout,
+  sign-up links, legal wording, launch switches) and the plain-words reason
+  to give the owner for each refusal.
+- **Unknown facts stay visibly unknown.** Anything the owner hasn't confirmed
+  is a placeholder such as `[PRICE]`. `npm run content:placeholders` lists
+  them, and `npm run launch:check` fails until none are left.
+- **Tested like a product.** 15 test files cover the content module and the
+  deploy logic. 15 browser specs run the built site at a phone and a desktop
+  size with an automated accessibility scan, including a second server with
+  its clock set forward to check content that depends on the date.
+- **Every change ships through a pull request** with a deploy preview. Specs
+  and tickets live in GitHub Issues.
+
+The site is still under construction: the brand, the domain and several facts
+are placeholders, and production deploys are switched off until handover.
+
+Built by Rusty Clark of Cigar City Consulting, with Claude as the coding
+agent.
+
 ## Stack
 
 - Next.js 16 (App Router), TypeScript, Tailwind CSS 4
