@@ -20,8 +20,12 @@ export function SiteHeader() {
             className="flex min-h-touch items-center gap-snug text-lead leading-none font-heavy max-desktop:text-body"
           >
             <SchoolMark className="h-touch w-auto shrink-0" />
-            {/* On a phone the name takes two lines beside the mark, so the Menu button keeps its row. */}
-            <span className="max-w-brand text-balance desktop:max-w-none">
+            {/*
+              On a phone the name takes two lines beside the mark, so the Menu
+              button keeps its row; on a small laptop, so the links and "See
+              all dates" keep one row beside it. Wider, it takes one line.
+            */}
+            <span className="max-w-brand text-balance desktop:max-w-brand-laptop wide:max-w-none">
               <ContentText value={schoolName} />
             </span>
           </Link>
@@ -29,8 +33,8 @@ export function SiteHeader() {
       >
         {/*
           On desktop the links and "See all dates" make one row beside the
-          school name, or, when the name leaves no room, one row under it
-          (see `pages` in src/navigation.ts). Only text enlarged past even
+          school name. If the name is ever too long for that, they make one
+          row under it (see `pages` in src/navigation.ts). Only text enlarged past even
           that wraps, a whole link at a time, rather than run off the screen.
           A page with `menu: "phone"` is only in the phone's list.
         */}
