@@ -34,8 +34,7 @@ asking an AI assistant, without being able to break it.
 The site is still under construction: the brand, the domain and several facts
 are placeholders, and production deploys are switched off until handover.
 
-Built by Rusty Clark of Cigar City Consulting, with Claude as the coding
-agent.
+Built by Rusty at Cigar City Consulting, with Claude as the coding agent.
 
 ## Stack
 
